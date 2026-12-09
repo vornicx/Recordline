@@ -65,9 +65,9 @@ export function editorialHome(selection){
  <section class="press-cover hl-cover" aria-labelledby="hl-title">
   <div class="r-wrap hl-covergrid">
    <div class="hl-copy">
-    <p class="hl-index"><span aria-hidden="true"></span> A WORKSHOP FOR TRAINING DATA</p>
+    <p class="hl-index"><span aria-hidden="true"></span> DATASET PREP FOR APPLIED AI TEAMS</p>
     <h1 id="hl-title">Make training<br> <em>data yours.</em></h1>
-    <p class="hl-description">Turn raw files into training examples you can check, correct and export.</p>
+    <p class="hl-description">Turn messy Q&A files into reviewed training data, without uploading them.</p>
     <div class="hl-actions"><a class="hl-button" href="/tools/prepare/#app">Prepare a dataset ${arrow}</a><a href="#record" class="hl-link">Try the demo <span aria-hidden="true">↓</span></a></div>
    </div>
    ${platen()}
@@ -81,8 +81,12 @@ export function editorialHome(selection){
   <header class="hl-sectionhead"><div><p class="hl-index">01 / Try a record</p><h2 id="hl-proof-title">You make the call.</h2></div><p>Mask, remove or keep the reference. See what changes before you export.</p></header>
   ${workbench(selection)}
  </div></section>
+ <section class="hl-team" aria-labelledby="hl-team-title"><div class="r-wrap hl-teamrow">
+  <div><p class="hl-index">02 / Free team pilot</p><h2 id="hl-team-title">One batch. Your usual process, side by side.</h2><p>For the people preparing data and the team leads deciding how to spend less time on cleanup.</p></div>
+  <div><p class="hl-teamprice"><strong>€0</strong><span>NO ACCOUNT · NO CARD</span></p><a class="hl-button" href="/pilot/">See the free pilot ${arrow}</a></div>
+ </div></section>
  <section class="hl-exit"><div class="r-wrap hl-exitrow">
-  <div><p class="hl-index">02 / Local by design</p><h2>Files stay with you.</h2><p>Dataset Prep processes files in your browser. The demo doesn’t train a model.</p></div><nav aria-label="Explore Recordline"><a href="/tools/">See all tools ${arrow}</a><a href="/privacy/">How privacy works ${arrow}</a><a href="/example/">Read the worked example ${arrow}</a></nav>
+  <div><p class="hl-index">03 / Local by design</p><h2>Files stay with you.</h2><p>Dataset Prep processes files in your browser. The demo doesn’t train a model.</p></div><nav aria-label="Explore Recordline"><a href="/tools/">See all tools ${arrow}</a><a href="/privacy/">How privacy works ${arrow}</a><a href="/example/">Read the worked example ${arrow}</a></nav>
  </div></section>
  </div>`;
 }

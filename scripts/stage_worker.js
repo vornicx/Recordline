@@ -21,7 +21,7 @@ async () => {
     manifest[name] = {hash, size:bytes.length};
     content[hash] = [b64, types[ext]];
   }
-  if (!site['worker.mjs']?.includes('Preview v' + release) || !manifest['/tools/prepare/index.html'])
+  if (!site['worker.mjs']?.includes('v' + release + ' /') || !manifest['/tools/prepare/index.html'])
     throw Error('Incorrect release candidate');
   const sub = await cloudflare.request({method:'GET',path:'/accounts/'+accountId+'/workers/subdomain'});
   if (sub.result.subdomain !== 'enthusiastic-mass') throw Error('Wrong target account');

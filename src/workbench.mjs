@@ -8,7 +8,7 @@ const pick=(key)=>Object.hasOwn(choices,key)?choices[key]:null;
 const escape=(s)=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 export function demoOutput(decision){
  const choice=pick(decision);if(!choice)return null;
- const tail=choice.value?' Referencia: '+choice.value+'.':'';
+ const tail=choice.value?' Reference: '+choice.value+'.':'';
  return {messages:[{role:'user',content:'Can I change my shipping address?'+tail},{role:'assistant',content:'Contact us before the order ships.'}]};
 }
 export function workbench(decision){
