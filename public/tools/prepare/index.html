@@ -806,6 +806,9 @@ TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorr
       if(attribution<1||!wrote.test((l[attribution-1]+' '+l[attribution].trim()).trim()))return null;
       attribution--;
     }
+    let lastQuote=l.length-1;
+    while(lastQuote>at&&!/^>/.test(l[lastQuote]))lastQuote--;
+    if(l.slice(at+1,lastQuote).some(v=>v.trim()&&!/^>/.test(v)))return {interleaved:true};
     const before=l.slice(0,attribution).join('\n').trim();
     const after=l.slice(at).filter(v=>/^>/.test(v)).map(v=>v.replace(/^>\s?/,'')).join('\n').trim();
     return before && after ? {before,after} : null;
@@ -814,6 +817,7 @@ TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorr
     const msg=mime(raw);
     if(nestedMailQuote(msg.body))return mailRepair(raw,source,'nested replies. Write both messages or exclude this record.');
     const q=quotedMail(msg.body);
+    if(q?.interleaved)return mailRepair(raw,source,'answers are interleaved with quoted questions. Write both messages or exclude this record.');
     if(q)return record(raw,q.after,q.before,source,'Quoted reply: confirm which message is the customer and which is the agent');
     return record(raw,msg.body.trim()||msg.headers.subject||'','',source,msg.issue||(!msg.body.trim()?'No readable email body':null));
   }
@@ -847,6 +851,10 @@ TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorr
         paired.add(p);paired.add(i);
         const q=quotedMail(m.body);
         const raw=parsed[p].raw+'\n\n----- Linked reply -----\n'+m.raw;
+        if(q?.interleaved){
+          results.push(mailRepair(raw,source,'answers are interleaved with quoted questions. Write both messages or exclude this record.'));
+          return;
+        }
         if(replyIDs[p].length||nestedMailQuote(m.body)||nestedMailQuote(parsed[p].body)){
           results.push(mailRepair(raw,source,'linked or nested replies. Write both messages or exclude this record.'));
           return;
@@ -1377,7 +1385,7 @@ function plainIssue(r){
  if(issues.some(s=>s.startsWith('Previous edit not restored:'))){title='Previous edit needs another look';lead='Check the original and apply a corrected edit, or leave this record out.';}
  else if(r.privacyBlocking){title='Possible personal information';lead='Replace the identifying value or leave the record out. If it is a non-personal reference, make that clear in the edit.';}
  else if(r.issue==='Unstructured text needs a question and answer'){title='Not a question and answer yet';lead='Open the original, then write both messages or leave it out.';}
- else if(/^Complex email needs explicit review/.test(r.issue??'')){title='Email replies could not be paired';lead='Check the original and write both messages, or leave it out.';}
+ else if(/^Complex email needs explicit review/.test(r.issue??'')){title='Email replies could not be paired';lead=r.issue.includes('answers are interleaved')?'Replies are mixed with quoted questions. Check the original and write both messages, or leave it out.':'Check the original and write both messages, or leave it out.';}
  else if(r.requiresRepair){title='This example needs a correction';lead=/^Chat contains tool calls/.test(r.issue??'')?'Write a question and answer that do not depend on a tool, or leave it out.':'Check the original and fix the messages, or leave this record out.';}
  else if(issues.some(s=>/email body could not be decoded/i.test(s))){title='Email could not be read';lead='Use a corrected copy or leave it out.';}
  else if(issues.some(s=>/missing assistant/i.test(s))){title='Answer missing';lead='Add the answer you want the model to learn, or leave this record out.';}
