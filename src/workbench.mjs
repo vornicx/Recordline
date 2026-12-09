@@ -34,6 +34,6 @@ export function workbench(decision){
     '<p class="rx-hint">The email is masked. Decide what to do with the flagged number to unlock the export.</p><p class="rx-audit"><b>EXPORT</b> Blocked</p>'}
   </article>
  </div>
- <div class="rx-foot"><span>Fictional data · sample only</span>${chosen?'<a href="/#record" data-decision="">Reset ↺</a>':'<a href="/tools/prepare/#example">Open full sample →</a>'}</div>
+ <div class="rx-foot"><span>Fictional data · sample only</span><a href="/tools/prepare/#guided-example">Try the guided sample →</a>${chosen?'<a href="/#record" data-decision="">Reset ↺</a>':''}</div>
  </figure>`;
 }

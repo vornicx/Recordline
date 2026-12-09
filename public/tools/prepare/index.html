@@ -1193,7 +1193,7 @@ const mappingApi=window.RecordlineMapping;
 const restore=$('rl-restore');
 let projectDirty=false, unloadGuardActive=false;
 const names=['Import','Organize','Review','Export'];
-const onJourney=()=>location.protocol!=='file:' && location.hash==='#guided' && guided();
+const onJourney=()=>location.protocol!=='file:' && ['#guided','#guided-example'].includes(location.hash) && guided();
 let evaluation=null, evaluationError='', trainView=false, lessonMode='sample';
 let reportResult=null, reportError='', reportRead=0;
 function resetReport(){reportRead++;reportResult=null;reportError='';}
@@ -1270,14 +1270,14 @@ function journeyExport(){
  if(trainView)return lessonView();
  const good=trainable();
  const bundle=notebookInputs();
- const sampleOnly=state.files.length>0&&state.files.every(file=>file.demo);
+ const sampleOnly=state.files.length>0&&state.files.every(file=>file.demo)&&!practiceBatch();
  const practice='<div class="rl-first-run"><div><strong>Try the built-in training sample</strong><span>Uses different fictional data already in the notebook.</span></div>'+btn('Start training practice','journey-demo',sampleOnly?'primary':'')+'</div>';
  return '<p class="mono overline">03 / PREPARE</p><h2>Get your files ready.</h2><p class="muted support">'+number(good.length)+' reviewed examples ready. Add a separate test set to continue.</p>'
- +(sampleOnly?practice:'')+'<section class="rl-export-plan" aria-label="Prepare your training and test files"><div class="rl-plan-row"><span class="mono rl-plan-index" aria-hidden="true">01</span><div><h3>Training examples are ready</h3><p>Questions and answers from your reviewed records.</p></div><span class="mono">'+number(good.length)+' ready</span></div>'
+ +(sampleOnly?practice:'')+(practiceBatch()?'<p class="rl-first-run"><strong>Practice batch</strong> <span>The notebook uses the records you reviewed and separate sample questions.</span></p>':'')+'<section class="rl-export-plan" aria-label="Prepare your training and test files"><div class="rl-plan-row"><span class="mono rl-plan-index" aria-hidden="true">01</span><div><h3>Training examples are ready</h3><p>Questions and answers from your reviewed records.</p></div><span class="mono">'+number(good.length)+' ready</span></div>'
  +'<div class="rl-plan-row"><span class="mono rl-plan-index" aria-hidden="true">02</span><div><h3>Add questions to test the model</h3><p>'+(evaluation?x(evaluation.name)+' · '+number(evaluation.rows.length)+' examples':'Write two new questions, or add a separate evaluation file.')+'</p></div><div class="rail">'+btn(evaluation?.written?'Edit test examples':'Write test examples','journey-write-eval',!sampleOnly&&!bundle.ready&&!bundle.problem?'primary':'',good.length<2||good.length>48)+btn(evaluation?'Replace evaluation file':'Choose evaluation file','journey-eval','',good.length<2||good.length>48)+'</div></div>'
  +(bundle.problem?'<p class="notice flagged" role="alert">'+x(bundle.problem)+'</p>':'')
  +'<div class="rl-plan-row"><span class="mono rl-plan-index" aria-hidden="true">03</span><div><h3>Train and compare</h3><p>'+(bundle.ready?'Both sets are ready. Download one notebook with everything inside.':'Add a separate test set to unlock this step.')+'</p></div>'+btn('Continue with these files','journey-custom',bundle.ready?'primary':'',!bundle.ready)+'</div></section>'
- +(!sampleOnly?practice:'')+'<details class="rl-fold"><summary>Download data files and decision log</summary>'+btn('Download train.jsonl','train')+(evaluation&&!bundle.problem?btn('Download evaluation.jsonl','journey-download-eval'):'')+btn('Download decision log','audit-csv')+btn('Audit JSON','audit-json')+'<p class="muted">Use fictional data for this pilot. Masking can miss identifying details.</p></details>';
+ +(!sampleOnly&&!practiceBatch()?practice:'')+'<details class="rl-fold"><summary>Download data files and decision log</summary>'+btn('Download train.jsonl','train')+(evaluation&&!bundle.problem?btn('Download evaluation.jsonl','journey-download-eval'):'')+btn('Download decision log','audit-csv')+btn('Audit JSON','audit-json')+'<p class="muted">Use fictional data for this pilot. Masking can miss identifying details.</p></details>';
 }
 function downloadPackedNotebook(){
  const bundle=notebookInputs();
@@ -1361,7 +1361,7 @@ function starts(hasNext=false){
  if(!guided())return '';
  return '<div class="r-start" aria-label="Ways to start">'+[
  ['Choose files','choose',hasNext?'':'primary'],['Paste raw text','collect-raw',''],['Add examples','collect',''],['Try an example','demo','']
- ].map(([label,action,style])=>btn(label,action,style,state.busy)).join('')+'</div>';
+ ].filter(([,action])=>action!=='demo'||!onJourney()||!state.files.length).map(([label,action,style])=>btn(label,action,style,state.busy)).join('')+'</div>';
 }
 function plainIssue(r){
  const issues=(r.flags??[r.flag]).filter(Boolean);
@@ -1387,6 +1387,8 @@ const missingMappingSource=f=>needsMappingFile(f)&&!f.bytes;
 const mappingNext=f=>Boolean(f.bytes&&f.mapping?.total&&!f.selected&&(needsMappingFile(f)||f.records.length&&f.records.every(r=>/^(?:No recognizable header|Conflicting training columns)/u.test(r.issue||''))));
 
 function importView(){
+ if(practiceBatch())return '<p class="mono overline">01 / PRACTICE BATCH</p><h2>Fictional support tickets</h2><p class="muted support">This example is separate from your own data.</p><div class="rail">'+btn('Continue with the sample',counts().pending?'to-2':'to-3','primary')+(location.protocol!=='file:'?'<a class="button" href="/tools/prepare/#guided" target="_blank" rel="noopener">Start your own project ↗</a>':'')+'</div>';
+
 const mappingQueue=state.files.filter(mappingNext);
 const firstMapping=mappingQueue[0], pending=counts();
 const showNext=Boolean(guided()&&!firstMapping&&!state.busy&&!pending.invalidFiles&&state.records.length);
@@ -1522,8 +1524,32 @@ const prev=new Map(state.records.filter(r=>r.decision).map(r=>[r._key,r]));
 state.records=engine.analyze(source).map(r=>{const p=prev.get(r._key);if(!p||p.decision==='keep'&&!keepable(r))return r;return {...r,decision:p.decision,note:p.note,reviewFlag:p.reviewFlag,...(p.decision==='edit'?{user:p.user,assistant:p.assistant}:{} )};});
 state.index=Math.max(0,Math.min(state.index,state.records.length-1));
 }
+const practiceBatch=()=>state.files.some(f=>f.practice);
+function practiceEvaluation(){
+ return {name:'Sample test set',rows:[
+  message('Can I update the delivery address after dispatch?','Contact support to check what the carrier can still change.'),
+  message('Where do I find the receipt for an earlier order?','Open the purchase history and select the order.')
+ ]};
+}
+function loadGuidedSample(){
+ if(state.busy||state.files.length||document.querySelector('dialog[open]')){
+  speak('Your current project is unchanged. Open the sample in a new tab to practice separately.');
+  return;
+ }
+ const source='practice-support.csv';
+ const records=[
+  ['Can I change my shipping address? Contact: alex@example.test.','Contact us before the order ships.'],
+  ['The slip says 609.711.206. What does it mean?','Check the reference printed below your order total.'],
+  ['Can I return an unopened charger?','Check the returns section in your purchase history.'],
+  ['Why is my order still listed as pending?','Check your confirmation email for the estimated dispatch date.']
+ ].map(([user,assistant])=>({user,assistant,source,raw:user+'\n'+assistant}));
+ state.files.push({id:++state.serial,name:source,format:'CSV',encoding:'UTF-8',records,demo:true,practice:true});
+ evaluation=practiceEvaluation();evaluationError='';
+ rebuild();reviewOffset=0;to(2);
+ speak('Practice loaded. '+counts().pending+' decisions pending. Separate test questions are included.');
+}
 function loadDemo(){
-if(state.files.some(f=>f.demo)){to(1);return;}
+if(practiceBatch()||state.files.some(f=>f.demo)){to(1);return;}
 const records=engine.sample();
 state.files.push({id:++state.serial,name:'tickets_q4.csv',format:'CSV',encoding:'UTF-8',records,demo:true});
 rebuild();
@@ -1532,6 +1558,7 @@ speak('Example loaded. '+counts().pending+' decisions pending.');
 }
 async function ingest(files){
 if(state.busy||!files.length)return;
+if(practiceBatch()){speak('Use a new project for your own files. This practice batch stays separate.');return;}
 state.busy=true;render();
 for(const f of files){
 const id=++state.serial;
@@ -1788,7 +1815,7 @@ const warning=[
  'Download the project file?'
 ].filter(Boolean).join('\n\n');
 if(!confirm(warning))return;
-const p={schema:'recordline.project.v1',files:state.files.map(({id,name,format,encoding,records,error,demo})=>({id,name,format,encoding,records:records.map(recordCopy),error,demo})),decisions:state.records.filter(r=>r.decision).map(r=>({key:r._key,decision:r.decision,note:r.note||'',flag:r.flag||'',...(r.decision==='edit'?{user:r.user,assistant:r.assistant,redactions:r.redactions}:{} )}))};
+const p={schema:'recordline.project.v1',files:state.files.map(({id,name,format,encoding,records,error,demo,practice})=>({id,name,format,encoding,records:records.map(recordCopy),error,demo,practice})),decisions:state.records.filter(r=>r.decision).map(r=>({key:r._key,decision:r.decision,note:r.note||'',flag:r.flag||'',...(r.decision==='edit'?{user:r.user,assistant:r.assistant,redactions:r.redactions}:{} )}))};
 saveFile('recordline-project.json',JSON.stringify(p,null,2)+'\n','application/json');
 projectDirty=Boolean(unmapped);syncUnloadGuard();
 }
@@ -1796,7 +1823,7 @@ function restoreProject(p){
 if(!p||p.schema!=='recordline.project.v1'||!Array.isArray(p.files)||!Array.isArray(p.decisions)||p.files.length>250)throw new Error('Choose a valid Recordline project file.');
 if(p.files.some(f=>!f||!Number.isSafeInteger(f.id)||f.id<=0||typeof f.name!=='string'||!Array.isArray(f.records)||f.records.some(r=>!r||typeof r.raw!=='string'||typeof r.user!=='string'||typeof r.assistant!=='string'||typeof r.source!=='string'))||new Set(p.files.map(f=>f.id)).size!==p.files.length)throw new Error('Project records or file identifiers are invalid.');
 if(p.files.reduce((n,f)=>n+f.records.length,0)>100000)throw new Error('This project has more than 100,000 records.');
-const files=p.files.map(f=>({id:f.id,name:f.name.slice(0,350),format:String(f.format).slice(0,30),encoding:String(f.encoding).slice(0,30),records:f.records.map(recordCopy),error:typeof f.error==='string'?f.error.slice(0,300):'',demo:f.demo===true}));
+const files=p.files.map(f=>({id:f.id,name:f.name.slice(0,350),format:String(f.format).slice(0,30),encoding:String(f.encoding).slice(0,30),records:f.records.map(recordCopy),error:typeof f.error==='string'?f.error.slice(0,300):'',demo:f.demo===true,practice:f.demo===true&&f.practice===true}));
 const saved=new Map(p.decisions.filter(d=>d&&typeof d.key==='string'&&['keep','edit','exclude'].includes(d.decision)).map(d=>[d.key,d]));
 if(state.files.length&&!confirm('Replace the current workspace and its decisions?'))return;
 state.files=files;state.records=[];state.index=0;reviewOffset=0;state.serial=Math.max(0,...files.map(f=>f.id));
@@ -1817,7 +1844,7 @@ if(d.decision==='keep'&&!keepable(r))continue;
 r.decision=d.decision;r.reviewFlag=r.flag||manualReason;r.note=String(d.note??'').slice(0,500);
 }
 projectDirty=false;
-evaluation=null;evaluationError='';trainView=false;
+evaluation=practiceBatch()?practiceEvaluation():null;evaluationError='';trainView=false;
 const missing=files.filter(missingMappingSource).length;
 to(missing||!state.records.length?0:1);
 speak('Project restored. '+(missing?number(missing)+(missing===1?' file needs':' files need')+' the original to be imported again. ':'')+counts().pending+' decisions pending.');
@@ -2105,7 +2132,7 @@ if(button.dataset.step!==undefined){navigate(Number(button.dataset.step));return
 const a=button.dataset.action;
 if(!a)return;
 if(a==='choose')picker.click();
-else if(a==='demo'){loadDemo();if(onJourney())to(2);}
+else if(a==='demo'){if(onJourney()){if(!state.files.length)loadGuidedSample();else speak('Your current project is unchanged. Open the sample in a new tab to practice separately.');}else loadDemo();}
 else if(a==='journey-eval')$('rl-eval-file').click();
 else if(a==='journey-write-eval')openEvaluationEditor();
 else if(a==='journey-download-eval')exportWrittenEvaluation();
@@ -2119,8 +2146,8 @@ else if(a==='journey-demo'||a==='journey-custom'){
 else if(a==='journey-back'){if(!mayLeaveReview())return;resetReport();trainView=false;to(3);}
 else if(a==='journey-lesson'&&trainView)to(3);
 
-else if(a==='collect')openCollector('single');
-else if(a==='collect-raw')openCollector('raw');
+else if(a==='collect'&&!practiceBatch())openCollector('single');
+else if(a==='collect-raw'&&!practiceBatch())openCollector('raw');
 else if(a==='mapping')openMapper(Number(button.dataset.file));
 else if(a==='reopen')reopen(button.dataset.row);
 else if(a==='open-project')restore.click();
@@ -2171,12 +2198,18 @@ app.addEventListener('drop',e=>{const drop=e.target.closest('#rl-drop');if(!drop
 panel.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='rl-jump'){e.preventDefault();panel.querySelector('[data-action=jump]')?.click();}});
 function route(){
 const hash=location.hash;
-const active=hash==='#app'||hash==='#example'||hash==='#guided';
+const practiceLink=hash==='#guided-example'&&location.protocol!=='file:';
+const active=hash==='#app'||hash==='#example'||hash==='#guided'||practiceLink;
 const landing=$('landing-view');
 if(!landing)return;
 landing.hidden=active;app.hidden=!active;
 if(active){
-if(hash==='#example')loadDemo();else to(state.step,false);
+if(practiceLink){
+ // Resolve the entry link once. A reload or a cleared session does not silently reinsert examples.
+ history.replaceState(null,'','#guided');
+ if(!state.files.length&&!state.busy&&!document.querySelector('dialog[open]')){state.view='guided';loadGuidedSample();}
+ else{if(state.step===2||state.manual)readReviewDraft();render();speak('Your current project is unchanged. Open the sample link in a new tab to practice separately.');}
+}else if(hash==='#example')loadDemo();else to(state.step,false);
 window.scrollTo(0,0);
 }else if(hash==='#home'||!hash)window.scrollTo(0,0);
 else requestAnimationFrame(()=>document.getElementById(hash.slice(1))?.scrollIntoView());
