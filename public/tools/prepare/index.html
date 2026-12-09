@@ -11,7 +11,9 @@
 #workbench .panel[data-mode=guided] .drop h3,#workbench .panel[data-mode=guided] .drop p{margin:3px 0}
 @media(max-width:450px){#workbench .r-start button{font-size:.84rem}}
 @media(max-width:420px){#workbench .barin{flex-wrap:wrap;gap:4px;padding-block:6px}#workbench .session{flex-wrap:wrap;min-width:0}}
-</style></head><body><aside lang="en" style="padding:10px 20px;border-bottom:1px solid #c8d3e2;background:#f2f6fc;color:#102144;font:600 13px system-ui">Use fictional data only. Masking does not guarantee anonymity.</aside>
+.rl-data-note{display:flex;align-items:flex-start;gap:8px 13px;flex-wrap:wrap;border-left:3px solid #7396d6;padding:8px 12px;color:#425371;background:#edf3ff;margin:12px 0 0;font-size:.86rem;line-height:1.45}
+.rl-data-note strong{color:#193365}.rl-data-note--export{background:transparent;border-color:#aab8cf;margin:12px 0}
+</style></head><body>
 
 <style>
 #landing-view{--r-ink:#111b2d;--r-paper:#f7f6f1;--r-blue:#0B3FA8;--r-rule:#c9cbd0;--r-sub:#4d5769;--r-mono:ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--r-paper);color:var(--r-ink);font-family:Arial,Helvetica,sans-serif}
@@ -864,6 +866,7 @@ function importView(){
 const rows=state.files.map(f=>'<tr><td><strong class="mono">'+x(f.name)+'</strong>'+btn('Remove','remove','subtle',state.busy,'data-file="'+f.id+'" aria-label="Remove '+x(f.name)+'"')+(f.mapping?btn('Map columns','mapping','subtle',state.busy,'data-file="'+f.id+'" aria-label="Map columns for '+x(f.name)+'"'):'')+(missingMappingSource(f)?'<div class="flag"><strong>Original needed</strong><br>Remove this entry, then import the original file and map its columns.</div>':f.error?'<div class="flag">'+x(f.error)+'</div>':'')+'</td><td class="mono">'+x(f.format)+'</td><td class="mono">'+x(f.encoding)+'</td><td class="mono">'+number(f.records.length)+'</td></tr>').join('');
 return (guided()?header('01 / Add data','Import files',''):header('01 / Input','Import files','Choose source files. Recordline detects the format and encoding on this device.'))+starts()
  +'<div class="drop" id="rl-drop"><h3>'+ (guided()?'Or drop files here':'Drop your files here') +'</h3>'+(!guided()?btn(state.busy?'Reading files…':'Choose files','choose','primary',state.busy):'')+'<p class="mono muted">CSV · TSV · JSON · JSONL · TXT · EML · MBOX</p><p class="mono muted">10 MB per file · no uploads</p></div>'
+ +'<aside class="rl-data-note" id="rl-import-privacy" aria-label="File privacy"><strong>Processed in your browser</strong><span>Nothing is uploaded. For this pilot, use sample or other fictional records.</span></aside>'
  +(!guided()?'<div class="r-collect-callout"><div><strong>No file yet?</strong><p class="muted">Find a source, write examples or paste question-and-answer pairs.</p></div>'+btn('Build a dataset','collect')+'</div>':'')
  +'<div class="meta"><span class="mono">DETECTED FILES / '+number(state.files.length)+'</span>'+(!guided()?btn('Load example','demo','subtle',state.busy):'')+'</div>'
  +'<table class="files-table"><thead><tr><th>File</th><th>Format</th><th>Encoding</th><th>Rows</th></tr></thead><tbody>'+(rows||'<tr><td colspan="4" style="text-align:left" class="muted">No files imported yet.</td></tr>')+'</tbody></table>'
@@ -934,6 +937,7 @@ return (guided()?header('04 / Download','Take your examples with you','Download 
  +'<div class="metrics"><div class="metric"><b>'+number(good.length)+'</b><span class="mono">TRAINING ROWS</span></div><div class="metric"><b>'+number(c.pending)+'</b><span class="mono">PENDING</span></div><div class="metric"><b>'+number(c.excluded)+'</b><span class="mono">EXCLUDED</span></div></div>'+box
  +(!guided()&&good.length?'<h3>Training preview</h3><pre class="preview">'+x(good.slice(0,3).map(compact).join('\n'))+'</pre>':'')
  +(!blocked&&good.length?'<p class="muted support">No pending alerts is not a quality check. <button class="subtle" data-action="to-1" type="button">Check any example</button> before downloading if you have not reviewed the answers.</p>':'')+'<div class="rail">'+btn(guided()?'Download training file':'Train JSONL ↓','train','primary',blocked||!good.length)+btn(guided()?'Download decision log':'Audit CSV ↓','audit-csv','',blocked)+'</div>'
+ +(!blocked?'<aside class="rl-data-note rl-data-note--export" id="rl-export-privacy" aria-label="Before sharing"><strong>Review before sharing</strong><span>Masking can miss identifying details. Check your training file and decision log.</span></aside>':'')
  +(guided()?'<details class="rl-fold"><summary>More formats and technical options</summary>':'<div>')+'<div class="rail">'+btn('Audit JSON ↓','audit-json','',blocked)+btn('Axolotl config fragment ↓','axolotl','',blocked||!good.length)+btn('Eval candidates ↓','eval','',blocked||!good.length)+'</div>'+(guided()?'</details>':'</div>')
  +(guided()?'<p class="muted support">Your training file is called <code>train.jsonl</code>. It contains only the prepared conversations. The decision log tells you what was kept, edited or left out.</p>':'')
  +(!blocked&&good.length?projectSourcesNext():'')

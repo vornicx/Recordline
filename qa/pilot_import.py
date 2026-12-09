@@ -23,6 +23,9 @@ with sync_playwright() as pw:
   name=e.value.suggested_filename;data=Path(e.value.path()).read_bytes()
   assert name=='recordline-pilot-library.csv' and len(list(csv.DictReader(io.StringIO(data.decode()))))==6
   page.get_by_role('link',name='Open Dataset Prep',exact=True).click()
+  expect(page.locator('#rl-import-privacy')).to_contain_text('Nothing is uploaded.')
+  expect(page.locator('#rl-import-privacy')).to_contain_text('For this pilot, use sample or other fictional records.')
+  expect(page.locator('body > aside')).to_have_count(0)
   net=[];errors=[];page.on('request',lambda r:net.append(r.url));page.on('pageerror',lambda e:errors.append(str(e)))
   page.context.set_offline(True)
   page.locator('#rl-files').set_input_files({'name':name,'mimeType':'text/csv','buffer':data})
@@ -36,6 +39,7 @@ with sync_playwright() as pw:
   for _ in range(2):panel.locator('[data-action="exclude"]').click()
   expect(panel).to_contain_text('No decisions pending')
   page.locator('[data-step="3"]').click()
+  expect(page.locator('#rl-export-privacy')).to_contain_text('Masking can miss identifying details.')
   with page.expect_download() as e:panel.locator('[data-action="train"]').click()
   out=Path(e.value.path()).read_text()
   assert ADDR not in out and '[EMAIL_1]' in out

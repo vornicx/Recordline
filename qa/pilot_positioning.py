@@ -28,6 +28,7 @@ with sync_playwright() as pw:
   page.get_by_role('link',name='Start the pilot exercise with a preloaded batch').click()
   page.get_by_role('link',name='Open the practice batch').click()
   expect(page.locator('#workbench')).to_contain_text('Make choices')
-  expect(page.locator('body > aside')).to_contain_text('Use fictional data only.')
+  page.locator('[data-step="0"]').click()
+  expect(page.locator('#rl-import-privacy')).to_contain_text('For this pilot, use sample or other fictional records.')
   page.close()
   print(width,'English Mask/Keep/Remove and downloads, free pilot route through practice, fictional-use disclaimer and viewport verified')
