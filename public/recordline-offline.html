@@ -1501,7 +1501,7 @@ const options=m.headers.map((h,i)=>'<option value="'+i+'">'+x(h)+(m.format==='JS
 $('rl-map-title').textContent=m.format==='JSONL'?'Map JSONL fields':'Map columns';
 const guess=!f.selected?suggestColumns(m.headers):null;
 const prev=f.selected||guess||[-1,-1];
-$('rl-map-instructions').textContent=f.selected?'Check the current pairing. Applying a change resets decisions for this file.':guess?'Suggested from the column names. Check the examples before applying.':'Choose which columns contain the questions and answers.';
+$('rl-map-instructions').textContent=f.selected?'Check the current pairing. Changing it resets reviewed decisions and categories for this file.':guess?'Suggested from the column names. Check the examples before applying.':'Choose which columns contain the questions and answers.';
 d.dataset.file=String(id);
 $('rl-map-name').textContent=f.name+' · '+number(m.total)+' records';
 for(const [select,i] of [[$('rl-map-user'),prev[0]],[$('rl-map-assistant'),prev[1]]]){select.innerHTML='<option value="">Choose a column</option>'+options;select.value=i>=0?String(i):'';}
@@ -1530,9 +1530,14 @@ if(f.selected?.[0]===u&&f.selected?.[1]===a){$('rl-mapper').close();speak('Colum
 try{
 const result=mappingApi.map(f.name,f.bytes,u,a);
 if(!result.records.length)throw new Error('No records could be mapped.');
-state.records=state.records.filter(r=>!String(r._key).startsWith(f.id+':'));
 const mappedMeta=engine.parse(f.name,f.bytes).records;
 if(mappedMeta.length===result.records.length)result.records=result.records.map((r,i)=>({...r,provenance:mappedMeta[i]?.raw===r.raw?mappedMeta[i]?.provenance:undefined}));
+const affected=state.records.filter(r=>String(r._key).startsWith(f.id+':'));
+const reviews=affected.filter(r=>r.decision).length;
+const categories=f.records.filter(r=>safeCategory(r.category)).length;
+const lost=[reviews?number(reviews)+' review decision'+(reviews===1?'':'s'):'',categories?number(categories)+' category assignment'+(categories===1?'':'s'):''].filter(Boolean).join(' and ');
+if(lost&&!confirm('Apply a new pairing to '+f.name+'? This resets '+lost+' for this file. Other files are kept.'))return;
+state.records=state.records.filter(r=>!String(r._key).startsWith(f.id+':'));
 Object.assign(f,result,{selected:[u,a],error:''});
 rebuild();
 $('rl-mapper').close();render(true);speak(f.name+' mapped. '+counts().pending+' decisions pending.');
