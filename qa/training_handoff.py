@@ -9,8 +9,8 @@ def take(p,loc):
  return e.value.suggested_filename,Path(e.value.path()).read_bytes()
 with sync_playwright() as pw:
  br=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM') or None,args=['--no-sandbox'])
- for width in (320,412,1440):
-  page=br.new_page(viewport={'width':width,'height':920},is_mobile=width<500,has_touch=width<500,accept_downloads=True)
+ for width,height in ((320,700),(412,780),(1440,900),(2048,1100)):
+  page=br.new_page(viewport={'width':width,'height':height},is_mobile=width<500,has_touch=width<500,accept_downloads=True)
   page.set_default_timeout(5000);page.goto(BASE+'/tools/prepare/#app')
   network=[];errors=[];page.on('request',lambda r:network.append(r.url));page.on('pageerror',lambda e:errors.append(str(e)))
   page.locator('#rl-files').set_input_files({'name':'museum.csv','mimeType':'text/csv','buffer':CSV})
@@ -20,16 +20,25 @@ with sync_playwright() as pw:
   next_step.get_by_role('button',name='Review flagged',exact=True).click()
   expect(page.get_by_role('heading',name='Answer missing')).to_be_visible()
   page.locator('[data-step="3"]').click()
-  expect(page.get_by_role('link',name='Open training walkthrough',exact=False)).to_have_count(0)
+  expect(page.get_by_role('link',name='Continue to training',exact=False)).to_have_count(0)
   expect(page.locator('[data-action="train"]')).to_be_disabled()
   page.get_by_role('button',name='Return to review').click()
   page.locator('[data-action="exclude"]').click()
   page.locator('[data-action="to-3"]').click()
-  name,blob=take(page,page.locator('[data-action="train"]'))
+  link=page.get_by_role('link',name='Continue to training',exact=False)
+  download=page.locator('[data-action="train"]')
+  box=link.bounding_box()
+  assert box and 0 <= box['y'] and box['y']+box['height'] <= height,(width,height,box)
+  assert link.evaluate('el=>el.closest("section")===document.querySelector("#rl-handoff-download").closest("section")')
+  assert download.evaluate("el=>el.classList.contains('primary')")
+  name,blob=take(page,download)
+  expect(link).to_be_focused()
+  assert link.evaluate("el=>el.classList.contains('primary')")
+  assert not download.evaluate("el=>el.classList.contains('primary')")
   assert name=='train.jsonl'
   assert json.loads(blob)['messages'][1]['content']=='In the front hall.'
   expect(page.locator('#rl-training-export-status')).to_contain_text('Download started')
-  link=page.get_by_role('link',name='Open training walkthrough',exact=False)
+  link=page.get_by_role('link',name='Continue to training',exact=False)
   assert link.bounding_box()['height']>=44
   expect(link).to_have_attribute('target','_blank')
   assert not network and not errors

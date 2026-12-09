@@ -24,7 +24,15 @@
 @media(max-width:720px){#landing-view .r-wrap{width:calc(100% - 36px)}#landing-view .r-nav{min-height:61px}#landing-view .r-links a:not(:last-child){display:none}#landing-view .r-links{font-size:.77rem}#landing-view .r-links a:last-child{border-bottom:0}#landing-view .r-brand{font-size:1.4rem}#landing-view .r-hero{padding-top:35px}#landing-view .r-herohead{display:block;padding-bottom:21px}#landing-view .r-kicker{margin-bottom:15px}#landing-view h1{font-size:clamp(2.65rem,12.15vw,5.25rem);line-height:.88}#landing-view .r-heroaside{padding:15px 0 0;max-width:370px}#landing-view .r-heroaside p{margin-bottom:12px}#landing-view .r-platehead,#landing-view .r-platefoot{padding:8px 10px;gap:7px;min-height:39px}#landing-view .r-platehead .r-m,#landing-view .r-platefoot .r-m{font-size:.61rem}#landing-view .r-plot{padding:8px 7px}#landing-view .r-hplot{display:none!important}#landing-view .r-vplot{display:block}#landing-view .r-formats{gap:4px 13px;padding:11px 0}#landing-view .r-formats span{word-spacing:.36rem}#landing-view .r-section{padding:52px 0}#landing-view .r-section h2{font-size:clamp(2.85rem,10vw,5rem)}#landing-view .r-split,#landing-view .r-process-grid,#landing-view .r-trust,#landing-view .r-faq,#landing-view .r-footer .r-footgrid{grid-template-columns:1fr;gap:19px}#landing-view .r-trust article+article{border-left:0;border-top:1px solid var(--r-rule);padding:19px 0 0}#landing-view .r-proof pre{font-size:.72rem;padding:11px}}
 @media(prefers-reduced-motion:reduce){#landing-view .r-trace-hot,#landing-view .r-token{animation:none}}
 #workbench .rl-review-queue{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;margin:12px 0}#workbench .rl-review-queue strong,#workbench .rl-review-queue span{display:block}#workbench .rl-review-queue span{font-size:.77rem;overflow-wrap:anywhere}#workbench .rl-review-queue .button{min-height:44px;margin:0;text-align:left}#workbench .rl-review-reason{padding:12px 14px}#workbench .rl-review-reason h3{margin:0 0 4px;font-size:1.04rem;letter-spacing:-.02em}#workbench .rl-note-fold{padding:0 0 5px}#workbench .rl-note-fold summary{display:list-item;cursor:pointer;min-height:44px;padding:10px 0;color:#0b3fa8;font-weight:650}#workbench .rl-note-fold textarea{width:100%;margin-top:5px}
-#workbench .rl-training-next{margin:14px 0;border-left:3px solid #0b3fa8}#workbench .rl-training-next .overline{font-size:.72rem;color:#0b3fa8;margin-bottom:4px}#workbench .rl-training-next a{min-height:44px;display:inline-flex;align-items:center}#workbench #rl-training-export-status:empty{display:none}#workbench #rl-training-export-status{margin:7px 0 0;font-weight:650;font-size:.86rem}
+#workbench[data-step="3"][data-mode="guided"] .intro{padding:16px 0 12px}
+#workbench[data-step="3"][data-mode="guided"] .intro h1{font-size:clamp(1.45rem,3vw,2.4rem)}
+#workbench .rl-handoff{margin:14px 0 18px;padding:12px 14px;border:1px solid #aebfe0;border-left:3px solid #0b3fa8;background:#eef3fc}
+#workbench .rl-handoff-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#workbench .rl-handoff-actions p{font-size:.72rem;color:#344968;margin:0 0 4px}
+#workbench .rl-handoff-actions .button{width:100%;min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-align:center;gap:4px;text-decoration:none}
+#workbench .rl-handoff-actions .button:not(.primary){background:white}
+#workbench #rl-training-export-status{margin:9px 0 0;font-size:.86rem}
+@media(max-width:480px){#workbench .rl-handoff-actions{grid-template-columns:1fr}}
 </style>
 <div id="landing-view">
 <header class="r-bar"><div class="r-wrap r-nav"><a class="r-brand" href="#home" aria-label="Recordline home"><svg aria-hidden="true" viewBox="0 0 28 28" fill="none"><path d="M1 6h7l5 8h14M1 14h26M1 22h7l5-8" stroke="currentColor" stroke-width="2.1"/><path d="M20 6h7M20 22h7" stroke="currentColor" stroke-width="2.1"/></svg>Recordline</a><nav class="r-links" aria-label="Main"><a href="#example-run">Example</a><a href="#how-it-works">Workflow</a><a href="#privacy">Privacy</a><a href="#app">Open workspace →</a></nav></div></header>
@@ -983,19 +991,21 @@ function projectSourcesNext(){
  const href=section.content.querySelector('a').getAttribute('href');
  return location.protocol==='file:'&&href.startsWith('/')?'':section.innerHTML;
 }
-function trainingNext(){
+function trainingHandoff(){
  if(location.protocol==='file:')return '';
- return '<section class="r-collect-callout rl-training-next" aria-label="Next: training"><div><p class="mono overline">NEXT / TRAIN</p><strong>Train your first text model</strong><p class="muted">Try the fictional example, or use your training file with a separate evaluation batch.</p><p id="rl-training-export-status" role="status"></p></div><a href="/training/" target="_blank" rel="noopener">Open training walkthrough ↗</a></section>';
+ return '<section class="rl-handoff" aria-label="Download and continue" id="rl-handoff"><div class="rl-handoff-actions"><div><p class="mono">01 / SAVE YOUR DATA</p>'+btn('Download train.jsonl','train','primary',false,'id="rl-handoff-download"')+'</div><div><p class="mono">02 / NEXT STEP</p><a id="rl-handoff-continue" class="button" href="/training/" target="_blank" rel="noopener">Continue to training <span aria-hidden="true">↗</span></a></div></div><p id="rl-training-export-status" role="status">No upload needed for the practice run.</p></section>';
 }
 function exportView(){
 const c=counts(), good=trainable();
 const blocked=c.pending>0||c.invalidFiles>0||state.busy;
+const handoff=!blocked&&good.length?trainingHandoff():'';
+
 const box=c.pending?'<div class="notice flagged"><strong>Export locked:</strong> '+number(c.pending)+' decisions pending. <button class="subtle" data-action="to-2" type="button">Return to review</button></div>':c.invalidFiles?'<div class="notice flagged"><strong>Export locked:</strong> remove or replace files that could not be read. <button class="subtle" data-action="to-0" type="button">Return to import</button></div>':!good.length?'<div class="notice">No valid pairs are available for training. You can still download the audit logs.</div>':'';
-return (guided()?header('04 / Download','Take your examples with you','Download your training file, then choose how to train.'):header('04 / Output','Export your dataset','Each JSONL line contains one user / assistant pair. Check the destination’s schema or convert to its format before training.'))
+return (guided()?header('04 / Download',handoff?'Your training file is ready.':'Download your examples',''):header('04 / Output','Export your dataset','Each JSONL line contains one user / assistant pair. Check the destination’s schema or convert to its format before training.'))
+ +handoff
  +'<div class="metrics"><div class="metric"><b>'+number(good.length)+'</b><span class="mono">TRAINING ROWS</span></div><div class="metric"><b>'+number(c.pending)+'</b><span class="mono">PENDING</span></div><div class="metric"><b>'+number(c.excluded)+'</b><span class="mono">EXCLUDED</span></div></div>'+box
  +(!guided()&&good.length?'<h3>Training preview</h3><pre class="preview">'+x(good.slice(0,3).map(compact).join('\n'))+'</pre>':'')
- +(!blocked&&good.length?'<p class="muted support">No pending alerts is not a quality check. <button class="subtle" data-action="to-1" type="button">Check any example</button> before downloading if you have not reviewed the answers.</p>':'')+'<div class="rail">'+btn(guided()?'Download training file':'Train JSONL ↓','train','primary',blocked||!good.length)+btn(guided()?'Download decision log':'Audit CSV ↓','audit-csv','',blocked)+'</div>'
- +(!blocked&&good.length?trainingNext():'')
+ +(!blocked&&good.length?'<p class="muted support">No pending alerts is not a quality check. <button class="subtle" data-action="to-1" type="button">Check any example</button> before downloading if you have not reviewed the answers.</p>':'')+'<div class="rail">'+(!handoff?btn(guided()?'Download training file':'Train JSONL ↓','train','primary',blocked||!good.length):'')+btn(guided()?'Download decision log':'Audit CSV ↓','audit-csv','',blocked)+'</div>'
  +(!blocked?'<aside class="rl-data-note rl-data-note--export" id="rl-export-privacy" aria-label="Before sharing"><strong>Review before sharing</strong><span>Masking can miss identifying details. Check your training file and decision log.</span></aside>':'')
  +(guided()?'<details class="rl-fold"><summary>More formats and technical options</summary>':'<div>')+'<div class="rail">'+btn('Audit JSON ↓','audit-json','',blocked)+btn('Axolotl config fragment ↓','axolotl','',blocked||!good.length)+'</div>'+(guided()?'</details>':'</div>')
  +(guided()?'<p class="muted support">Your training file is called <code>train.jsonl</code>. It contains only the prepared conversations. The decision log tells you what was kept, edited or left out.</p>':'')
@@ -1008,6 +1018,7 @@ const labels=guided()?['Add data','Check results','Make choices','Download']:['I
 document.querySelectorAll('#workbench [data-label]').forEach((el,i)=>el.textContent=labels[i]);
 $('rl-mode').textContent=guided()?'Technical view':'Guided view';
 $('rl-workspace-title').textContent=guided()?'Your training examples':'Dataset workspace';
+app.dataset.step=String(state.step);app.dataset.mode=state.view;
 panel.dataset.mode=state.view;panel.dataset.hasFiles=String(state.files.length>0);
 document.querySelectorAll('#workbench [data-step]').forEach((b,i)=>{if(i===state.step)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');b.disabled=i>0&&!state.records.length;});
 $('rl-badge').textContent=c.pending?String(c.pending):'';
@@ -1380,7 +1391,13 @@ return;
 if(action==='train'){
 const eligible=trainable();if(!eligible.length)return;
 saveFile('train.jsonl',eligible.map(compact).join('\n')+'\n','application/x-ndjson');
-const next=$('rl-training-export-status');if(next)next.textContent='Download started. Open the walkthrough when you’re ready.';
+const next=$('rl-handoff-continue');
+if(next){
+ $('rl-training-export-status').textContent='Download started. Continue to training when you’re ready.';
+ $('rl-handoff-download').classList.remove('primary');
+ next.classList.add('primary');
+ next.focus();
+}
 }else{
 const items=audit();if(action==='audit-json'){saveFile('audit.json',JSON.stringify(items,null,2)+'\n','application/json');return;}
 const cols=['record','source','decision','reason','related_record','redactions','note','note_privacy','source_kind','source_ref','license','permission_declared'];

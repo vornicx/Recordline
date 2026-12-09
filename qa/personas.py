@@ -632,7 +632,7 @@ def dataset_prep_to_sources(ctx,p):
     with ctx.expect_page() as tab: p.get_by_role('link',name='Open Project Sources',exact=True).click()
     sources=tab.value
     sources.wait_for_url('**/tools/sources/')
-    expect(p.get_by_role('heading',name='Take your examples with you')).to_be_visible()
+    expect(p.get_by_role('heading',name='Your training file is ready.')).to_be_visible()
     ctx.set_offline(True)
     for label,group,purpose,buffer in [('Blue training set','Blue batch','train',train),('Green evaluation set','Green batch','eval',test)]:
         sources.locator('#kind').select_option('synthetic')
