@@ -4,7 +4,7 @@ Recordline helps you find candidate datasets, turn messy records into reviewed
 training examples, and keep training and evaluation data separate. File
 preparation runs on your device. The public preview is for fictional data.
 
-**Baseline: v119.** The classifier and native training setup are experiments,
+**Baseline: v120.** The classifier and native training setup are experiments,
 not a shipped generative fine-tuning service or a promise of anonymity.
 
 ## Run locally
@@ -25,7 +25,7 @@ request. Source permissions still need review.
 | Path | Purpose |
 | --- | --- |
 | `src/` | Worker routes and site components |
-| `public/` | Browser tools, styles and offline entry page |
+| `public/` | Browser tools and styles |
 | `runner/` | Local preflight, dataset export and experimental runner |
 | `qa/` | Scripted browser checks with fictional fixtures |
 | `scripts/` | Offline packaging and Worker release helpers |
@@ -50,7 +50,7 @@ For the mail regressions, set `URL` to that same server URL and run
 `python qa/qa_mail.py`.
 
 To build the offline kit: `python scripts/build_offline.py Recordline-Offline.zip`.
-It can be tested with `python qa/offline.py Recordline-Offline.zip`.
+It can be tested with `python qa/offline.py Recordline-Offline.zip`. The standalone download is generated from the same Dataset Prep source; run `python qa/standalone.py` against the local server.
 
 Keep credentials, personal records, unrelated files, model weights, and
 customer datasets out of the repo. Review source permissions before using
