@@ -14,6 +14,10 @@
 @media(max-width:420px){#workbench .barin{flex-wrap:wrap;gap:4px;padding-block:6px}#workbench .session{flex-wrap:wrap;min-width:0}}#workbench .rl-project-entry{justify-content:flex-start;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-block:16px}#workbench .rl-project-entry button{min-height:44px}#workbench .rl-import-next{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;margin-block:14px;border:1px solid #aebfe0;border-left:3px solid #0b3fa8;background:#eef3fc}#workbench .rl-import-next div{min-width:0}#workbench .rl-import-next .overline{color:#0b3fa8;font-size:.73rem}#workbench .rl-import-next h3{margin:4px 0;font-size:1.15rem}#workbench .rl-import-next strong{overflow-wrap:anywhere}#workbench .rl-import-next .button{min-height:44px;flex-shrink:0}@media(max-width:500px){#workbench .rl-import-next{align-items:flex-start;flex-direction:column}#workbench .rl-import-next .button{width:100%}}
 .rl-data-note{display:flex;align-items:flex-start;gap:8px 13px;flex-wrap:wrap;border-left:3px solid #7396d6;padding:8px 12px;color:#425371;background:#edf3ff;margin:12px 0 0;font-size:.86rem;line-height:1.45}
 .rl-data-note strong{color:#193365}.rl-data-note--export{background:transparent;border-color:#aab8cf;margin:12px 0}
+#workbench .panel[data-mode=guided] .rl-own-drop{display:block;margin:18px 0;padding:16px}
+#workbench .rl-own-drop .rail{justify-content:center;margin:10px 0}
+#workbench .rl-own-drop .button{min-height:44px}
+@media(max-width:680px){#workbench .rl-own-drop h3{display:none}}
 </style></head><body>
 
 <style>
@@ -1193,7 +1197,7 @@ const mappingApi=window.RecordlineMapping;
 const restore=$('rl-restore');
 let projectDirty=false, unloadGuardActive=false;
 const names=['Import','Organize','Review','Export'];
-const onJourney=()=>location.protocol!=='file:' && ['#guided','#guided-example'].includes(location.hash) && guided();
+const onJourney=()=>location.protocol!=='file:' && ['#guided','#guided-example','#guided-files'].includes(location.hash) && guided();
 let evaluation=null, evaluationError='', trainView=false, lessonMode='sample';
 let reportResult=null, reportError='', reportRead=0;
 function resetReport(){reportRead++;reportResult=null;reportError='';}
@@ -1251,6 +1255,10 @@ function evaluationConflict(rows){
  return b.some(k=>set.has(k))?'A question appears in both sets. Use different examples for evaluation.':'';
 }
 function journeyStart(){
+ if(location.hash==='#guided-files'){
+  return '<p class="mono overline">01 / START</p><h2>Add your records.</h2><p class="muted support">Import files or paste rough notes. Check what Recordline turns into questions and answers.</p><div class="drop rl-own-drop" id="rl-drop"><h3>Drop files here</h3><div class="rail">'+btn('Choose files','choose','primary')+btn('Paste text','collect-raw')+'</div><p class="mono muted">CSV · TSV · JSON · JSONL · TXT · MD · EML · MBOX</p><p class="mono muted">10 MB per file · no uploads</p></div><p class="muted support">Use fictional records for this pilot. Your files stay on this device.</p><div class="rail rl-journey-options">'+btn('Open saved project','open-project','subtle')+'<a class="button subtle" href="#guided">Other ways to start</a></div>';
+ }
+
  return '<p class="mono overline">01 / START</p><h2>Start with examples.</h2><p class="muted support">What do you have? Pick one way to start. Your files stay on this device.</p><div class="rl-journey-starts"><article><h3>I have data</h3><p>Bring a file or paste a rough FAQ, email or notes. No reformatting needed.</p><div class="rail">'+btn('Choose files','choose','primary')+btn('Paste text','collect-raw')+'</div></article><article><h3>I need data</h3><p>Find a public source, or write your own examples and review them here.</p><div class="rail"><a class="button" href="/tools/find-data/" target="_blank" rel="noopener">Find datasets ↗</a>'+btn('Write examples','collect')+'</div></article></div><div class="rl-first-run"><div><strong>Just looking around?</strong><span>Start with fictional tickets. No files needed.</span></div>'+btn('Load sample','demo')+'</div><div class="rail rl-journey-options">'+btn('Open saved project','open-project','subtle')+'</div>';
 }
 function notebookInputs(){
@@ -1392,7 +1400,7 @@ function importView(){
 const mappingQueue=state.files.filter(mappingNext);
 const firstMapping=mappingQueue[0], pending=counts();
 const showNext=Boolean(guided()&&!firstMapping&&!state.busy&&!pending.invalidFiles&&state.records.length);
-const nextReview=showNext?'<section class="rl-import-next" aria-label="Next step for imported files"><div><p class="mono overline">NEXT STEP</p><h3>'+(pending.pending?'Review '+number(pending.pending)+' flagged '+(pending.pending===1?'example':'examples'):'Your examples are ready to check')+'</h3><p class="muted">'+number(state.records.length)+' examples found</p></div><div class="rail">'+btn('Check results','to-1')+btn(pending.pending?'Review flagged':'Go to download',pending.pending?'to-2':'to-3','primary')+'</div></section>':'';
+const nextReview=showNext?'<section class="rl-import-next" aria-label="Next step for imported files"><div><p class="mono overline">NEXT STEP</p><h3>'+(pending.pending?'Review '+number(pending.pending)+' flagged '+(pending.pending===1?'example':'examples'):'Your examples are ready to check')+'</h3><p class="muted">'+number(state.records.length)+' examples found</p></div><div class="rail">'+btn('Check results','to-1')+btn(pending.pending?'Review flagged':onJourney()?'Prepare files':'Go to download',pending.pending?'to-2':'to-3','primary')+'</div></section>':'';
 const nextMapping=firstMapping?'<section class="rl-import-next" aria-label="Next step for imported files"><div><p class="mono overline">NEXT STEP</p><h3>Match questions and answers</h3><p class="muted"><strong>'+x(firstMapping.name)+'</strong>'+(mappingQueue.length>1?' · '+number(mappingQueue.length)+' files to match':'')+'</p></div>'+btn('Choose columns','mapping','primary',state.busy,'data-file="'+firstMapping.id+'"')+'</section>':'';
 const rows=state.files.map(f=>'<tr><td><strong class="mono">'+x(f.name)+'</strong>'+btn('Remove','remove','subtle',state.busy,'data-file="'+f.id+'" aria-label="Remove '+x(f.name)+'"')+(f.mapping?btn('Map columns','mapping','subtle',state.busy,'data-file="'+f.id+'" aria-label="Map columns for '+x(f.name)+'"'):'')+(missingMappingSource(f)?'<div class="flag"><strong>Original needed</strong><br>Remove this entry, then import the original file and map its columns.</div>':f.error?'<div class="flag">'+x(f.error)+'</div>':'')+'</td><td class="mono">'+x(f.format)+'</td><td class="mono">'+x(f.encoding)+'</td><td class="mono">'+number(f.records.length)+'</td></tr>').join('');
 return (guided()?header('01 / Add data','Import files',''):header('01 / Input','Import files','Choose source files. Recordline detects the format and encoding on this device.'))+nextMapping+nextReview+starts(Boolean(firstMapping)||showNext)
@@ -2199,7 +2207,8 @@ panel.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='rl-jump'
 function route(){
 const hash=location.hash;
 const practiceLink=hash==='#guided-example'&&location.protocol!=='file:';
-const active=hash==='#app'||hash==='#example'||hash==='#guided'||practiceLink;
+const ownFilesLink=hash==='#guided-files'&&location.protocol!=='file:';
+const active=hash==='#app'||hash==='#example'||hash==='#guided'||practiceLink||ownFilesLink;
 const landing=$('landing-view');
 if(!landing)return;
 landing.hidden=active;app.hidden=!active;
@@ -2209,6 +2218,10 @@ if(practiceLink){
  history.replaceState(null,'','#guided');
  if(!state.files.length&&!state.busy&&!document.querySelector('dialog[open]')){state.view='guided';loadGuidedSample();}
  else{if(state.step===2||state.manual)readReviewDraft();render();speak('Your current project is unchanged. Open the sample link in a new tab to practice separately.');}
+}else if(ownFilesLink){
+ if(!state.files.length&&!state.busy&&!document.querySelector('dialog[open]'))state.view='guided';
+ if(state.step===2||state.manual)readReviewDraft();
+ render();
 }else if(hash==='#example')loadDemo();else to(state.step,false);
 window.scrollTo(0,0);
 }else if(hash==='#home'||!hash)window.scrollTo(0,0);

@@ -34,7 +34,7 @@ with sync_playwright() as pw:
   expect(work.get_by_text('Omit the reference from the example.')).to_be_visible()
   work.get_by_role('link',name=re.compile('Reset')).click()
   expect(work.get_by_text('Waiting for review',exact=True)).to_be_visible()
-  for title,route in [('I have files','/tools/prepare/#app'),('I need data','/tools/find-data/'),('I need examples','/tools/create-data/')]:
+  for title,route in [('I have files','/tools/prepare/#guided-files'),('I need data','/tools/find-data/'),('I need examples','/tools/create-data/')]:
    page.goto(base+'/')
    page.get_by_role('link',name=re.compile(title)).click()
    assert page.url==base+route,(title,page.url)

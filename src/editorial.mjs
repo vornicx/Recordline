@@ -14,7 +14,7 @@ export function examplePage(selection){
 }
 
 const intake=[
- ['01','I have files','Clean and review your records.','/tools/prepare/#app'],
+ ['01','I have files','Import files or paste rough notes.','/tools/prepare/#guided-files'],
  ['02','I need data','Find datasets and inspect their sources.','/tools/find-data/'],
  ['03','I need examples','Create and review fictional text examples.','/tools/create-data/']
 ];
