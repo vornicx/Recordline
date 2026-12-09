@@ -18,6 +18,12 @@ with sync_playwright() as pw:
   p.set_default_timeout(5000);p.goto(BASE+'/')
   p.get_by_role('link',name='Prepare a dataset',exact=False).first.click()
   expect(p.get_by_role('heading',name='Start with examples.')).to_be_visible()
+  expect(p.get_by_role('heading',name='I have data')).to_be_visible()
+  expect(p.get_by_role('heading',name='I need data')).to_be_visible()
+  expect(p.get_by_role('link',name='Find datasets')).to_have_attribute('href','/tools/find-data/')
+  p.get_by_role('button',name='Write examples',exact=True).click()
+  expect(p.get_by_role('dialog',name='Build your dataset')).to_be_visible()
+  p.get_by_role('dialog',name='Build your dataset').get_by_role('button',name='Close',exact=True).click()
   nav=p.get_by_role('navigation',name='Guided project steps');expect(nav).to_be_visible()
   net=[];err=[];p.on('request',lambda r:net.append(r.url));p.on('pageerror',lambda e:err.append(str(e)))
   p.locator('#rl-files').set_input_files({'name':'museum.csv','mimeType':'text/csv','buffer':CSV})
@@ -27,6 +33,8 @@ with sync_playwright() as pw:
   p.get_by_role('button',name='Prepare files',exact=False).last.click()
   expect(p.get_by_role('heading',name='Get your files ready.')).to_be_visible()
   cont=p.get_by_role('button',name='Continue with these files');expect(cont).to_be_disabled()
+  expect(p.get_by_text('Download the training file first.',exact=True)).to_be_visible()
+  assert p.locator('#rl-panel .primary').all_text_contents()==['Download train.jsonl']
   def load_eval(blob):
    with p.expect_file_chooser() as picker:p.get_by_role('button',name='Choose evaluation file',exact=True).click()
    picker.value.set_files({'name':'evaluation.jsonl','mimeType':'application/x-ndjson','buffer':blob})
