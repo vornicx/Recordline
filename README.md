@@ -4,7 +4,7 @@ Recordline helps you find candidate datasets, turn messy records into reviewed
 training examples, and keep training and evaluation data separate. File
 preparation runs on your device. The public preview is for fictional data.
 
-**Baseline: v80.** The classifier and native training setup are experiments,
+**Baseline: v81.** The classifier and native training setup are experiments,
 not a shipped generative fine-tuning service or a promise of anonymity.
 
 ## Run locally
@@ -34,7 +34,8 @@ request. Source permissions still need review.
 ## Inspect larger batches
 
 In Dataset Prep, open **Browse records** to search prepared questions and source
-names or filter by review status. In Project Sources, open **Inspect answer
+names or filter by review status. Add a category in Organize to group records
+locally. Categories travel only with your project backup, not training data. In Project Sources, open **Inspect answer
 labels** and enter exact category labels to compare training and evaluation
 counts. Both views are read-only and do not change export rules. The guided
 classifier has a separate training-label view with progress and category filters.
