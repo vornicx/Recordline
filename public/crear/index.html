@@ -2,7 +2,9 @@
 <style>
 :root{color:#111b2d;background:#f7f6f1;font:16px/1.5 system-ui,sans-serif;--blue:#0b3fa8;--rule:#a2b3cf}*{box-sizing:border-box}body{margin:0}.wrap{max-width:1020px;width:calc(100% - 36px);margin:auto}header{border-bottom:1px solid var(--rule);padding:1rem 0}header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px}a{color:var(--blue)}.mono{font:.77rem ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em}main{padding:clamp(2rem,7vw,5rem) 0}.lead{max-width:58ch}h1{font-size:clamp(2.4rem,8vw,5rem);line-height:.96;letter-spacing:-.08em;margin:.4rem 0 1rem}h2{font-size:1.55rem;letter-spacing:-.05em;margin:.25rem 0 .65rem}.band{border-top:1px solid var(--rule);padding:1.25rem 0;margin-top:1.25rem}.panel{background:#fff;border:1px solid var(--rule);padding:1rem}.grid{display:grid;grid-template-columns:1fr .9fr;gap:1rem}.grid>*{min-width:0}label{display:block;font-weight:650}textarea,input{border:1px solid var(--rule);background:#fff;padding:.54rem;width:100%;margin-top:.25rem;font:inherit;color:inherit}textarea{resize:vertical;min-height:110px}.rail{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center;margin-top:.7rem}button{border:1px solid var(--blue);background:#fff;color:var(--blue);font:inherit;font-weight:650;padding:.55rem .8rem;min-height:44px;cursor:pointer}.primary{color:white;background:var(--blue)}button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid #0b3fa8;outline-offset:3px}.warn{color:#754007;background:#fff3dc;border-left:3px solid #a0661e;padding:.55rem .75rem}.muted{color:#4a586d}.hint{min-height:1.5em;margin:.55rem 0}p{margin:.5rem 0}summary{cursor:pointer}pre{margin:0;background:#112448;color:#fff;padding:1rem;white-space:pre-wrap;overflow-wrap:anywhere;min-height:7rem}
 dl{display:grid;grid-template-columns:repeat(3,1fr);margin:1rem 0}dl div{padding:.5rem;border-left:1px solid var(--rule)}dt{color:#4a586d;font-size:.81rem}dd{font-weight:700;font-size:1.3rem;margin:0}@media(max-width:680px){.grid{grid-template-columns:1fr}}
-.score-table{border-collapse:collapse;width:100%;margin:.5rem 0 1rem;font-size:.85rem;line-height:1.35}.score-table caption{text-align:left;font-weight:700;margin-bottom:.3rem}.score-table th,.score-table td{border-bottom:1px solid var(--rule);padding:.43rem .3rem;text-align:left}.score-table td+td,.score-table thead th+th{text-align:right;font-variant-numeric:tabular-nums}.score-table tbody th{font-weight:550}.score-table td[colspan]{text-align:right;color:#4a586d}</style><style>.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:1rem 0 1.5rem;padding:0;list-style:none;border-top:1px solid var(--rule)}.steps li{padding:.75rem .45rem;border-bottom:3px solid transparent;color:#4a586d}.steps li[aria-current]{color:#0b3fa8;border-bottom-color:#0b3fa8;font-weight:700}.steps b{display:block;color:#0b3fa8}.progress{font-size:.84rem}.record-list{display:grid;gap:.45rem;margin:0;padding:0;list-style:none}.record-list li{border-left:2px solid #a2b3cf;padding:.4rem .8rem}.record-list span{font-size:.82rem;color:#4a586d}.record-list label{font-weight:550}.record-list select{display:block;width:100%;margin:.3rem 0 0;padding:.28rem .4rem;font:inherit;color:inherit;background:white;border:1px solid var(--rule)}.project-top{margin:0 0 1.2rem}.done{background:#e8f0fd;border-left:3px solid #0b3fa8;padding:.5rem .75rem}.first-note{margin-top:1rem}.rail button:disabled{opacity:.55;cursor:not-allowed}.card-row{display:grid;gap:.5rem}.training p{max-width:65ch}@media(max-width:480px){.steps li{font-size:.8rem;padding:.6rem .24rem}}</style><style>.source-tips{display:grid;gap:.55rem;margin:.75rem 0}.source-tips article{border-left:2px solid var(--rule);padding:.35rem .7rem}.source-tips h3{margin:0;font-size:1rem}.source-tips p{font-size:.92rem;margin:.25rem 0}</style></head><body><aside lang="en" style="padding:10px 20px;border-bottom:1px solid #c8d3e2;background:#f2f6fc;color:#102144;font:600 13px system-ui">Preview · Use fictional data only. Masking does not guarantee anonymity.</aside><header><div class="wrap"><strong>Recordline</strong><a href="/tools/">Tools →</a></div></header>
+.score-table{border-collapse:collapse;width:100%;margin:.5rem 0 1rem;font-size:.85rem;line-height:1.35}.score-table caption{text-align:left;font-weight:700;margin-bottom:.3rem}.score-table th,.score-table td{border-bottom:1px solid var(--rule);padding:.43rem .3rem;text-align:left}.score-table td+td,.score-table thead th+th{text-align:right;font-variant-numeric:tabular-nums}.score-table tbody th{font-weight:550}.score-table td[colspan]{text-align:right;color:#4a586d}</style><style>.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:1rem 0 1.5rem;padding:0;list-style:none;border-top:1px solid var(--rule)}.steps li{padding:.75rem .45rem;border-bottom:3px solid transparent;color:#4a586d}.steps li[aria-current]{color:#0b3fa8;border-bottom-color:#0b3fa8;font-weight:700}.steps b{display:block;color:#0b3fa8}.progress{font-size:.84rem}.record-list{display:grid;gap:.45rem;margin:0;padding:0;list-style:none}.record-list li{border-left:2px solid #a2b3cf;padding:.4rem .8rem}.record-list span{font-size:.82rem;color:#4a586d}.record-list label{font-weight:550}.record-list select{display:block;width:100%;margin:.3rem 0 0;padding:.28rem .4rem;font:inherit;color:inherit;background:white;border:1px solid var(--rule)}.project-top{margin:0 0 1.2rem}.done{background:#e8f0fd;border-left:3px solid #0b3fa8;padding:.5rem .75rem}.first-note{margin-top:1rem}.rail button:disabled{opacity:.55;cursor:not-allowed}.card-row{display:grid;gap:.5rem}.training p{max-width:65ch}@media(max-width:480px){.steps li{font-size:.8rem;padding:.6rem .24rem}}</style><style>.source-tips{display:grid;gap:.55rem;margin:.75rem 0}.source-tips article{border-left:2px solid var(--rule);padding:.35rem .7rem}.source-tips h3{margin:0;font-size:1rem}.source-tips p{font-size:.92rem;margin:.25rem 0}</style><style>
+.label-desk{border:1px solid var(--rule);margin-top:16px;background:#f2f5fc;padding:clamp(10px,2.4vw,16px)}.label-overview,.label-controls{display:flex;align-items:end;justify-content:space-between;gap:12px}.label-overview{align-items:center;border-bottom:1px solid var(--rule);padding-bottom:10px}.label-overview strong{display:block;color:#112441;font-size:clamp(1.05rem,3vw,1.35rem)}#label-progress{width:min(40%,165px);accent-color:#0b3fa8}.label-controls{margin-top:8px}.label-controls label{max-width:65%;min-width:0;margin:0}.label-controls select{margin-top:3px}.label-controls button{min-height:44px;color:#0b3fa8}.label-controls button:disabled{opacity:.55}.label-controls label select{width:100%;min-height:44px}#examples li[hidden],#label-empty[hidden]{display:none!important}
+</style></head><body><aside lang="en" style="padding:10px 20px;border-bottom:1px solid #c8d3e2;background:#f2f6fc;color:#102144;font:600 13px system-ui">Preview · Use fictional data only. Masking does not guarantee anonymity.</aside><header><div class="wrap"><strong>Recordline</strong><a href="/tools/">Tools →</a></div></header>
 <main class="wrap"><p class="mono">Guided project · Experimental beta</p><h1>Create your model.</h1><p class="lead">Collect examples, organize them, and adapt a model in three steps. This experiment classifies Spanish-language support tickets. It is not a general assistant.</p>
 <ol class="steps" aria-label="Project steps"><li id="s1"><b class="mono">01</b>Find data</li><li id="s2"><b class="mono">02</b>Organize</li><li id="s3"><b class="mono">03</b>Adapt the model</li></ol>
 <section id="one" class="panel"><h2 tabindex="-1">Find examples for your task</h2><p>For this project, you need support messages and their categories. Start with fictional examples or add messages you are allowed to use.</p>
@@ -15,7 +17,7 @@ dl{display:grid;grid-template-columns:repeat(3,1fr);margin:1rem 0}dl div{padding
 <label for="sid-file">SID train.csv file</label><input id="sid-file" type="file" accept=".csv,text/csv">
 <label class="check"><input id="sid-rights" type="checkbox">I checked the source and am allowed to use this file.</label>
 <button id="sid-add">Add SID sample</button><p id="sid-status" class="muted hint" role="status"></p></details><details class="first-note" id="local-import"><summary>Import a local file</summary><p>We extract questions or messages first. You choose their categories next. Use a short sample without personal details or reference numbers.</p><label for="import-label">Data source</label><input id="import-label" maxlength="80" placeholder="e.g. Fictional November tickets"><label for="local-source">CSV, TSV, JSON, JSONL or TXT file</label><input type="file" id="local-source" accept=".csv,.tsv,.json,.jsonl,.txt"><label><input type="checkbox" id="local-rights" style="width:auto"> I checked my permission and removed personal data.</label><div class="rail"><button id="import" type="button">Import messages</button></div></details><details class="first-note" id="open-data-project"><summary>Open a Recordline data project</summary><p>Bring a project from <a href="/tools/sources/">Project sources</a>. Evaluation stays separate. You can optionally use existing category codes as suggestions for the training messages.</p><label for="data-project">Data project JSON</label><input id="data-project" type="file" accept=".json,application/json"><label><input type="checkbox" id="project-import-rights" style="width:auto"> I have permission and the messages contain no personal data.</label><label class="check"><input type="checkbox" id="project-suggest"> The training answers contain category codes. Show recognized codes as suggestions.</label><div class="rail"><button type="button" id="project-import">Open data project</button></div><p id="project-import-status" class="muted hint" role="status"></p></details><p id="source-status" role="status" class="muted hint">You haven’t added any examples yet.</p><div class="rail"><button id="to-two" class="primary" disabled>Continue to organization</button></div></section>
-<section id="two" class="panel" hidden><h2 tabindex="-1">Organize and label examples</h2><p>Confirm the category for each message. The model learns from these examples.</p><details class="first-note"><summary>View held-out evaluation examples</summary><p>The model does not train on these fictional examples. They test the workflow, not real-world performance.</p><ul id="test-info" class="record-list"></ul></details><ol id="examples" class="record-list"></ol><p id="organize-status" role="status" class="muted hint"></p><div class="rail"><button id="back-one">Back to data</button><button id="to-three" class="primary" disabled>Continue to model adaptation</button></div></section>
+<section id="two" class="panel" hidden><h2 tabindex="-1">Organize and label examples</h2><p>Confirm the category for each message. The model learns from these examples.</p><details class="first-note"><summary>View held-out evaluation examples</summary><p>The model does not train on these fictional examples. They test the workflow, not real-world performance.</p><ul id="test-info" class="record-list"></ul></details><div class="label-desk"><div class="label-overview"><div><span class="mono">TRAINING SET</span><strong id="label-complete" role="status"></strong></div><progress id="label-progress" aria-label="Training labels completed"></progress></div><div class="label-controls"><label for="label-filter">Show<select id="label-filter"><option value="all">All examples</option><option value="pending">Needs a category</option></select></label><button id="label-next" type="button">First unlabeled</button></div><p id="label-empty" class="muted hint" hidden>No training examples match this view.</p></div><ol id="examples" class="record-list"></ol><p id="organize-status" role="status" class="muted hint"></p><div class="rail"><button id="back-one">Back to data</button><button id="to-three" class="primary" disabled>Continue to model adaptation</button></div></section>
 <section id="three" class="panel training" hidden><h2 tabindex="-1">Adapt and test your model</h2><p>Your browser updates a small classifier using your examples. This does not fine-tune an LLM, upload data, or start a GPU.</p><div class="rail"><button id="fit" class="primary">Adapt model</button><button id="back-two">Back to labeling</button></div><p id="run-status" class="muted hint" role="status"></p>
 <details class="first-note"><summary>Evaluate with my own examples</summary>
 <p>Use messages from a different batch than the training data. Add 2–24, one per line, and mark the correct category. These are for evaluation only.</p>
@@ -707,6 +709,7 @@ function rows(){
  const ol=$('examples');ol.replaceChildren();
  records.forEach((r,i)=>{
   const li=document.createElement('li'),label=document.createElement('label'),select=document.createElement('select'),source=document.createElement('span');
+  li.dataset.labelIndex=i;
   select.id='category-'+i;label.htmlFor=select.id;label.textContent=r.q;if(r.origin==='Fictional')label.lang='es';source.textContent='Source: '+r.origin+(r.suggestion?' · Suggested: '+names[r.suggestion]:'');
   const empty=document.createElement('option');empty.value='';empty.textContent='Choose a category';select.append(empty);
   for(const [k,v] of Object.entries(names)){const item=document.createElement('option');item.value=k;item.textContent=v;select.append(item);}select.value=r.l;
@@ -714,19 +717,50 @@ function rows(){
   if(accept){
    accept.type='button';accept.className='ghost';accept.textContent='Use '+names[r.suggestion];accept.hidden=!!r.l;
    accept.setAttribute('aria-label','Use '+names[r.suggestion]+' for training example '+(i+1));
-   accept.onclick=()=>{if(r.l)return;r.l=r.suggestion;select.value=r.l;accept.hidden=true;classState();select.focus();};
+   accept.onclick=()=>{if(r.l)return;r.l=r.suggestion;select.value=r.l;accept.hidden=true;classState(i);if(!li.hidden)select.focus();};
   }
-  select.onchange=()=>{r.l=select.value;if(accept)accept.hidden=!!r.l;classState();};
+  select.onchange=()=>{r.l=select.value;if(accept)accept.hidden=!!r.l;classState(i);};
   li.append(label,source,select);if(accept)li.append(accept);ol.append(li);
  });
  classState();
 }
-function classState(){
- const left=records.filter(r=>!r.l).length;
+const filterTraining=$('label-filter');
+for(const [id,name] of Object.entries(names)){
+ const opt=document.createElement('option');opt.value=id;opt.textContent=name;filterTraining.append(opt);
+}
+function classState(changedIndex){
+ const counts=new Map(Object.keys(names).map(id=>[id,0]));
+ let left=0, shown=0; const filter=filterTraining.value;
+ for(const r of records){if(!r.l)left++;else counts.set(r.l,(counts.get(r.l)||0)+1);}
+ for(const li of $('examples').children){
+  const r=records[Number(li.dataset.labelIndex)];
+  li.hidden=!(filter==='all'||(filter==='pending'?!r.l:r.l===filter));
+  if(!li.hidden)shown++;
+ }
+ for(const opt of filterTraining.options){
+  const id=opt.value;
+  opt.textContent=id==='all'?'All examples · '+records.length:id==='pending'?'Needs a category · '+left:names[id]+' · '+counts.get(id);
+ }
+ $('label-complete').textContent=(records.length-left)+' of '+records.length+' labeled';
+ const progress=$('label-progress');progress.max=Math.max(1,records.length);progress.value=records.length-left;
+ $('label-empty').hidden=!!shown;
+ $('label-next').disabled=!left;
+ if(Number.isInteger(changedIndex)&&$('category-'+changedIndex)?.closest('li')?.hidden){
+  const visible=[...$('examples').children].filter(li=>!li.hidden);
+  const target=visible.find(li=>Number(li.dataset.labelIndex)>changedIndex)||visible[0];
+  (target?.querySelector('select')||filterTraining).focus();
+ }
  $('organize-status').textContent=left?left+' examples still need a category.':records.length+' examples are ready. You can change any category before adapting the model.';
  $('to-three').disabled=!!left||records.length<2;
 }
-$('to-two').onclick=()=>{rows();page(2);};$('back-one').onclick=()=>page(1);
+filterTraining.onchange=()=>classState();
+$('label-next').onclick=()=>{
+ const target=records.findIndex(r=>!r.l);
+ if(target<0)return;
+ if(filterTraining.value!=='all'&&filterTraining.value!=='pending'){filterTraining.value='pending';classState();}
+ $('category-'+target)?.focus();
+};
+$('to-two').onclick=()=>{filterTraining.value='all';rows();page(2);};$('back-one').onclick=()=>page(1);
 $('to-three').onclick=()=>{clearResult();page(3);};
 $('back-two').onclick=()=>{rows();page(2);};
 for(const [q,l] of hold){const li=document.createElement('li');li.lang='es';li.textContent=q+' · '+names[l];$('test-info').append(li);}
@@ -934,7 +968,7 @@ $('backup-open').onclick=async()=>{
   evaluation=held;evaluationSynthetic=!!(tagged&&raw.evaluationSynthetic);renderEvaluation();if(held.length)$('evaluation-status').textContent=evaluationError()||'Your evaluation set is ready. It will not be used for training.';
   samples=records.some(r=>r.origin==='Fictional');$('sample').disabled=samples;
   sourceState(records.length+' examples ready to label.');
-  rows();$('backup-file').value='';
+  filterTraining.value='all';rows();$('backup-file').value='';
   status.textContent=records.length+' training examples restored'+(held.length?' and '+held.length+' evaluation examples restored.':'.');
   if(held.length&&records.length>=2&&records.every(r=>r.l)){
    page(3);
