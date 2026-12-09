@@ -1443,7 +1443,7 @@ return (guided()?header('01 / Add data','Import files',''):header('01 / Input','
  +'<div class="meta"><span class="mono">DETECTED FILES / '+number(state.files.length)+'</span>'+(!guided()?btn('Load example','demo','subtle',state.busy):'')+'</div>'
  +'<table class="files-table"><thead><tr><th>File</th><th>Format</th><th>Encoding</th><th>Rows</th></tr></thead><tbody>'+(rows||'<tr><td colspan="4" style="text-align:left" class="muted">No files imported yet.</td></tr>')+'</tbody></table>'
  +'<div class="rail end"><span class="mono muted">'+number(state.records.length)+' records found</span>'+(!showNext?btn(guided()?'Continue to check results':'Organize records →','to-1','primary',!state.records.length||state.busy):'')+'</div>'
- +'<details class="rl-fold"><summary>Import guide</summary><p class="muted support">For CSV/TSV, use a header and one row per pair, or use ticket_id, author_role, body and public for a conversation by turns. Only explicitly public turns are considered. If automatic detection picks the wrong fields, use Map columns. For TXT, use User: and Assistant: labels. Markdown supports question headings and notes for review. EML and MBOX may need manual review to pair messages.</p></details>';
+ +'<details class="rl-fold"><summary>Import guide</summary><p class="muted support">For CSV/TSV, use a header and one row per pair, or use ticket_id, author_role, body and public for a conversation by turns. Only explicitly public turns are considered. If automatic detection picks the wrong fields, use Map columns. For TXT, use User: and Assistant: labels, or review pairs suggested from short plain-text notes. Markdown supports question headings and notes for review. EML and MBOX may need manual review to pair messages.</p></details>';
 }
 function diff(r){
 if(guided())return '<div class="r-human"><article><header><span class="mono">Prepared example</span>'+(r.redactions?'<span class="mono">'+number(r.redactions)+' contact '+(r.redactions===1?'detail masked':'details masked')+'</span>':'')+'</header><dl><div><dt>What the person asks</dt><dd>'+x(r.user||'No question found')+'</dd></div><div><dt>What the model should answer</dt><dd>'+x(r.assistant||'No answer found')+'</dd></div></dl><details class="r-technical"><summary>Show original record</summary><pre>'+x(r.raw)+'</pre></details></article></div>';
@@ -1619,6 +1619,13 @@ try{
 parsed=engine.parse(f.name,bytes);
 if(parsed.noMapping)mapping=null;
 if(!parsed.records.length)throw new Error('No records found. Check the file contents.');
+if(parsed.format==='TXT'&&!parsed.records.some(r=>String(r.user).trim()&&String(r.assistant).trim())){
+ const {value}=engine.decodeText(bytes);
+ if(value.length<=250000&&parsed.records.length<=1000){
+  const candidates=parseLooseMaterial(value,false,true).map((r,i)=>({...r,source:f.name+' / '+(i+1)}));
+  if(candidates.some(r=>r.issue==='Extracted text pair needs review'))parsed={...parsed,records:candidates};
+ }
+}
 if(mapping&&(mapping.format==='CSV'||mapping.format==='TSV')&&mapping.total&&parsed.records.length===mapping.total+1&&suggestColumns(mapping.headers)){
  parsed={...parsed,records:[],error:'Choose columns to continue.'};
 }
@@ -1678,12 +1685,15 @@ function looseBlocks(text){
  push();
  return parts;
 }
-function parseLooseMaterial(input,fromFile=false){
+function parseLooseMaterial(input,fromFile=false,optional=false){
  const text=String(input).replace(/\r\n?/g,'\n').trim();
  if(!text)throw new Error(fromFile?'This Markdown file has no text.':'Paste some source text first.');
  const parts=looseBlocks(text);
  const max=1000;
- if(parts.length>max)throw new Error('Use up to 1,000 text blocks per '+(fromFile?'Markdown file. Split it into smaller files.':'paste. Split this into multiple batches.'));
+ if(parts.length>max){
+  if(optional)return [];
+  throw new Error('Use up to 1,000 text blocks per '+(fromFile?'Markdown file. Split it into smaller files.':'paste. Split this into multiple batches.'));
+ }
  const head=b=>b.split('\n')[0].trim();
  const heading=/^#{1,6}\s+/;
  const role=/^(?:Q|P|Question|Pregunta|User|A|R|Answer|Respuesta|Assistant)\s*:/i;
