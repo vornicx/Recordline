@@ -11,7 +11,7 @@
 #workbench .panel[data-mode=guided] .drop{padding:10px 12px;min-height:0}
 #workbench .panel[data-mode=guided] .drop h3,#workbench .panel[data-mode=guided] .drop p{margin:3px 0}
 @media(max-width:450px){#workbench .r-start button{font-size:.84rem}}
-@media(max-width:420px){#workbench .barin{flex-wrap:wrap;gap:4px;padding-block:6px}#workbench .session{flex-wrap:wrap;min-width:0}}#workbench .rl-project-entry{justify-content:flex-start;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-block:16px}#workbench .rl-project-entry button{min-height:44px}
+@media(max-width:420px){#workbench .barin{flex-wrap:wrap;gap:4px;padding-block:6px}#workbench .session{flex-wrap:wrap;min-width:0}}#workbench .rl-project-entry{justify-content:flex-start;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-block:16px}#workbench .rl-project-entry button{min-height:44px}#workbench .rl-import-next{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;margin-block:14px;border:1px solid #aebfe0;border-left:3px solid #0b3fa8;background:#eef3fc}#workbench .rl-import-next div{min-width:0}#workbench .rl-import-next .overline{color:#0b3fa8;font-size:.73rem}#workbench .rl-import-next h3{margin:4px 0;font-size:1.15rem}#workbench .rl-import-next strong{overflow-wrap:anywhere}#workbench .rl-import-next .button{min-height:44px;flex-shrink:0}@media(max-width:500px){#workbench .rl-import-next{align-items:flex-start;flex-direction:column}#workbench .rl-import-next .button{width:100%}}
 .rl-data-note{display:flex;align-items:flex-start;gap:8px 13px;flex-wrap:wrap;border-left:3px solid #7396d6;padding:8px 12px;color:#425371;background:#edf3ff;margin:12px 0 0;font-size:.86rem;line-height:1.45}
 .rl-data-note strong{color:#193365}.rl-data-note--export{background:transparent;border-color:#aab8cf;margin:12px 0}
 </style></head><body>
@@ -176,14 +176,14 @@ TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorr
 .rl-index-list-title{grid-column:1/-1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.88rem}.rl-index-list-status[data-status=pending]{color:#884509}
 .rl-index-pages{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}.rl-index-pages div{display:flex;gap:4px}.rl-index-pages button{min-width:44px}.rl-index-pages #rl-index-total{margin:0}
 </style>
-<dialog id="rl-mapper" aria-labelledby="rl-map-title">
+<dialog id="rl-mapper" aria-labelledby="rl-map-title" aria-describedby="rl-map-instructions">
  <div class="rl-modal">
   <p class="rl-modal-meta" id="rl-map-name"></p>
   <h2 id="rl-map-title">Map columns</h2>
-  <p>Match a question column and an answer column. Remapping resets this file’s decisions.</p>
+  <p id="rl-map-instructions">Choose which columns contain the questions and answers.</p>
   <div class="rl-map-fields">
-    <div><label for="rl-map-user">User message</label><select id="rl-map-user"></select></div>
-    <div><label for="rl-map-assistant">Assistant message</label><select id="rl-map-assistant"></select></div>
+    <div><label for="rl-map-user">Question column</label><select id="rl-map-user"></select></div>
+    <div><label for="rl-map-assistant">Answer column</label><select id="rl-map-assistant"></select></div>
   </div>
   <section id="rl-map-example" aria-label="Mapping preview" aria-live="polite">
     <p id="rl-map-summary"></p><ol id="rl-map-samples"></ol>
@@ -194,7 +194,7 @@ TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorr
 </dialog>
 <style>
 #workbench .rl-fold{border-top:1px solid var(--line);margin-top:22px;padding-top:6px}#workbench .rl-fold summary{cursor:pointer;min-height:44px;padding:8px 0;font-weight:700;color:var(--blue)}#workbench .rl-history{padding:0;list-style:none}#workbench .rl-history li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
-#rl-mapper{box-sizing:border-box;width:min(620px,100% - 28px);max-height:calc(100% - 28px);border:1px solid #7183a3;padding:0;background:#f7f6f1;color:#111b2d}#rl-mapper::backdrop{background:#121d36af}#rl-mapper .rl-modal{padding:clamp(16px,5vw,27px)}#rl-mapper h2{margin:5px 0;font-size:2rem;letter-spacing:-.05em;line-height:1.04}#rl-mapper p{margin:0 0 11px}#rl-mapper .rl-modal-meta{font:650 .75rem/1.35 ui-monospace,monospace;color:#0b3fa8;overflow-wrap:anywhere}#rl-mapper .rl-map-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}#rl-mapper .rl-map-fields div{min-width:0}#rl-mapper label{display:block;font-weight:700}#rl-mapper select{width:100%;height:44px;border:1px solid #7183a3;border-radius:0;background:#fff;color:#111b2d}#rl-map-example{margin:12px 0;border:1px solid #b1c2df;background:#f2f6ff;padding:10px}#rl-mapper #rl-map-summary{font:650 .73rem/1.4 ui-monospace,monospace;color:#344968;margin:0}#rl-map-samples{list-style:none;padding:0;margin:0;max-height:230px;overflow:auto}#rl-map-samples li{padding:9px 0 0;margin-top:8px;border-top:1px solid #b1c2df}#rl-map-samples b{display:block;color:#0b3fa8;font:650 .72rem/1.35 ui-monospace,monospace}#rl-map-samples li[data-warning] b,#rl-map-samples .missing{color:#884509}#rl-map-samples dl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 0}#rl-map-samples dl>div{min-width:0}#rl-map-samples dt{font-weight:700;font-size:.73rem}#rl-map-samples dd{margin:2px 0;font-size:.86rem;white-space:pre-wrap;overflow-wrap:anywhere}#rl-mapper #rl-map-alert{font-size:.86rem;color:#754007}#rl-mapper .rl-modal-actions{display:flex;justify-content:flex-end;gap:8px}#rl-mapper button{min-height:44px;border:1px solid #7183a3;background:#fff;color:#0b3fa8;padding:8px 12px;font-weight:700}#rl-mapper #rl-map-submit{background:#0b3fa8;color:white;border-color:#0b3fa8}#rl-mapper #rl-map-submit:disabled{background:#e2e8f4;color:#526278;border-color:#c3cedd}@media(max-width:500px){#rl-mapper .rl-map-fields{grid-template-columns:1fr}}
+#rl-mapper{box-sizing:border-box;width:min(620px,100% - 28px);max-height:calc(100% - 28px);border:1px solid #7183a3;padding:0;background:#f7f6f1;color:#111b2d}#rl-mapper::backdrop{background:#121d36af}#rl-mapper .rl-modal{padding:clamp(16px,5vw,27px)}#rl-mapper h2{margin:5px 0;font-size:2rem;letter-spacing:-.05em;line-height:1.04}#rl-mapper p{margin:0 0 11px}#rl-mapper .rl-modal-meta{font:650 .75rem/1.35 ui-monospace,monospace;color:#0b3fa8;overflow-wrap:anywhere}#rl-mapper .rl-map-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}#rl-mapper .rl-map-fields div{min-width:0}#rl-mapper label{display:block;font-weight:700}#rl-mapper select{width:100%;height:44px;border:1px solid #7183a3;border-radius:0;background:#fff;color:#111b2d}#rl-map-example{margin:12px 0;border:1px solid #b1c2df;background:#f2f6ff;padding:10px}#rl-mapper #rl-map-summary{font:650 .73rem/1.4 ui-monospace,monospace;color:#344968;margin:0}#rl-map-samples{list-style:none;padding:0;margin:0;max-height:230px;overflow:auto}#rl-map-samples li{padding:9px 0 0;margin-top:8px;border-top:1px solid #b1c2df}#rl-map-samples b{display:block;color:#0b3fa8;font:650 .72rem/1.35 ui-monospace,monospace}#rl-map-samples li[data-warning] b,#rl-map-samples .missing{color:#884509}#rl-map-samples dl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 0}#rl-map-samples dl>div{min-width:0}#rl-map-samples dt{font-weight:700;font-size:.73rem}#rl-map-samples dd{margin:2px 0;font-size:.86rem;white-space:pre-wrap;overflow-wrap:anywhere}#rl-mapper #rl-map-instructions{color:#344968}#rl-mapper #rl-map-alert{font-size:.86rem;color:#754007}#rl-mapper .rl-modal-actions{display:flex;justify-content:flex-end;gap:8px}#rl-mapper button{min-height:44px;border:1px solid #7183a3;background:#fff;color:#0b3fa8;padding:8px 12px;font-weight:700}#rl-mapper #rl-map-submit{background:#0b3fa8;color:white;border-color:#0b3fa8}#rl-mapper #rl-map-submit:disabled{background:#e2e8f4;color:#526278;border-color:#c3cedd}@media(max-width:500px){#rl-mapper .rl-map-fields{grid-template-columns:1fr}}
 </style>
 
 <script>
@@ -873,10 +873,10 @@ function header(n,title,desc){return '<p class="mono overline">'+n+'</p><h2>'+ti
 function btn(text,action,cl='',disabled=false,extra=''){return '<button type="button" class="button '+cl+'" data-action="'+action+'"'+(disabled?' disabled':'')+(extra?' '+extra:'')+'>'+text+'</button>';}
 function pagerHtml(i,count,kind){return '<div class="pager">'+btn('← Previous','prev-'+kind,'',!i)+btn('Next →','next-'+kind,'',i>=count-1)+(kind==='row'?'<label class="sr-only" for="rl-jump">Jump to row</label><input id="rl-jump" type="number" min="1" max="'+count+'" value="'+(i+1)+'">'+btn('Go','jump'):'<span class="mono">'+number(i+1)+' / '+number(count)+'</span>')+'</div>';}
 const guided=()=>state.view==='guided';
-function starts(){
+function starts(hasNext=false){
  if(!guided())return '';
  return '<div class="r-start" aria-label="Ways to start">'+[
- ['Choose files','choose','primary'],['Paste raw text','collect-raw',''],['Add examples','collect',''],['Try an example','demo','']
+ ['Choose files','choose',hasNext?'':'primary'],['Paste raw text','collect-raw',''],['Add examples','collect',''],['Try an example','demo','']
  ].map(([label,action,style])=>btn(label,action,style,state.busy)).join('')+'</div>';
 }
 function plainIssue(r){
@@ -901,9 +901,14 @@ function plainIssue(r){
 const mappingErrors=new Set(['Choose columns to continue.','Choose the two JSONL fields before reviewing.']);
 const needsMappingFile=f=>!f.records.length&&mappingErrors.has(f.error);
 const missingMappingSource=f=>needsMappingFile(f)&&!f.bytes;
+const mappingNext=f=>Boolean(f.bytes&&f.mapping?.total&&!f.selected&&(needsMappingFile(f)||f.records.length&&f.records.every(r=>/^(?:No recognizable header|Conflicting training columns)/u.test(r.issue||''))));
+
 function importView(){
+const mappingQueue=state.files.filter(mappingNext);
+const firstMapping=mappingQueue[0];
+const nextMapping=firstMapping?'<section class="rl-import-next" aria-label="Next step for imported files"><div><p class="mono overline">NEXT STEP</p><h3>Match questions and answers</h3><p class="muted"><strong>'+x(firstMapping.name)+'</strong>'+(mappingQueue.length>1?' · '+number(mappingQueue.length)+' files to match':'')+'</p></div>'+btn('Choose columns','mapping','primary',state.busy,'data-file="'+firstMapping.id+'"')+'</section>':'';
 const rows=state.files.map(f=>'<tr><td><strong class="mono">'+x(f.name)+'</strong>'+btn('Remove','remove','subtle',state.busy,'data-file="'+f.id+'" aria-label="Remove '+x(f.name)+'"')+(f.mapping?btn('Map columns','mapping','subtle',state.busy,'data-file="'+f.id+'" aria-label="Map columns for '+x(f.name)+'"'):'')+(missingMappingSource(f)?'<div class="flag"><strong>Original needed</strong><br>Remove this entry, then import the original file and map its columns.</div>':f.error?'<div class="flag">'+x(f.error)+'</div>':'')+'</td><td class="mono">'+x(f.format)+'</td><td class="mono">'+x(f.encoding)+'</td><td class="mono">'+number(f.records.length)+'</td></tr>').join('');
-return (guided()?header('01 / Add data','Import files',''):header('01 / Input','Import files','Choose source files. Recordline detects the format and encoding on this device.'))+starts()
+return (guided()?header('01 / Add data','Import files',''):header('01 / Input','Import files','Choose source files. Recordline detects the format and encoding on this device.'))+nextMapping+starts(Boolean(firstMapping))
  +'<div class="drop" id="rl-drop"><h3>'+ (guided()?'Or drop files here':'Drop your files here') +'</h3>'+(!guided()?btn(state.busy?'Reading files…':'Choose files','choose','primary',state.busy):'')+'<p class="mono muted">CSV · TSV · JSON · JSONL · TXT · MD · EML · MBOX</p><p class="mono muted">10 MB per file · no uploads</p></div>'
  +'<div class="rail rl-project-entry">'+btn('Open project','open-project','',state.busy)+'<span class="muted">Resume from a saved project file.</span></div>'
  +'<aside class="rl-data-note" id="rl-import-privacy" aria-label="File privacy"><strong>Processed in your browser</strong><span>Nothing is uploaded. For this pilot, use sample or other fictional records.</span></aside>'
@@ -1046,6 +1051,10 @@ try{
 parsed=engine.parse(f.name,bytes);
 if(parsed.noMapping)mapping=null;
 if(!parsed.records.length)throw new Error('No records found. Check the file contents.');
+if(mapping&&(mapping.format==='CSV'||mapping.format==='TSV')&&mapping.total&&parsed.records.length===mapping.total+1&&suggestColumns(mapping.headers)){
+ parsed={...parsed,records:[],error:'Choose columns to continue.'};
+}
+
 if(mapping?.format==='JSONL'&&parsed.records.every(r=>!String(r.user??'').trim()||!String(r.assistant??'').trim())&&parsed.records.every(r=>!r.issue||/^No recognizable customer or user column$/u.test(r.issue))){
   parsed={...parsed,records:[],error:'Choose the two JSONL fields before reviewing.'};
 }
@@ -1054,7 +1063,8 @@ state.files.push({id,name:f.name,...parsed,mapping,bytes:mapping?bytes:undefined
 }catch(e){state.files.push({id,name:f.name,format:'—',encoding:'—',records:[],error:e instanceof Error?e.message:'Could not read this file.'});}
 }
 rebuild();state.busy=false;render();
-speak(state.records.length+' records found; '+counts().pending+' need review.');
+const queued=state.files.filter(mappingNext).length;
+speak(queued?number(queued)+(queued===1?' file needs':' files need')+' columns matched. Choose columns to continue.':state.records.length+' records found; '+counts().pending+' need review.');
 }
 function sourceMeta(value){
  if(!value||typeof value!=='object')return undefined;
@@ -1196,13 +1206,31 @@ function collect(){
 }
 const openCollector=collect();
 
+function suggestColumns(headers){
+ const exact=new Map([
+  ['question','question'],['user','question'],['user message','question'],['prompt','question'],
+  ['customer message','question'],['customer question','question'],['customer text','question'],
+  ['incoming text','question'],['mensaje cliente','question'],['pregunta','question'],
+  ['answer','answer'],['assistant','answer'],['assistant message','answer'],['response','answer'],
+  ['agent reply','answer'],['agent response','answer'],['approved reply','answer'],
+  ['respuesta agente','answer'],['respuesta','answer']
+ ]);
+ const slots={question:[],answer:[]};
+ headers.forEach((name,i)=>{
+  const role=exact.get(String(name).trim().toLowerCase().replace(/[_\-\s]+/g,' '));
+  if(role)slots[role].push(i);
+ });
+ return slots.question.length===1&&slots.answer.length===1?[slots.question[0],slots.answer[0]]:null;
+}
 function openMapper(id){
 const f=state.files.find(file=>file.id===id);
 if(!f?.mapping||!f.bytes)return;
 const m=f.mapping,d=$('rl-mapper');
 const options=m.headers.map((h,i)=>'<option value="'+i+'">'+x(h)+(m.format==='JSONL'?'':' (column '+(i+1)+')')+'</option>').join('');
 $('rl-map-title').textContent=m.format==='JSONL'?'Map JSONL fields':'Map columns';
-const prev=f.selected||[-1,-1];
+const guess=!f.selected?suggestColumns(m.headers):null;
+const prev=f.selected||guess||[-1,-1];
+$('rl-map-instructions').textContent=f.selected?'Check the current pairing. Applying a change resets decisions for this file.':guess?'Suggested from the column names. Check the examples before applying.':'Choose which columns contain the questions and answers.';
 d.dataset.file=String(id);
 $('rl-map-name').textContent=f.name+' · '+number(m.total)+' records';
 for(const [select,i] of [[$('rl-map-user'),prev[0]],[$('rl-map-assistant'),prev[1]]]){select.innerHTML='<option value="">Choose a column</option>'+options;select.value=i>=0?String(i):'';}
@@ -1227,6 +1255,7 @@ $('rl-map-cancel').addEventListener('click',()=>$('rl-mapper').close());
 $('rl-map-submit').addEventListener('click',()=>{
 const f=state.files.find(file=>file.id===Number($('rl-mapper').dataset.file));if(!f?.bytes)return;
 const u=Number($('rl-map-user').value),a=Number($('rl-map-assistant').value);
+if(f.selected?.[0]===u&&f.selected?.[1]===a){$('rl-mapper').close();speak('Column pairing unchanged.');return;}
 try{
 const result=mappingApi.map(f.name,f.bytes,u,a);
 if(!result.records.length)throw new Error('No records could be mapped.');
