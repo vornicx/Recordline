@@ -90,7 +90,7 @@ TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorr
 <p class="sr-only" id="rl-announce" role="status" aria-live="polite"></p>
 <footer class="mono foot">LOCAL SESSION · Save a project before refreshing or closing. Only completed review decisions are saved.</footer>
 </main></section>
-<input id="rl-files" type="file" accept=".csv,.tsv,.json,.jsonl,.txt,.eml,.mbox" multiple hidden>
+<input id="rl-files" type="file" accept=".csv,.tsv,.json,.jsonl,.txt,.md,.markdown,.eml,.mbox" multiple hidden>
 <template id="rl-project-sources">
  <div class="r-collect-callout"><div><strong>Build separate training and evaluation sets</strong><p class="muted">Download this reviewed batch. Prepare a different batch for evaluation, then add each JSONL file to the right set. Never put the same conversation in both sets. Project Sources opens in a new tab; choose your downloaded files there.</p></div><a href="/tools/sources/" target="_blank" rel="noopener">Open Project Sources</a></div>
 </template>
@@ -851,7 +851,7 @@ function plainIssue(r){
  let lead='';
  if(issues.some(s=>s.startsWith('Previous edit not restored:')))lead='A saved edit still had an unresolved number or unreadable text. Review the original and apply a corrected edit, or leave this record out.';
  else if(r.issue==='Unstructured text needs a question and answer')lead='This is source material, not a training pair yet. Open the original, then write a question and answer or leave it out.';
- else if(r.issue==='Pasted pair needs review')lead='This pair was extracted from your paste. Check it against the original before keeping it.';
+ else if(extractedIssue(r.issue))lead='This pair was extracted from your text. Check it against the original before keeping it.';
  else if(/^Complex email needs explicit review/.test(r.issue??''))lead='This email contains replies that cannot be paired safely. Open the original, then write both messages or leave it out.';
  else if(r.requiresRepair)lead=/^Chat contains tool calls/.test(r.issue??'')?'This export only supports plain text pairs. Write a standalone question and answer that do not depend on a tool, or leave this example out.':'Part of this row ended up in the wrong field. Check the original and write the correct reply, or leave this record out.';
  else if(issues.some(s=>/quoted reply|in-reply-to/i.test(s)))lead='These messages may be a request and its reply. Check who is asking and who is answering before using the pair.';
@@ -870,13 +870,13 @@ const missingMappingSource=f=>needsMappingFile(f)&&!f.bytes;
 function importView(){
 const rows=state.files.map(f=>'<tr><td><strong class="mono">'+x(f.name)+'</strong>'+btn('Remove','remove','subtle',state.busy,'data-file="'+f.id+'" aria-label="Remove '+x(f.name)+'"')+(f.mapping?btn('Map columns','mapping','subtle',state.busy,'data-file="'+f.id+'" aria-label="Map columns for '+x(f.name)+'"'):'')+(missingMappingSource(f)?'<div class="flag"><strong>Original needed</strong><br>Remove this entry, then import the original file and map its columns.</div>':f.error?'<div class="flag">'+x(f.error)+'</div>':'')+'</td><td class="mono">'+x(f.format)+'</td><td class="mono">'+x(f.encoding)+'</td><td class="mono">'+number(f.records.length)+'</td></tr>').join('');
 return (guided()?header('01 / Add data','Import files',''):header('01 / Input','Import files','Choose source files. Recordline detects the format and encoding on this device.'))+starts()
- +'<div class="drop" id="rl-drop"><h3>'+ (guided()?'Or drop files here':'Drop your files here') +'</h3>'+(!guided()?btn(state.busy?'Reading files…':'Choose files','choose','primary',state.busy):'')+'<p class="mono muted">CSV · TSV · JSON · JSONL · TXT · EML · MBOX</p><p class="mono muted">10 MB per file · no uploads</p></div>'
+ +'<div class="drop" id="rl-drop"><h3>'+ (guided()?'Or drop files here':'Drop your files here') +'</h3>'+(!guided()?btn(state.busy?'Reading files…':'Choose files','choose','primary',state.busy):'')+'<p class="mono muted">CSV · TSV · JSON · JSONL · TXT · MD · EML · MBOX</p><p class="mono muted">10 MB per file · no uploads</p></div>'
  +'<aside class="rl-data-note" id="rl-import-privacy" aria-label="File privacy"><strong>Processed in your browser</strong><span>Nothing is uploaded. For this pilot, use sample or other fictional records.</span></aside>'
  +(!guided()?'<div class="r-collect-callout"><div><strong>No file yet?</strong><p class="muted">Find a source, write examples or paste question-and-answer pairs.</p></div>'+btn('Paste raw text','collect-raw')+btn('Build a dataset','collect')+'</div>':'')
  +'<div class="meta"><span class="mono">DETECTED FILES / '+number(state.files.length)+'</span>'+(!guided()?btn('Load example','demo','subtle',state.busy):'')+'</div>'
  +'<table class="files-table"><thead><tr><th>File</th><th>Format</th><th>Encoding</th><th>Rows</th></tr></thead><tbody>'+(rows||'<tr><td colspan="4" style="text-align:left" class="muted">No files imported yet.</td></tr>')+'</tbody></table>'
  +'<div class="rail end"><span class="mono muted">'+number(state.records.length)+' records found</span>'+btn(guided()?'Continue to check results':'Organize records →','to-1','primary',!state.records.length||state.busy)+'</div>'
- +'<details class="rl-fold"><summary>Project files &amp; import guide</summary><p class="muted">Use a project file to resume after closing the browser. It contains original text and decisions. Keep it private.</p><div class="rail">'+btn('Open project','open-project','',state.busy)+btn('Save project','save-project','',!state.files.length||state.busy)+'</div><p class="muted support">For CSV/TSV, use a header and one row per pair, or use ticket_id, author_role, body and public for a conversation by turns. Only explicitly public turns are considered. If automatic detection picks the wrong fields, use Map columns. For TXT use User: and Assistant: labels. EML and MBOX may need manual review to pair messages.</p></details>';
+ +'<details class="rl-fold"><summary>Project files &amp; import guide</summary><p class="muted">Use a project file to resume after closing the browser. It contains original text and decisions. Keep it private.</p><div class="rail">'+btn('Open project','open-project','',state.busy)+btn('Save project','save-project','',!state.files.length||state.busy)+'</div><p class="muted support">For CSV/TSV, use a header and one row per pair, or use ticket_id, author_role, body and public for a conversation by turns. Only explicitly public turns are considered. If automatic detection picks the wrong fields, use Map columns. For TXT, use User: and Assistant: labels. Markdown supports question headings and notes for review. EML and MBOX may need manual review to pair messages.</p></details>';
 }
 function diff(r){
 if(guided())return '<div class="r-human"><article><header><span class="mono">Prepared example</span>'+(r.redactions?'<span class="mono">'+number(r.redactions)+' contact '+(r.redactions===1?'detail masked':'details masked')+'</span>':'')+'</header><dl><div><dt>What the person asks</dt><dd>'+x(r.user||'No question found')+'</dd></div><div><dt>What the model should answer</dt><dd>'+x(r.assistant||'No answer found')+'</dd></div></dl><details class="r-technical"><summary>Show original record</summary><pre>'+x(r.raw)+'</pre></details></article></div>';
@@ -994,6 +994,13 @@ const id=++state.serial;
 try{
 if(f.size>10000000)throw new Error('Over the 10 MB per-file limit.');
 const bytes=new Uint8Array(await f.arrayBuffer());
+if(/\.(?:md|markdown)$/i.test(f.name)){
+ let text;
+ try{text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);}catch{throw new Error('This Markdown file is not valid UTF-8. Re-save it as UTF-8 and try again.');}
+ if(text.length>250000)throw new Error('This Markdown file is over 250,000 characters. Split it into smaller files.');
+ const records=parseLooseMaterial(text,true).map((r,i)=>({...r,source:f.name+' / '+(i+1)}));
+ state.files.push({id,name:f.name,format:'Markdown',encoding:'UTF-8',records});continue;
+}
 let mapping=null;
 try{mapping=mappingApi?.preview(f.name,bytes)??null;}catch{}
 let parsed;
@@ -1039,12 +1046,28 @@ function parseCollected(text){
  if(rows.length>500)throw new Error('Add at most 500 pairs per batch.');
  return rows;
 }
-function parseLooseMaterial(input){
+const extractedIssue=issue=>issue==='Pasted pair needs review'||issue==='Extracted text pair needs review';
+function looseBlocks(text){
+ const parts=[];let lines=[],fence=null,fenced=false;
+ const push=()=>{if(lines.length)parts.push({raw:lines.join('\n'),fenced});lines=[];fenced=false;};
+ for(const line of text.split('\n')){
+  const mark=line.match(/^\s*(```+|~~~+)(.*)$/);
+  if(mark){
+   fenced=true;
+   if(!fence)fence=mark[1];
+   else if(mark[1][0]===fence[0]&&mark[1].length>=fence.length&&!mark[2].trim())fence=null;
+  }
+  if(!fence&&!line.trim())push();else lines.push(line);
+ }
+ push();
+ return parts;
+}
+function parseLooseMaterial(input,fromFile=false){
  const text=String(input).replace(/\r\n?/g,'\n').trim();
- if(!text)throw new Error('Paste some source text first.');
- const parts=text.split(/\n[ \t]*\n+/).filter(p=>p.trim());
+ if(!text)throw new Error(fromFile?'This Markdown file has no text.':'Paste some source text first.');
+ const parts=looseBlocks(text);
  const max=1000;
- if(parts.length>max)throw new Error('Use up to 1,000 text blocks per paste. Split this into multiple batches.');
+ if(parts.length>max)throw new Error('Use up to 1,000 text blocks per '+(fromFile?'Markdown file. Split it into smaller files.':'paste. Split this into multiple batches.'));
  const head=b=>b.split('\n')[0].trim();
  const heading=/^#{1,6}\s+/;
  const role=/^(?:Q|P|Question|Pregunta|User|A|R|Answer|Respuesta|Assistant)\s*:/i;
@@ -1053,10 +1076,12 @@ function parseLooseMaterial(input){
   if(role.test(line)||line.length>500||!/[?？]$/.test(line)||/^(?:>|[-*+]\s|```)/.test(line))return '';
   return line;
  };
- const review='Pasted pair needs review',missing='Unstructured text needs a question and answer';
+ const review='Extracted text pair needs review',missing='Unstructured text needs a question and answer';
  const rows=[];
  for(let i=0;i<parts.length;i++){
-  const block=parts[i], first=head(block), q=question(block);
+  const block=parts[i].raw;
+  if(parts[i].fenced){rows.push({raw:block,user:'',assistant:'',issue:missing});continue;}
+  const first=head(block),q=question(block);
   const known=role.test(first)?engine.parse('paste.txt',new TextEncoder().encode(block)).records:[];
   if(known.length===1&&!known[0].issue&&known[0].user.trim()&&known[0].assistant.trim()){
    rows.push({raw:block,user:known[0].user,assistant:known[0].assistant,issue:review}); continue;
@@ -1069,8 +1094,8 @@ function parseLooseMaterial(input){
    }
    let raw=block,a=lines.join('\n').trim();
    if(!a&&i+1<parts.length){
-    const next=parts[i+1];
-    if(!next.split('\n').some(l=>role.test(l.trim())||heading.test(l.trim())||question(l)||/^\s*(?:>|```)/.test(l))){
+    const next=parts[i+1].raw;
+    if(!parts[i+1].fenced&&!next.split('\n').some(l=>role.test(l.trim())||heading.test(l.trim())||question(l)||/^\s*(?:>|```)/.test(l))){
      a=next.trim();raw=block+'\n\n'+next;i++;
     }
    }
@@ -1400,7 +1425,7 @@ $('rl-category-clear').onclick=()=>updateCategory(true);
 $('rl-category-set').onclick=()=>updateCategory(false);
 $('rl-category-name').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();updateCategory(false);}};
 const reviewReasons={missing:'Missing a message',pasted:'Extracted from text',other:'Other flags'};
-const reviewReason=r=>!r.user.trim()||!r.assistant.trim()?'missing':r.issue==='Pasted pair needs review'?'pasted':'other';
+const reviewReason=r=>!r.user.trim()||!r.assistant.trim()?'missing':extractedIssue(r.issue)?'pasted':'other';
 const indexStatus=r=>r.decision==='exclude'?'excluded':r.decision?'reviewed':r.flag?'pending':'clear';
 const searchText=t=>String(t??'').normalize('NFD').replace(/\p{M}+/gu,'').toLowerCase();
 function renderRecordIndex(){
