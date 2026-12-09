@@ -15,7 +15,7 @@ with sync_playwright() as pw:
   net=[];err=[];p.on('request',lambda r:net.append(r.url));p.on('pageerror',lambda e:err.append(str(e)))
   p.context.set_offline(True)
   p.locator('#rl-files').set_input_files({'name':'museum.csv','mimeType':'text/csv','buffer':CSV})
-  p.get_by_role('button',name='Go to download',exact=True).click()
+  p.get_by_role('region',name='Next step for imported files').get_by_role('button',name='Prepare files',exact=True).click()
   p.get_by_role('button',name='Write test examples',exact=True).click()
   dialog=p.get_by_role('dialog',name='Write two test examples')
   expect(dialog).to_be_visible()

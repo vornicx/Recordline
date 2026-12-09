@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Resume a training run · Recordline</title>
+<meta name="description" content="Compare training results against a Recordline notebook on your device.">
+<meta name="robots" content="noindex,nofollow"><link rel="icon" href="/mark.svg" type="image/svg+xml">
+<style>
+:root{color:#152136;background:#f7f6f1;font:16px/1.5 system-ui,sans-serif;--line:#c2cbd9;--blue:#0b3fa8}
+*{box-sizing:border-box}body{margin:0}a{color:var(--blue)}a:focus-visible,button:focus-visible,input:focus-visible,section:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.frame{width:min(720px,calc(100% - 32px));margin:auto}.bar{background:#fff;border-bottom:1px solid var(--line)}.bar .frame{min-height:60px;display:flex;gap:12px;align-items:center;justify-content:space-between}.brand{font-weight:750;color:#152136;text-decoration:none}.bar a{display:inline-flex;align-items:center;min-height:44px}
+main{padding:42px 0 64px}h1{font-size:clamp(2rem,7vw,3.8rem);line-height:1.04;letter-spacing:-.055em;margin:8px 0 14px}h2{font-size:1.3rem;line-height:1.2}.mono{font:650 .76rem ui-monospace,monospace;text-transform:uppercase;letter-spacing:.07em;color:var(--blue)}
+.intro{max-width:56ch;margin-bottom:24px}.inputs,.result{background:#fff;border:1px solid var(--line);padding:clamp(14px,4vw,25px)}label{display:block;font-weight:650}label span{display:inline-block;margin-right:8px}.field+.field{margin-top:16px}input[type=file]{min-height:44px;max-width:100%;margin-top:4px}small{display:block;color:#46546a}.error:not(:empty){border-left:3px solid #865117;color:#754619;padding-left:9px}
+button,.next-link{border:1px solid var(--blue);padding:8px 14px;min-height:44px;font:inherit;font-weight:650;background:var(--blue);color:#fff}.next-link{display:inline-flex;align-items:center}button:disabled{border-color:var(--line);background:#edf0f4;color:#566578}button:not(:disabled){cursor:pointer}
+.result{margin-top:16px}.scores{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.score{padding:12px;background:#f0f3f9}.score strong{display:block;font-size:1.6rem}summary{cursor:pointer;min-height:44px;padding-top:10px}.skip{position:absolute;left:8px;top:-150px;background:#fff;padding:10px}.skip:focus{top:8px}
+</style></head>
+<body><a class="skip" href="#main">Skip to content</a><header class="bar"><nav class="frame" aria-label="Recordline"><a class="brand" href="/">Recordline</a><a href="/training/">Training guide</a></nav></header>
+<main id="main" class="frame">
+ <p class="mono">04 / Train &amp; test</p><h1>Resume a training run.</h1>
+ <p class="intro">Check your model’s results without reopening the original project. Select the notebook you downloaded with your examples and the report from the saved model.</p>
+ <section class="inputs" aria-label="Files to compare">
+  <div class="field"><label for="notebook"><span class="mono">01</span>Recordline notebook</label><input id="notebook" type="file" accept=".ipynb" aria-describedby="notebook-help"><small id="notebook-help">Use the original notebook with both datasets packed inside.</small></div>
+  <div class="field"><label for="report"><span class="mono">02</span>Training report</label><input id="report" type="file" accept=".json" aria-describedby="report-help"><small id="report-help">Extract the model ZIP and select <code>model/report.json</code>.</small></div>
+  <p>No uploads. Recordline reads the files; it never runs the notebook.</p>
+  <button id="compare" type="button" disabled>Compare results</button>
+  <p class="error" id="status" role="status"></p>
+ </section>
+ <section id="result" class="result" aria-labelledby="outcome" tabindex="-1" hidden>
+  <p class="mono">Report matches these datasets</p><h2 id="outcome"></h2>
+  <div class="scores"><div class="score">Base model<strong id="base"></strong></div><div class="score">Adapted model<strong id="adapted"></strong></div></div>
+  <p>These are the report’s scores on separate test examples. Matching the data does not independently verify the scores.</p>
+  <details><summary>Try the downloaded model on this computer</summary><p>Extract the model ZIP. Follow README.txt to install the dependencies, then run <code>python run_local.py "Your test question"</code> from the extracted folder.</p></details>
+ </section>
+</main>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const notebook=byId('notebook'),report=byId('report'),button=byId('compare'),status=byId('status'),result=byId('result');
+const decoder=new TextDecoder('utf-8',{fatal:true});
+const hash=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
+const count=(n,min,max)=>Number.isInteger(n)&&n>=min&&n<=max;
+let revision=0;
+function reset(){
+ revision++;status.textContent='';result.hidden=true;
+ button.disabled=!notebook.files.length||!report.files.length;
+}
+notebook.addEventListener('change',reset);report.addEventListener('change',reset);
+async function readJson(file,max,message){
+ if(!file?.size||file.size>max)throw Error(message);
+ try{return JSON.parse(decoder.decode(await file.arrayBuffer()));}catch{throw Error(message);}
+}
+async function inspectPackedDoc(doc){
+ const missing='Choose the original Recordline notebook downloaded with both datasets inside. Notebooks that load separate files are not supported here.';
+ if(!Array.isArray(doc?.cells)||doc.cells.length>80||!crypto.subtle)throw Error(missing);
+ const lines=doc.cells.flatMap(cell=>cell?.cell_type==='code'&&Array.isArray(cell.source)?cell.source:[])
+  .filter(line=>typeof line==='string'&&line.startsWith('EMBEDDED_JSONL = '));
+ if(lines.length!==1)throw Error(missing);
+ let packed;
+ try{packed=JSON.parse(lines[0].slice('EMBEDDED_JSONL = '.length));}catch{throw Error(missing);}
+ async function describe(value,max){
+  if(typeof value!=='string'||value.length>1333336||!/^[A-Za-z0-9+/]+={0,2}$/.test(value))throw Error(missing);
+  try{
+   const bytes=Uint8Array.from(atob(value),ch=>ch.charCodeAt(0));
+   if(!bytes.length||bytes.length>1000000)throw Error();
+   const pairs=decoder.decode(bytes).trimEnd().split('\n');
+   if(!count(pairs.length,2,max)||pairs.some(line=>{
+    const row=JSON.parse(line);
+    return !Array.isArray(row?.messages)||row.messages.length!==2||row.messages.some((m,i)=>m?.role!==['user','assistant'][i]||typeof m.content!=='string'||!m.content.trim());
+   }))throw Error();
+   const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+   return {sha,rows:pairs.length};
+  }catch{throw Error(missing);}
+ }
+ const [train,test]=await Promise.all([describe(packed?.train,48),describe(packed?.evaluation,24)]);
+ return {train_sha256:train.sha,test_sha256:test.sha,train_examples:train.rows,held_out_examples:test.rows};
+}
+button.addEventListener('click',async()=>{
+ const token=++revision;button.disabled=true;result.hidden=true;status.textContent='Reading files on this device…';
+ try{
+  const [doc,run]=await Promise.all([
+   readJson(notebook.files[0],4000000,'Choose a readable Recordline .ipynb file under 4 MB.'),
+   readJson(report.files[0],65536,'Choose the small model/report.json file from the extracted model ZIP.')
+  ]);
+  if(!hash(run?.train_sha256)||!hash(run?.test_sha256)||!hash(run?.export_safetensors_sha256)||run?.reload_parity!==true||
+     !count(run.train_examples,2,48)||!count(run.held_out_examples,2,24)||!count(run.base_exact,0,run.held_out_examples)||!count(run.adapted_exact,0,run.held_out_examples))
+    throw Error('This report is missing valid scores or model checks. Pick report.json from a completed run.');
+  const expected=await inspectPackedDoc(doc);
+  if(token!==revision)return;
+  if(Object.keys(expected).some(key=>expected[key]!==run[key]))throw Error('This report belongs to different training or test data. Choose the report for this notebook.');
+  byId('base').textContent=run.base_exact+' / '+run.held_out_examples;
+  byId('adapted').textContent=run.adapted_exact+' / '+run.held_out_examples;
+  byId('outcome').textContent=run.adapted_exact<=run.base_exact?'Keep the base model for now.':'Test more examples before switching.';
+  result.hidden=false;status.textContent='';result.focus();
+ }catch(error){if(token!==revision)return;status.textContent=error.message;}
+ if(token===revision)button.disabled=false;
+});
+</script></body></html>

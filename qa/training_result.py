@@ -18,7 +18,7 @@ with sync_playwright() as pw:
   errors=[];requests=[];p.on('pageerror',lambda e:errors.append(str(e)));p.on('request',lambda r:requests.append(r.url))
   p.context.set_offline(True)
   p.locator('#rl-files').set_input_files({'name':'museum.csv','mimeType':'text/csv','buffer':CSV})
-  p.get_by_role('button',name='Go to download',exact=True).click()
+  p.get_by_role('region',name='Next step for imported files').get_by_role('button',name='Prepare files',exact=True).click()
   p.get_by_role('button',name='Write test examples',exact=True).click()
   for i,q,a in [(1,'Where is the tiny wooden boat?','Near the first window.'),(2,'What color is the bird?','Green.')]:
    p.get_by_label(f'Question {i}',exact=True).fill(q);p.get_by_label(f'Expected answer {i}',exact=True).fill(a)
