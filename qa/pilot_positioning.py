@@ -25,7 +25,7 @@ with sync_playwright() as pw:
   expect(page.locator('main')).to_contain_text('FICTIONAL DATA ONLY')
   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
   page.screenshot(path='/tmp/recordline-pilot-'+str(width)+'.png')
-  page.get_by_role('link',name='Start the pilot exercise').click()
+  page.get_by_role('link',name='Start the pilot exercise with a preloaded batch').click()
   page.get_by_role('link',name='Open the practice batch').click()
   expect(page.locator('#workbench')).to_contain_text('Make choices')
   expect(page.locator('body > aside')).to_contain_text('Use fictional data only.')

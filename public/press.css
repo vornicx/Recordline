@@ -97,3 +97,7 @@
 .rl-pilot-brief article{min-width:0;background:#f7f9ff;padding:clamp(14px,4vw,42px)}
 .rl-pilot-brief article h2{line-height:1.1}.rl-pilot-brief article p{max-width:48ch}
 @media(max-width:680px){.hl-teamrow,.rl-pilot-brief{grid-template-columns:1fr}.hl-teamrow>div+div{border-left:0;border-top:1px solid #aebfe2;padding:14px 0 0}}
+
+.rl-pilot-steps{padding-left:1.25rem}.rl-pilot-steps li{margin:.5rem 0}.rl-pilot-steps code{overflow-wrap:anywhere}
+.rl-pilot-brief .rl-pilot-contact{font-size:.875rem;overflow-wrap:anywhere;margin-top:.85rem}
+.rl-pilot-brief .rl-pilot-alt{display:inline-block;font-size:.875rem;margin-top:.4rem}
