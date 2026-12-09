@@ -390,8 +390,7 @@ def company(ctx,p):
     csv_audit=download(p,'[data-action="audit-csv"]')
     for log in (audit,csv_audit):
         assert b'qa@example.test' not in log and b'[EMAIL_' in log
-    eval_row=json.loads(download(p,'[data-action="eval"]'))
-    assert '[EMAIL_' in eval_row['source'] and 'qa@example.test' not in eval_row['source']
+    expect(panel.locator('[data-action="eval"]')).to_have_count(0)
     rows=json.loads(audit)
     assert rows[0]['record']==1 and rows[1]['record']==2
     assert '[EMAIL_' in rows[0]['source'] and '[EMAIL_' in rows[1]['source']
@@ -505,8 +504,7 @@ def compare_source_excerpt(ctx,p):
     p.get_by_text('More formats and technical options',exact=True).click()
     audit=download(p,'[data-action="audit-json"]')
     assert excerpt.encode() not in audit and b'Fictional support policy' in audit
-    candidates=download(p,'[data-action="eval"]')
-    assert excerpt.encode() not in candidates
+    expect(p.locator('[data-action="eval"]')).to_have_count(0)
 
 
 def jsonl_bytes():

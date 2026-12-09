@@ -70,9 +70,9 @@ TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorr
   {"role":"user","content":"Still waiting. Email <mark>[EMAIL_1]</mark>."},
   {"role":"assistant","content":"Your spare charger ships tomorrow."}
 ]}</pre></article></div></div></section>
-<section class="r-section r-process" id="how-it-works"><div class="r-wrap r-process-grid"><div><p class="r-m">02 / Workflow</p><h2>From input<br>to output.</h2><p>Keep a record of what changed, and why.</p></div><ol class="r-steps"><li><span class="r-m">01</span><div><h3>Collect or import</h3><p>Write examples with a source and permission, or detect the format and encoding of existing files.</p></div></li><li><span class="r-m">02</span><div><h3>Organize</h3><p>Compare the original record with its chat-format result.</p></div></li><li><span class="r-m">03</span><div><h3>Review and correct</h3><p>Edit, keep or exclude flagged items, with an optional decision note.</p></div></li><li><span class="r-m">04</span><div><h3>Export</h3><p>Download training JSONL, eval candidates and audit logs after resolving all pending items.</p></div></li></ol></div></section>
+<section class="r-section r-process" id="how-it-works"><div class="r-wrap r-process-grid"><div><p class="r-m">02 / Workflow</p><h2>From input<br>to output.</h2><p>Keep a record of what changed, and why.</p></div><ol class="r-steps"><li><span class="r-m">01</span><div><h3>Collect or import</h3><p>Write examples with a source and permission, or detect the format and encoding of existing files.</p></div></li><li><span class="r-m">02</span><div><h3>Organize</h3><p>Compare the original record with its chat-format result.</p></div></li><li><span class="r-m">03</span><div><h3>Review and correct</h3><p>Edit, keep or exclude flagged items, with an optional decision note.</p></div></li><li><span class="r-m">04</span><div><h3>Export</h3><p>Download training JSONL and audit logs after resolving all pending items. Prepare evaluation records separately.</p></div></li></ol></div></section>
 <section class="r-section" id="privacy"><div class="r-wrap r-trust"><article><p class="r-m">03 / Privacy</p><h2>Local by design.</h2><p>No uploads, server-side processing or account. The standalone file works offline. The workspace lives in this tab unless you explicitly save a project file to your device.</p></article><article><p class="r-m">04 / Scope</p><h2>Prep, not training.</h2><p>Recordline doesn’t train or host models. Export chat JSONL for Unsloth or Axolotl, or download candidate cases for your own evaluator. Ollama runs the resulting model or adapter, not the dataset.</p></article></div></section>
-<section class="r-section" id="rl-faq"><div class="r-wrap r-faq"><div><p class="r-m">05 / FAQ</p><h2>Before<br>you import.</h2></div><div><details><summary>Can I use it offline?</summary><p>Yes. Open the saved standalone app. There are no external scripts, fonts or processing services.</p></details><details><summary>What happens to ambiguous values?</summary><p>Review them one at a time. Export stays locked until you edit, keep or exclude each pending item.</p></details><details><summary>Does this guarantee anonymity?</summary><p>No. It masks common patterns, but sensitive information can still slip through. Review your export before sharing or training with it.</p></details><details><summary>What do I get at the end?</summary><p>Chat JSONL, eval candidates, an optional Axolotl config, and JSON/CSV audit logs. The logs keep decisions and notes, not the original message text.</p></details></div></div></section>
+<section class="r-section" id="rl-faq"><div class="r-wrap r-faq"><div><p class="r-m">05 / FAQ</p><h2>Before<br>you import.</h2></div><div><details><summary>Can I use it offline?</summary><p>Yes. Open the saved standalone app. There are no external scripts, fonts or processing services.</p></details><details><summary>What happens to ambiguous values?</summary><p>Review them one at a time. Export stays locked until you edit, keep or exclude each pending item.</p></details><details><summary>Does this guarantee anonymity?</summary><p>No. It masks common patterns, but sensitive information can still slip through. Review your export before sharing or training with it.</p></details><details><summary>What do I get at the end?</summary><p>Chat JSONL, an optional Axolotl config, and JSON/CSV audit logs. The logs keep decisions and notes, not the original message text.</p></details></div></div></section>
 </main>
 <footer class="r-footer"><div class="r-wrap"><div class="r-footgrid"><div><a class="r-brand" href="#home">Recordline</a><p class="r-m">Local-first dataset preparation</p></div><div><details><summary>Legal notice</summary><p>Use only material you are authorized to process and verify your output before use.</p></details><details><summary>Privacy policy</summary><p>Files are read into this tab’s memory. Recordline does not send files, analytics or account data to a service. Downloaded exports remain on your device.</p></details></div></div><p class="r-footnote r-m">End of record / All examples fictional</p></div></footer>
 </div>
@@ -581,14 +581,23 @@ TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorr
   }
   const extraIntent=/\b(?:also|as well|additionally|adema[sś]|tambi[eé]n|aparte)\b/i;
   const negative=/(?:\b(?:no|not|never|cannot|nunca|jamas)\b|\b[a-z]+n['’]t\b)/gi;
+  const spanishIban=/(?<![A-Z0-9])ES(?:[ -]?\d){22}(?![A-Z0-9])/gi;
+  const labeledAccount=/\bIBAN\s*[:#=]?\s*(?:[A-Z]{2}[ -]?)?\d(?:[ -]?\d){3,33}(?![A-Z0-9])/gi;
+  const labeledIdentity=/\b(?:DNI|NIE)\s*[:#-]?\s*(?:\d{8}|[XYZ][ -]?\d{7})[ -]?[A-Z](?!\w)/i;
+  function validSpanishIban(value){
+    const digits=value.slice(4)+'1428'+value.slice(2,4);
+    let mod=0;
+    for(const digit of digits)mod=(mod*10+Number(digit))%97;
+    return mod===1;
+  }
   function analyze(records) {
-    const seen=new Map(), refs=new Map(), addresses=new Map(), phones=new Map();
+    const seen=new Map(), refs=new Map(), addresses=new Map(), phones=new Map(), ibans=new Map();
     function token(map,key,type){if(!map.has(key))map.set(key,'['+type+'_'+(map.size+1)+']');return map.get(key);}
     return records.map((r,index)=>{
       const flags=r.issue?[r.issue]:[];
       const requiresRepair=typeof r.issue==='string' && /(?:column count mismatch|unclosed quoted field|unexpected (?:text after a closing quote|quote in an unquoted field)|no recognizable header|conflicting training (?:fields|columns)|chat contains tool calls or structured content|ticket turns need explicit review|complex email needs explicit review)/i.test(r.issue);
       const originalUser=clean(r.user), originalAnswer=requiresRepair?'':clean(r.assistant);
-      let redactions=0, ambiguous=false, id=false, uncertain=false;
+      let redactions=0, ambiguous=false, id=false, uncertain=false, bankUncertain=false;
       const cleanPII=s=>{
         const textWithEmails=s.replace(email,m=>{redactions++;return token(addresses,m.toLowerCase(),'EMAIL');});
         const ss=[];const offsets=[];let i=0;
@@ -609,11 +618,30 @@ TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorr
           }
           ss.push(canon);offsets.push([pos,i]);
         }
-        const scan=ss.join(''); const spans=[];
+        const scan=ss.join(''); const spans=[],accountRanges=[];
+        for(const m of scan.matchAll(spanishIban)){
+          const offset=m.index,end=offset+m[0].length;
+          accountRanges.push([offset,end]);
+          const compact=m[0].toUpperCase().replace(/[ -]/g,'');
+          if(!validSpanishIban(compact)){bankUncertain=true;continue;}
+          const a=offsets[offset]?.[0],b=offsets[end-1]?.[1];
+          if(a!==undefined&&b!==undefined){redactions++;spans.push([a,b,token(ibans,compact,'IBAN')]);}
+        }
+        let completeIndex=0;const covered=accountRanges.slice();
+        for(const m of scan.matchAll(labeledAccount)){
+          const end=m.index+m[0].length;
+          while(completeIndex<covered.length&&covered[completeIndex][1]<=m.index)completeIndex++;
+          if(completeIndex<covered.length&&covered[completeIndex][0]<end&&covered[completeIndex][1]===end)continue;
+          bankUncertain=true;accountRanges.push([m.index,end]);
+        }
+        accountRanges.sort((x,y)=>x[0]-y[0]);
+        let accountIndex=0;
         for(const m of scan.matchAll(phone)){
           const value=m[0], offset=m.index, digits=value.replace(/\D/g,'');
+          while(accountIndex<accountRanges.length&&accountRanges[accountIndex][1]<=offset)accountIndex++;
+          if(accountIndex<accountRanges.length&&accountRanges[accountIndex][0]<offset+value.length)continue;
           const prefix=scan.slice(Math.max(0,offset-72),offset);
-          const identifier=/(?:order|pedido|ticket|invoice|factura|code|c[oó]digo|reference|referencia|id|serial|serie|model|modelo)(?:\s*(?:no\.?|n[úu]m(?:ero)?\.?|number))?\s*[:#-]?\s*(?:[A-Z]{2,6}[-_])?$/i.test(prefix);
+          const identifier=/(?:order|pedido|ticket|invoice|factura|code|c[oó]digo|reference|referencia|id|serial|serie|s\/n|sku|model|modelo)(?:\s*(?:no\.?|n[úu]m(?:ero)?\.?|number))?\s*[:#-]?\s*(?:[A-Z]{2,6}[-_])?$/i.test(prefix);
           const labeled=/(?:phone|mobile|telephone|tel[eé]fono|tel\.?|m[oó]vil|whatsapp|sms|contacto?|ll[aá]ma(?:r|me|nos)?(?:\s+(?:at|al|a))?|call(?:\s+me)?(?:\s+at)?|reach\s+me(?:\s+at)?)(?:\s+es)?\s*[:#-]?\s*$/i.test(prefix);
           const international=value.startsWith('+')||value.startsWith('(')||/^00\d{1,3}[ .-]/.test(value);
           if(!identifier && digits.length>=9 && digits.length<=(value.startsWith('00')?17:15) && (international||labeled)){
@@ -621,18 +649,22 @@ TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorr
             const ext=scan.slice(end).match(/^ *(?:; *ext *=|(?:ext\.?|extensi[oó]n|extension|anexo|x) *[:=]?) *\d{1,8}(?!\w)/i);
             const last=end+(ext?.[0].length??0)-1;
             const startAt=offsets[offset]?.[0], endAt=offsets[last]?.[1];
-            if(startAt!==undefined&&endAt!==undefined){redactions++;spans.push([startAt,endAt,token(phones,digits,'PHONE')]);}
+            if(startAt!==undefined&&endAt!==undefined&&!(accountIndex<accountRanges.length&&accountRanges[accountIndex][0]<=last)){redactions++;spans.push([startAt,endAt,token(phones,digits,'PHONE')]);}
           }else if(identifier)id=true;
           else ambiguous=true;
         }
         let output='',cursor=0;
-        for(const [a,b,replacement] of spans){output+=textWithEmails.slice(cursor,a)+replacement;cursor=b;}
+        for(const [a,b,replacement] of spans.sort((x,y)=>x[0]-y[0])){if(a<cursor)continue;output+=textWithEmails.slice(cursor,a)+replacement;cursor=b;}
         return (output+textWithEmails.slice(cursor)).replace(/\uFFFD/g,m=>{uncertain=true;return m;});
       };
       const u=cleanPII(originalUser), a=cleanPII(originalAnswer);
       if(!u.trim())flags.push('Missing user message');
       if(!a.trim())flags.push('Missing assistant response');
+      const personalId=labeledIdentity.test(u+'\n'+a);
+      const privacyBlocking=ambiguous||bankUncertain||personalId;
       if(ambiguous)flags.push('Ambiguous number: phone or ID?');
+      if(bankUncertain)flags.push('Unverified account number: edit or exclude');
+      if(personalId)flags.push('Possible Spanish identity document: edit or exclude');
       if(id || /(?:[A-Z]{2,6}[-_]\d{5,}|DNI\s*[:#]?\s*\d{8}[A-Z])/i.test(u+'\n'+a))flags.push('Possible reference or personal ID');
       if(uncertain)flags.push('Unreadable characters: check encoding');
       if(a && (/(?:\[truncated\]|\[cortado\]|\[(?:respuesta|answer) (?:incompleta|incomplete)\]|(?:\.\.\.|…)\s*)$/i.test(a) ||
@@ -663,7 +695,7 @@ TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorr
           if(bucket.length<64){bucket.push({index,question,reply,nq,na,extra});refs.set(ref,bucket);}
         }
       }
-      return {...r,user:u,assistant:a,requiresRepair,redactions,duplicateOf,flags,flag:flags.join(' · ')};
+      return {...r,user:u,assistant:a,requiresRepair,privacyBlocking,redactions,duplicateOf,flags,flag:flags.join(' · ')};
     });
   }
   function sample() {
@@ -830,8 +862,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const x=esc;
 const number=n=>new Intl.NumberFormat('en').format(n);
 const counts=()=>({pending:state.records.filter(r=>r.flag&&!r.decision).length,excluded:state.records.filter(r=>r.decision==='exclude').length,invalidFiles:state.files.filter(f=>f.error).length});
-const keepable=r=>Boolean(!r.requiresRepair&&String(r.user??'').trim()&&String(r.assistant??'').trim());
-const trainable=()=>state.records.filter(r=>r.decision!=='exclude'&&(!r.flag||r.decision)&&(!r.requiresRepair||r.decision==='edit')&&String(r.user??'').trim()&&String(r.assistant??'').trim());
+const keepable=r=>Boolean(!r.requiresRepair&&!r.privacyBlocking&&String(r.user??'').trim()&&String(r.assistant??'').trim());
+const trainable=()=>state.records.filter(r=>r.decision!=='exclude'&&(!r.flag||r.decision)&&(!(r.requiresRepair||r.privacyBlocking)||r.decision==='edit')&&String(r.user??'').trim()&&String(r.assistant??'').trim());
 const message=(user,assistant)=>({messages:[{role:'user',content:String(user??'')},{role:'assistant',content:String(assistant??'')}]});
 const two=r=>message(r.user,r.assistant);
 const compact=r=>JSON.stringify(two(r));
@@ -852,6 +884,7 @@ function plainIssue(r){
  if(issues.some(s=>s.startsWith('Previous edit not restored:')))lead='A saved edit still had an unresolved number or unreadable text. Review the original and apply a corrected edit, or leave this record out.';
  else if(r.issue==='Unstructured text needs a question and answer')lead='This is source material, not a training pair yet. Open the original, then write a question and answer or leave it out.';
  else if(extractedIssue(r.issue))lead='This pair was extracted from your text. Check it against the original before keeping it.';
+ else if(r.privacyBlocking)lead='This could contain an account number, an ID or a phone number. Edit the identifying value or leave the record out. If it is a non-personal reference, make that clear in the edit.';
  else if(/^Complex email needs explicit review/.test(r.issue??''))lead='This email contains replies that cannot be paired safely. Open the original, then write both messages or leave it out.';
  else if(r.requiresRepair)lead=/^Chat contains tool calls/.test(r.issue??'')?'This export only supports plain text pairs. Write a standalone question and answer that do not depend on a tool, or leave this example out.':'Part of this row ended up in the wrong field. Check the original and write the correct reply, or leave this record out.';
  else if(issues.some(s=>/quoted reply|in-reply-to/i.test(s)))lead='These messages may be a request and its reply. Check who is asking and who is answering before using the pair.';
@@ -923,7 +956,7 @@ return (guided()?header('03 / Make choices','Decide what to use','Review one exa
  +(state.edit?'<div><label for="rl-edit-user">User message</label><textarea id="rl-edit-user" rows="3">'+x(state.edit.user)+'</textarea></div><div><label for="rl-edit-assistant">Assistant message</label><textarea id="rl-edit-assistant" rows="3">'+x(state.edit.assistant)+'</textarea></div>':'')
  +(state.error?'<div class="notice flagged" role="alert">'+x(state.error)+'</div>':'')
  +'<div class="rail">'+(state.edit?btn('Save edit','save','primary')+btn('Cancel edit','cancel'):btn('Edit','edit','primary')+btn('Keep','keep','',!keepable(r))+btn(guided()?'Leave out':'Exclude','exclude'))+'</div>'
- +(!keepable(r)&&!state.edit?'<p class="muted mono">'+(r.requiresRepair?(/^Complex email needs explicit review/.test(r.issue??'')?'Write both messages or exclude this record.':'This row has a structural error. Supply a corrected reply or exclude it.'):'Keep requires both chat messages. Edit or exclude this record.')+'</p>':'')+'</div>'
+ +(!keepable(r)&&!state.edit?'<p class="muted mono">'+(r.privacyBlocking?'Edit the identifying value or exclude this record.':r.requiresRepair?(/^Complex email needs explicit review/.test(r.issue??'')?'Write both messages or exclude this record.':'This row has a structural error. Supply a corrected reply or exclude it.'):'Keep requires both chat messages. Edit or exclude this record.')+'</p>':'')+'</div>'
  +'<div class="rail end">'+pagerHtml(reviewOffset,list.length,'review')+btn('Go to export →','to-3')+'</div>'+ledger();
 }
 function ledger(){
@@ -944,10 +977,10 @@ return (guided()?header('04 / Download','Take your examples with you','Download 
  +(!guided()&&good.length?'<h3>Training preview</h3><pre class="preview">'+x(good.slice(0,3).map(compact).join('\n'))+'</pre>':'')
  +(!blocked&&good.length?'<p class="muted support">No pending alerts is not a quality check. <button class="subtle" data-action="to-1" type="button">Check any example</button> before downloading if you have not reviewed the answers.</p>':'')+'<div class="rail">'+btn(guided()?'Download training file':'Train JSONL ↓','train','primary',blocked||!good.length)+btn(guided()?'Download decision log':'Audit CSV ↓','audit-csv','',blocked)+'</div>'
  +(!blocked?'<aside class="rl-data-note rl-data-note--export" id="rl-export-privacy" aria-label="Before sharing"><strong>Review before sharing</strong><span>Masking can miss identifying details. Check your training file and decision log.</span></aside>':'')
- +(guided()?'<details class="rl-fold"><summary>More formats and technical options</summary>':'<div>')+'<div class="rail">'+btn('Audit JSON ↓','audit-json','',blocked)+btn('Axolotl config fragment ↓','axolotl','',blocked||!good.length)+btn('Eval candidates ↓','eval','',blocked||!good.length)+'</div>'+(guided()?'</details>':'</div>')
+ +(guided()?'<details class="rl-fold"><summary>More formats and technical options</summary>':'<div>')+'<div class="rail">'+btn('Audit JSON ↓','audit-json','',blocked)+btn('Axolotl config fragment ↓','axolotl','',blocked||!good.length)+'</div>'+(guided()?'</details>':'</div>')
  +(guided()?'<p class="muted support">Your training file is called <code>train.jsonl</code>. It contains only the prepared conversations. The decision log tells you what was kept, edited or left out.</p>':'')
  +(!blocked&&good.length?projectSourcesNext():'')
- +'<p class="support muted">Audit logs record the source and decisions, not the original message text. Source names, license notes and decision notes may still contain sensitive information. Keep the saved project to check the original terms.</p><details class="rl-fold"><summary>Using this dataset</summary><p class="muted">Place the Axolotl dataset config beside train.jsonl and merge its dataset settings into your training configuration. For Unsloth, load the messages column and apply your model’s chat template. This app does not run training or check model-specific requirements. Ollama takes supported model weights, not this JSONL. Eval candidates are not ground truth: verify the suggested replies against your current policy before testing an agent.</p>'+(location.protocol!=='file:'?'<p><a href="'+x('/guides/#after-export')+'">Compare training and local runtime options</a></p>':'')+'</details>';
+ +'<p class="support muted">Audit logs record the source and decisions, not the original message text. Source names, license notes and decision notes may still contain sensitive information. Keep the saved project to check the original terms.</p><details class="rl-fold"><summary>Using this dataset</summary><p class="muted">Place the Axolotl dataset config beside train.jsonl and merge its dataset settings into your training configuration. For Unsloth, load the messages column and apply your model’s chat template. This app does not run training or check model-specific requirements. Ollama takes supported model weights, not this JSONL. Prepare a different batch for evaluation. Never reuse this training file as the evaluation set.</p>'+(location.protocol!=='file:'?'<p><a href="'+x('/guides/#after-export')+'">Compare training and local runtime options</a></p>':'')+'</details>';
 }
 function render(focus=false){
 const c=counts();
@@ -975,7 +1008,7 @@ if(scroll&&window.scrollY>100)window.scrollTo(0,0);
 function rebuild(){
 const source=state.files.flatMap(f=>f.records.map((r,i)=>({...r,_key:f.id+':'+i})));
 const prev=new Map(state.records.filter(r=>r.decision).map(r=>[r._key,r]));
-state.records=engine.analyze(source).map(r=>{const p=prev.get(r._key);if(!p)return r;return {...r,decision:p.decision,note:p.note,reviewFlag:p.reviewFlag,...(p.decision==='edit'?{user:p.user,assistant:p.assistant}:{} )};});
+state.records=engine.analyze(source).map(r=>{const p=prev.get(r._key);if(!p||p.decision==='keep'&&!keepable(r))return r;return {...r,decision:p.decision,note:p.note,reviewFlag:p.reviewFlag,...(p.decision==='edit'?{user:p.user,assistant:p.assistant}:{} )};});
 state.index=Math.max(0,Math.min(state.index,state.records.length-1));
 }
 function loadDemo(){
@@ -1254,8 +1287,8 @@ catch(e){const n=document.createElement('p');n.className='notice flagged';n.role
 function safeEdit(r,user,assistant){
 const c=engine.analyze([{...r,issue:undefined,flag:undefined,user,assistant}])[0];
 const tag=String(r._key??'manual').replace(/[^a-z0-9]/gi,'_');
-const distinct=t=>t.replace(/\[(EMAIL|PHONE)_(\d+)\]/g,(m,type,n)=>user.includes(m)||assistant.includes(m)?m:'['+type+'_EDIT_'+tag+'_'+n+']');
-const problem=c.flags.some(f=>/^Ambiguous number/.test(f))?'A number is still ambiguous. Replace it with a label such as [REFERENCE], or leave the example out.':c.flags.some(f=>/^Unreadable characters/.test(f))?'The edit still contains unreadable characters. Fix the text or leave the example out.':'';
+const distinct=t=>t.replace(/\[(EMAIL|PHONE|IBAN)_(\d+)\]/g,(m,type,n)=>user.includes(m)||assistant.includes(m)?m:'['+type+'_EDIT_'+tag+'_'+n+']');
+const problem=c.flags.some(f=>/^Ambiguous number/.test(f))?'A number is still ambiguous. Replace it with a label such as [REFERENCE], or leave the example out.':c.privacyBlocking?'An account or identity number still needs review. Replace the value with a label or leave the example out.':c.flags.some(f=>/^Unreadable characters/.test(f))?'The edit still contains unreadable characters. Fix the text or leave the example out.':'';
 return {user:distinct(c.user),assistant:distinct(c.assistant),count:Number(c.redactions)||0,problem};
 }
 function exportSourceLabels(records,includeLicense=false){
@@ -1263,7 +1296,7 @@ function exportSourceLabels(records,includeLicense=false){
  const screened=engine.analyze(labels.map(assistant=>({user:'Source label',assistant})));
  const safe=new Map(labels.map((label,i)=>{
    const n=screened[i];
-   const uncertain=n?.flags?.some(f=>/Ambiguous number|Possible reference or personal ID|Unreadable characters/.test(f));
+   const uncertain=n?.privacyBlocking||n?.flags?.some(f=>/Ambiguous number|Possible reference or personal ID|Unreadable characters/.test(f));
    return [label,uncertain?'[SOURCE_WITHHELD_FOR_REVIEW]':(n?.redactions?n.assistant:label)];
  }));
  return label=>safe.get(label)||'';
@@ -1273,7 +1306,7 @@ const safeSource=exportSourceLabels(state.records,true);
 const notes=engine.analyze(state.records.map(r=>({user:'Review decision',assistant:r.note||''})));
 return state.records.map((r,i)=>{
  const n=notes[i];
- const withheld=!!n?.flags?.some(f=>/Ambiguous number|Possible reference or personal ID|Unreadable characters/.test(f));
+ const withheld=Boolean(n?.privacyBlocking||n?.flags?.some(f=>/Ambiguous number|Possible reference or personal ID|Unreadable characters/.test(f)));
  const note=withheld?'[NOTE_WITHHELD_FOR_REVIEW]':(n?.assistant||'');
  return {record:i+1,source:safeSource(r.source),decision:r.decision||'automatic',reason:r.reviewFlag||r.flag||'',related_record:Number.isInteger(r.duplicateOf)?r.duplicateOf+1:'',redactions:r.redactions??0,note,note_privacy:withheld?'withheld':n?.redactions?'masked':'unchanged',source_kind:r.provenance?.kind||'',source_ref:safeSource(r.provenance?.ref),license:safeSource(r.provenance?.license),permission_declared:r.provenance?.declared===true};
 });
@@ -1285,12 +1318,6 @@ speak('Download started: '+filename);
 }
 function exportFile(action){
 const c=counts();if(c.pending||c.invalidFiles||state.busy)return;
-if(action==='eval'){
-const usable=trainable(),safeSource=exportSourceLabels(usable);
-const rows=usable.map((r,i)=>({case_id:'case-'+String(i+1).padStart(4,'0'),input:r.user,expected_output_candidate:r.assistant,source:safeSource(r.source),requires_validation:true}));
-if(rows.length)saveFile('eval-candidates.jsonl',rows.map(r=>JSON.stringify(r)).join('\n')+'\n','application/x-ndjson');
-return;
-}
 if(action==='axolotl'){
 if(trainable().length)saveFile('recordline-axolotl.yml','datasets:\n  - path: ./train.jsonl\n    ds_type: json\n    type: chat_template\n    field_messages: messages\n    message_property_mappings:\n      role: role\n      content: content\n','text/yaml');
 return;
@@ -1533,7 +1560,7 @@ else if(a==='prev-row'||a==='next-row'){if(!mayLeaveReview())return;resetDraft()
 else if(a==='jump'){const dest=Math.max(0,Math.min(state.records.length-1,(Number($('rl-jump')?.value)||1)-1));if(dest===state.index||!mayLeaveReview())return;resetDraft();state.index=dest;render();$('rl-jump')?.focus();}
 else if(a==='prev-review'||a==='next-review'){if(!mayLeaveReview())return;reviewOffset+=a==='prev-review'?-1:1;state.note='';state.error='';state.edit=false;render(true);}
 else if(['edit','cancel','save','keep','exclude'].includes(a))reviewAction(a);
-else if(['train','audit-json','audit-csv','axolotl','eval'].includes(a))exportFile(a);
+else if(['train','audit-json','audit-csv','axolotl'].includes(a))exportFile(a);
 });
 $('rl-save').addEventListener('click',()=>{if(!state.busy&&state.files.length)backup();});
 $('rl-reset').addEventListener('click',()=>{if(!confirm('Clear these files and decisions from memory?'))return;state.files=[];state.records=[];state.index=0;reviewOffset=0;to(0);speak('Workspace cleared.');});
