@@ -857,8 +857,11 @@ function plainIssue(r){
  else lead='Recordline could not confidently prepare this example. Compare with the original and choose what to do.';
  return '<div class="notice flagged"><strong>Why this needs a decision</strong><p>'+lead+'</p><details class="r-technical"><summary>See all detected issues</summary><ul>'+issues.map(i=>'<li>'+x(i)+'</li>').join('')+'</ul></details></div>';
 }
+const mappingErrors=new Set(['Choose columns to continue.','Choose the two JSONL fields before reviewing.']);
+const needsMappingFile=f=>!f.records.length&&mappingErrors.has(f.error);
+const missingMappingSource=f=>needsMappingFile(f)&&!f.bytes;
 function importView(){
-const rows=state.files.map(f=>'<tr><td><strong class="mono">'+x(f.name)+'</strong>'+btn('Remove','remove','subtle',state.busy,'data-file="'+f.id+'" aria-label="Remove '+x(f.name)+'"')+(f.mapping?btn('Map columns','mapping','subtle',state.busy,'data-file="'+f.id+'" aria-label="Map columns for '+x(f.name)+'"'):'')+(f.error?'<div class="flag">'+x(f.error)+'</div>':'')+'</td><td class="mono">'+x(f.format)+'</td><td class="mono">'+x(f.encoding)+'</td><td class="mono">'+number(f.records.length)+'</td></tr>').join('');
+const rows=state.files.map(f=>'<tr><td><strong class="mono">'+x(f.name)+'</strong>'+btn('Remove','remove','subtle',state.busy,'data-file="'+f.id+'" aria-label="Remove '+x(f.name)+'"')+(f.mapping?btn('Map columns','mapping','subtle',state.busy,'data-file="'+f.id+'" aria-label="Map columns for '+x(f.name)+'"'):'')+(missingMappingSource(f)?'<div class="flag"><strong>Original needed</strong><br>Remove this entry, then import the original file and map its columns.</div>':f.error?'<div class="flag">'+x(f.error)+'</div>':'')+'</td><td class="mono">'+x(f.format)+'</td><td class="mono">'+x(f.encoding)+'</td><td class="mono">'+number(f.records.length)+'</td></tr>').join('');
 return (guided()?header('01 / Add data','Import files',''):header('01 / Input','Import files','Choose source files. Recordline detects the format and encoding on this device.'))+starts()
  +'<div class="drop" id="rl-drop"><h3>'+ (guided()?'Or drop files here':'Drop your files here') +'</h3>'+(!guided()?btn(state.busy?'Reading files…':'Choose files','choose','primary',state.busy):'')+'<p class="mono muted">CSV · TSV · JSON · JSONL · TXT · EML · MBOX</p><p class="mono muted">10 MB per file · no uploads</p></div>'
  +(!guided()?'<div class="r-collect-callout"><div><strong>No file yet?</strong><p class="muted">Find a source, write examples or paste question-and-answer pairs.</p></div>'+btn('Build a dataset','collect')+'</div>':'')
@@ -1130,6 +1133,8 @@ function recordCopy(r){
 return {raw:String(r.raw??''),user:String(r.user??''),assistant:String(r.assistant??''),source:String(r.source??''),issue:typeof r.issue==='string'?r.issue:undefined,provenance:sourceMeta(r.provenance),...(safeCategory(r.category)?{category:safeCategory(r.category)}:{})};
 }
 function backup(){
+const unmapped=state.files.filter(needsMappingFile).length;
+if(unmapped&&!confirm(number(unmapped)+(unmapped===1?' file still needs':' files still need')+' column mapping. This project will keep only the file names, not the contents of those files. Keep the originals to import again, or cancel and map them now. Save the incomplete project?'))return;
 if(unappliedDraft()&&!confirm('This backup includes completed decisions only. Download it without the changes you are editing?'))return;
 const p={schema:'recordline.project.v1',files:state.files.map(({id,name,format,encoding,records,error,demo})=>({id,name,format,encoding,records:records.map(recordCopy),error,demo})),decisions:state.records.filter(r=>r.decision).map(r=>({key:r._key,decision:r.decision,note:r.note||'',flag:r.flag||'',...(r.decision==='edit'?{user:r.user,assistant:r.assistant,redactions:r.redactions}:{} )}))};
 saveFile('recordline-project.json',JSON.stringify(p,null,2)+'\n','application/json');
@@ -1158,7 +1163,9 @@ r.user=edited.user;r.assistant=edited.assistant;r.redactions=edited.count+(Numbe
 if(d.decision==='keep'&&!keepable(r))continue;
 r.decision=d.decision;r.reviewFlag=r.flag||manualReason;r.note=String(d.note??'').slice(0,500);
 }
-to(state.records.length?1:0);speak('Project restored. '+counts().pending+' decisions pending.');
+const missing=files.filter(missingMappingSource).length;
+to(missing||!state.records.length?0:1);
+speak('Project restored. '+(missing?number(missing)+(missing===1?' file needs':' files need')+' the original to be imported again. ':'')+counts().pending+' decisions pending.');
 }
 restore.addEventListener('change',async()=>{
 const f=restore.files[0];restore.value='';
