@@ -175,19 +175,21 @@ TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorr
  <div class="rl-modal">
   <p class="rl-modal-meta" id="rl-map-name"></p>
   <h2 id="rl-map-title">Map columns</h2>
-  <p>Pick the source fields for the two chat messages. Remapping resets decisions for this file.</p>
+  <p>Match a question column and an answer column. Remapping resets this file’s decisions.</p>
   <div class="rl-map-fields">
     <div><label for="rl-map-user">User message</label><select id="rl-map-user"></select></div>
     <div><label for="rl-map-assistant">Assistant message</label><select id="rl-map-assistant"></select></div>
   </div>
-  <pre id="rl-map-example" aria-label="First-row preview"></pre>
+  <section id="rl-map-example" aria-label="Mapping preview" aria-live="polite">
+    <p id="rl-map-summary"></p><ol id="rl-map-samples"></ol>
+  </section>
   <p role="alert" id="rl-map-alert"></p>
   <div class="rl-modal-actions"><button type="button" id="rl-map-cancel">Cancel</button><button type="button" id="rl-map-submit">Apply mapping</button></div>
  </div>
 </dialog>
 <style>
 #workbench .rl-fold{border-top:1px solid var(--line);margin-top:22px;padding-top:6px}#workbench .rl-fold summary{cursor:pointer;min-height:44px;padding:8px 0;font-weight:700;color:var(--blue)}#workbench .rl-history{padding:0;list-style:none}#workbench .rl-history li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
-#rl-mapper{box-sizing:border-box;width:min(620px,100% - 28px);max-height:calc(100% - 28px);border:1px solid #7183a3;padding:0;background:#f7f6f1;color:#111b2d}#rl-mapper::backdrop{background:#121d36af}#rl-mapper .rl-modal{padding:clamp(16px,5vw,27px)}#rl-mapper h2{margin:5px 0;font-size:2rem;letter-spacing:-.05em;line-height:1.04}#rl-mapper p{margin:0 0 11px}#rl-mapper .rl-modal-meta{font:650 .75rem/1.35 ui-monospace,monospace;color:#0b3fa8;overflow-wrap:anywhere}#rl-mapper .rl-map-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}#rl-mapper .rl-map-fields div{min-width:0}#rl-mapper label{display:block;font-weight:700}#rl-mapper select{width:100%;height:44px;border:1px solid #7183a3;border-radius:0;background:#fff;color:#111b2d}#rl-mapper pre{font:.8rem/1.4 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:170px;overflow:auto;background:#e8eefb;padding:12px;border:1px solid #b1c2df}#rl-mapper #rl-map-alert{font-size:.86rem;color:#754007}#rl-mapper .rl-modal-actions{display:flex;justify-content:flex-end;gap:8px}#rl-mapper button{min-height:44px;border:1px solid #7183a3;background:#fff;color:#0b3fa8;padding:8px 12px;font-weight:700}#rl-mapper #rl-map-submit{background:#0b3fa8;color:white;border-color:#0b3fa8}#rl-mapper #rl-map-submit:disabled{background:#e2e8f4;color:#526278;border-color:#c3cedd}@media(max-width:500px){#rl-mapper .rl-map-fields{grid-template-columns:1fr}}
+#rl-mapper{box-sizing:border-box;width:min(620px,100% - 28px);max-height:calc(100% - 28px);border:1px solid #7183a3;padding:0;background:#f7f6f1;color:#111b2d}#rl-mapper::backdrop{background:#121d36af}#rl-mapper .rl-modal{padding:clamp(16px,5vw,27px)}#rl-mapper h2{margin:5px 0;font-size:2rem;letter-spacing:-.05em;line-height:1.04}#rl-mapper p{margin:0 0 11px}#rl-mapper .rl-modal-meta{font:650 .75rem/1.35 ui-monospace,monospace;color:#0b3fa8;overflow-wrap:anywhere}#rl-mapper .rl-map-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}#rl-mapper .rl-map-fields div{min-width:0}#rl-mapper label{display:block;font-weight:700}#rl-mapper select{width:100%;height:44px;border:1px solid #7183a3;border-radius:0;background:#fff;color:#111b2d}#rl-map-example{margin:12px 0;border:1px solid #b1c2df;background:#f2f6ff;padding:10px}#rl-mapper #rl-map-summary{font:650 .73rem/1.4 ui-monospace,monospace;color:#344968;margin:0}#rl-map-samples{list-style:none;padding:0;margin:0;max-height:230px;overflow:auto}#rl-map-samples li{padding:9px 0 0;margin-top:8px;border-top:1px solid #b1c2df}#rl-map-samples b{display:block;color:#0b3fa8;font:650 .72rem/1.35 ui-monospace,monospace}#rl-map-samples li[data-warning] b,#rl-map-samples .missing{color:#884509}#rl-map-samples dl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 0}#rl-map-samples dl>div{min-width:0}#rl-map-samples dt{font-weight:700;font-size:.73rem}#rl-map-samples dd{margin:2px 0;font-size:.86rem;white-space:pre-wrap;overflow-wrap:anywhere}#rl-mapper #rl-map-alert{font-size:.86rem;color:#754007}#rl-mapper .rl-modal-actions{display:flex;justify-content:flex-end;gap:8px}#rl-mapper button{min-height:44px;border:1px solid #7183a3;background:#fff;color:#0b3fa8;padding:8px 12px;font-weight:700}#rl-mapper #rl-map-submit{background:#0b3fa8;color:white;border-color:#0b3fa8}#rl-mapper #rl-map-submit:disabled{background:#e2e8f4;color:#526278;border-color:#c3cedd}@media(max-width:500px){#rl-mapper .rl-map-fields{grid-template-columns:1fr}}
 </style>
 
 <script>
@@ -780,7 +782,11 @@ TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorr
     const table=getTable(name,bytes);
     if(!table)return null;
     const {headers,data,encoding,format}=table;
-    return {headers,total:data.length,first:headers.map((_,i)=>data[0]?.cells[i]??''),encoding,format};
+    const sample=data.slice(0,3).map(row=>({
+      malformed:Boolean(row.issue||row.cells.length!==headers.length),
+      cells:row.cells.map(value=>{const cell=String(value??'').trim();return cell.length>160?cell.slice(0,160)+'…':cell;})
+    }));
+    return {headers,total:data.length,sample,encoding,format};
   }
   function map(name,bytes,userIndex,assistantIndex){
     const table=getTable(name,bytes);
@@ -1088,8 +1094,14 @@ if(!d.open)d.showModal();
 function updateMap(){
 const f=state.files.find(file=>file.id===Number($('rl-mapper').dataset.file));if(!f?.mapping)return;
 const m=f.mapping,u=$('rl-map-user').value,a=$('rl-map-assistant').value;
-$('rl-map-example').textContent='USER: '+(u===''?'—':m.first[Number(u)]||'—')+'\n\nASSISTANT: '+(a===''?'—':m.first[Number(a)]||'—');
-$('rl-map-submit').disabled=u===''||a===''||u===a;
+const ready=u!==''&&a!==''&&u!==a;
+$('rl-map-submit').disabled=!ready;
+$('rl-map-summary').textContent=!ready?'Select two different columns to preview pairs.':!m.sample.length?'No data rows.':'First '+number(m.sample.length)+' of '+number(m.total)+' records. Review still checks all records.';
+$('rl-map-samples').innerHTML=ready?m.sample.map(({cells,malformed},i)=>{
+ if(malformed)return '<li data-warning><b>Record '+(i+1)+' · Structure needs review</b></li>';
+ const cell=value=>value?x(value):'<span class="missing">Missing</span>';
+ return '<li><b>Record '+(i+1)+'</b><dl><div><dt>Question</dt><dd>'+cell(cells[Number(u)])+'</dd></div><div><dt>Answer</dt><dd>'+cell(cells[Number(a)])+'</dd></div></dl></li>';
+}).join(''):'';
 }
 for(const id of ['rl-map-user','rl-map-assistant'])$(id).addEventListener('change',updateMap);
 $('rl-map-cancel').addEventListener('click',()=>$('rl-mapper').close());
