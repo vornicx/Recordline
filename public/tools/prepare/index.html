@@ -1050,7 +1050,7 @@ TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorr
       'T-008,Address,"Is my updated delivery email verified?","Open the confirmation link in the verification email.",closed',
       ',', 'tickets_q4.csv');
   }
-  root.RecordlineEngine={parse,analyze,sample};
+  root.RecordlineEngine={parse,analyze,sample,decodeText:decode};
 })(typeof window==='undefined'?globalThis:window);
 
 
@@ -1061,13 +1061,6 @@ TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorr
 /* Offline flat-field mapping: CSV, TSV and simple JSONL. No DOM, storage or network dependencies. */
 (function(root){
   'use strict';
-  function decode(input) {
-    const bytes=typeof input==='string'?new TextEncoder().encode(input):input instanceof Uint8Array?input:new Uint8Array(input);
-    if(bytes[0]===255&&bytes[1]===254)return {text:new TextDecoder('utf-16le').decode(bytes),encoding:'UTF-16LE'};
-    if(bytes[0]===254&&bytes[1]===255)return {text:new TextDecoder('utf-16be').decode(bytes),encoding:'UTF-16BE'};
-    try{return {text:new TextDecoder('utf-8',{fatal:true}).decode(bytes),encoding:'UTF-8'};}
-    catch{return {text:new TextDecoder('windows-1252').decode(bytes),encoding:'Windows-1252'};}
-  }
   function scan(text, delimiter, limit=Infinity) {
     const rows=[];
     let cells=[], field='', fieldMode=0, start=0, issue='';
@@ -1138,7 +1131,7 @@ TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorr
     const suffix=String(name).toLowerCase().split('.').pop();
     if(suffix==='jsonl')return flatJSONL(bytes);
     if(suffix!=='csv'&&suffix!=='tsv')return null;
-    const {text,encoding}=decode(bytes);
+    const {value:text,encoding}=root.RecordlineEngine.decodeText(bytes);
     const candidates=suffix==='tsv'?['\t']:[',',';','\t'];
     let choice=null;
     for(const d of candidates){
