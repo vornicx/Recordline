@@ -34,7 +34,7 @@ with sync_playwright() as pw:
   d.get_by_role('button',name='Cancel').click()
   expect(page.locator('[data-step="3"]')).to_be_disabled()
   choose.click();d.get_by_role('button',name='Apply mapping').click()
-  expect(next_step).not_to_be_visible()
+  expect(next_step.get_by_role("button",name="Choose columns")).not_to_be_visible()
   page.locator('[data-step="3"]').click()
   result=[json.loads(line)['messages'] for line in save(page,panel.locator('[data-action="train"]')).splitlines()]
   assert [(r[0]['content'],r[1]['content']) for r in result]==[('Where is the red notebook?','On shelf three.'),('Is the exhibit open?','The west wing is open.')]

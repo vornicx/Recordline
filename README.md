@@ -4,7 +4,7 @@ Recordline helps you find candidate datasets, turn messy records into reviewed
 training examples, and keep training and evaluation data separate. File
 preparation runs on your device. The public preview is for fictional data.
 
-**Baseline: v97.** The classifier and native training setup are experiments,
+**Baseline: v98.** The classifier and native training setup are experiments,
 not a shipped generative fine-tuning service or a promise of anonymity.
 
 ## Run locally
@@ -55,3 +55,7 @@ It can be tested with `python qa/offline.py Recordline-Offline.zip`.
 Keep credentials, personal records, unrelated files, model weights, and
 customer datasets out of the repo. Review source permissions before using
 external datasets. Creating this repo does not enable automatic deployment.
+
+## First training walkthrough
+
+Open /training/ after a reviewed export. The downloadable notebook bundles fictional training and evaluation inputs; the base model is fetched separately from a pinned, hashed public revision. First reproduce the example before using custom files. Rebuild the notebook with: python scripts/build_training_notebook.py Recordline-First-Training.ipynb --worker-module src/training.mjs.
