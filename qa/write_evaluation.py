@@ -45,5 +45,15 @@ with sync_playwright() as pw:
   cont.click()
   expect(p.get_by_role('heading',name='Train and try your model.')).to_be_visible()
   assert len(p.context.pages)==1 and p.evaluate('document.documentElement.scrollWidth <= innerWidth') and not net and not err,(net,err)
+  p.on('dialog',lambda d:d.accept())
+  _,saved=take(p,p.locator('#rl-save'))
+  assert json.loads(saved)['evaluation']['written'] is True
+  p.locator('#rl-restore').set_input_files({'name':'project.json','mimeType':'application/json','buffer':saved})
+  expect(p.locator('#rl-announce')).to_contain_text('Project restored')
+  p.get_by_role('button',name='Prepare files',exact=False).first.click()
+  p.get_by_role('button',name='Edit test examples',exact=True).click()
+  expect(dialog.get_by_label('Expected answer 1',exact=True)).to_have_value('Green.')
+  dialog.get_by_role('button',name='Cancel',exact=True).click()
+  assert not net and not err
   p.close()
   print(width,'two separate examples are authored, overlap and contact blocked, same-tab handoff, zero network')

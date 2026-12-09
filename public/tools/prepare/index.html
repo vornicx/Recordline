@@ -1270,6 +1270,16 @@ function evaluationConflict(rows){
  const set=new Set(a);
  return b.some(k=>set.has(k))?'A question appears in both sets. Use different examples for evaluation.':'';
 }
+function reviewEvaluationRows(parsed,written=false){
+  if(!Array.isArray(parsed)||parsed.length<2||parsed.length>24||parsed.some(r=>!r||!Array.isArray(r.messages)||r.messages.length!==2||r.messages.some((m,i)=>!m||m.role!==['user','assistant'][i]||typeof m.content!=='string'||!m.content.trim()||m.content.includes('<|'))))throw Error('Choose 2–24 question and answer examples in chat JSONL format.');
+  if(new TextEncoder().encode(JSON.stringify(parsed)).length>1000000+65536)throw Error('Choose a test set of at most 1 MB.');
+  const pairs=parsed.map(r=>({user:r.messages[0].content,assistant:r.messages[1].content}));
+  if(engine.analyze(pairs).some(r=>r.redactions||r.privacyBlocking||r.flags.some(f=>/^Unreadable characters/i.test(f)||(written&&/^Ambiguous number/i.test(f)))))
+   throw Error('Remove possible contact information or unreadable text from your test questions and answers.');
+  const rows=pairs.map(two);
+  const conflict=evaluationConflict(rows);if(conflict)throw Error(conflict);
+  return rows;
+}
 function journeyStart(){
  if(location.hash==='#guided-files'){
   return '<p class="mono overline">01 / START</p><h2>Add your records.</h2><p class="muted support">Import files or paste rough notes. Check what Recordline turns into questions and answers.</p><div class="drop rl-own-drop" id="rl-drop"><h3>Drop files here</h3><div class="rail">'+btn('Choose files','choose','primary')+btn('Paste text','collect-raw')+'</div><p class="mono muted">CSV · TSV · JSON · JSONL · TXT · MD · EML · MBOX</p><p class="mono muted">10 MB per file · no uploads</p></div><p class="muted support">Use fictional records for this pilot. Your files stay on this device.</p><div class="rail rl-journey-options">'+btn('Open saved project','open-project','subtle')+'<a class="button subtle" href="#guided">Other ways to start</a><a class="button subtle" href="/training/resume/">Resume a training run</a></div>';
@@ -1349,7 +1359,7 @@ $('rl-eval-form').addEventListener('submit',e=>{
  }
  const rows=input.map(two),conflict=evaluationConflict(rows);
  if(conflict){alert.textContent=conflict;return;}
- evaluation={name:'evaluation.jsonl',rows,written:true};evaluationError='';
+ evaluation={name:'evaluation.jsonl',rows,written:true};evaluationError='';projectDirty=true;
  $('rl-eval-dialog').close();
  speak('Separate test examples saved in this tab.');
  render(true);
@@ -1846,11 +1856,13 @@ const draft=unappliedDraft();
 const warning=[
  unmapped?number(unmapped)+(unmapped===1?' file still needs':' files still need')+' column mapping. This project will keep only the file names, not the contents of those files. Keep the originals to import again.':'',
  draft?'This backup includes completed decisions only. Your current edit will not be saved.':'',
+ evaluation&&!practiceBatch()?'This backup also includes your test examples.':'',
  'The project file contains original records and decisions in plain text, including any details masked in your training export. Keep it private.',
  'Download the project file?'
 ].filter(Boolean).join('\n\n');
 if(!confirm(warning))return;
 const p={schema:'recordline.project.v1',files:state.files.map(({id,name,format,encoding,records,error,demo,practice})=>({id,name,format,encoding,records:records.map(recordCopy),error,demo,practice})),decisions:state.records.filter(r=>r.decision).map(r=>({key:r._key,decision:r.decision,note:r.note||'',flag:r.flag||'',...(r.decisionAt?{decision_at_utc:r.decisionAt}:{}),...(r.decision==='edit'?{user:r.user,assistant:r.assistant,redactions:r.redactions}:{} )}))};
+if(evaluation&&!practiceBatch())p.evaluation={rows:evaluation.rows,written:evaluation.written===true};
 saveFile('recordline-project.json',JSON.stringify(p,null,2)+'\n','application/json');
 projectDirty=Boolean(unmapped);syncUnloadGuard();
 }
@@ -1880,6 +1892,13 @@ r.decision=d.decision;r.decisionAt=validDecisionTime(d.decision_at_utc);r.review
 }
 projectDirty=false;
 evaluation=practiceBatch()?practiceEvaluation():null;evaluationError='';trainView=false;
+if(!practiceBatch()&&p.evaluation!==undefined){
+ try{
+  const written=p.evaluation?.written===true;
+  const rows=reviewEvaluationRows(p.evaluation?.rows,written);
+  evaluation={name:'evaluation.jsonl',rows,written};
+ }catch(e){evaluationError='Saved test examples were not reopened. '+e.message;}
+}
 const missing=files.filter(missingMappingSource).length;
 to(missing||!state.records.length?0:1);
 speak('Project restored. '+(missing?number(missing)+(missing===1?' file needs':' files need')+' the original to be imported again. ':'')+counts().pending+' decisions pending.');
@@ -1962,7 +1981,7 @@ function unappliedDraft(){
 }
 function warnBeforeUnload(e){e.preventDefault();e.returnValue=true;}
 function syncUnloadGuard(){
- const needed=projectDirty||state.busy||Boolean(evaluation)||unappliedDraft();
+ const needed=projectDirty||state.busy||unappliedDraft();
  if(needed===unloadGuardActive)return;
  unloadGuardActive=needed;
  if(needed)window.addEventListener('beforeunload',warnBeforeUnload);
@@ -2245,14 +2264,9 @@ $('rl-eval-file').addEventListener('change',async()=>{
   const raw=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
   if(state.records!==recordsAtSelection||!onJourney()||!prepReady())return;
   const parsed=raw.trim().split(/\r?\n/u).map(line=>JSON.parse(line));
-  if(parsed.length<2||parsed.length>24||parsed.some(r=>!r||!Array.isArray(r.messages)||r.messages.length!==2||r.messages.some((m,i)=>!m||m.role!==['user','assistant'][i]||typeof m.content!=='string'||!m.content.trim()||m.content.includes('<|'))))throw Error('Choose 2–24 question and answer examples in chat JSONL format.');
-  const pairs=parsed.map(r=>({user:r.messages[0].content,assistant:r.messages[1].content}));
-  if(engine.analyze(pairs).some(r=>r.redactions||r.privacyBlocking||r.flags.some(f=>/^Unreadable characters/i.test(f))))
-   throw Error('Remove possible contact information or unreadable text from your test questions and answers.');
-  const rows=pairs.map(two);
-  const conflict=evaluationConflict(rows);if(conflict)throw Error(conflict);
-  evaluation={name:file.name,rows};evaluationError='';speak(number(rows.length)+' evaluation examples accepted.');
- }catch(e){if(state.records!==recordsAtSelection||!onJourney())return;evaluationError=e instanceof SyntaxError?'The evaluation file is not valid JSONL.':e.message;evaluation=null;}
+  const rows=reviewEvaluationRows(parsed);
+  evaluation={name:file.name,rows};evaluationError='';projectDirty=true;speak(number(rows.length)+' evaluation examples accepted.');
+ }catch(e){if(state.records!==recordsAtSelection||!onJourney())return;evaluationError=e instanceof SyntaxError?'The evaluation file is not valid JSONL.':e.message;if(evaluation)projectDirty=true;evaluation=null;}
  render(true);
  if(!evaluationError)panel.querySelector('[data-action="journey-custom"]:not(:disabled)')?.focus();
 });
