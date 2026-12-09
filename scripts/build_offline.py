@@ -38,8 +38,8 @@ def build(target):
             html=(ROOT/'public'/src).read_text(encoding='utf-8')
             def replace(match):
                 route=match[2]
-                # The web-only training link is inside a helper that returns empty on file://.
-                if route == '/training/':
+                # The guided web route and training links do not render on file://.
+                if route in {'/training/','/tools/find-data/'} or route.startswith('/training/recordline-first-training.ipynb'):
                     return match[0]
                 if route not in paths:
                     raise ValueError(f'Offline route missing: {route}')

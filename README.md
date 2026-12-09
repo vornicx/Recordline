@@ -4,7 +4,7 @@ Recordline helps you find candidate datasets, turn messy records into reviewed
 training examples, and keep training and evaluation data separate. File
 preparation runs on your device. The public preview is for fictional data.
 
-**Baseline: v99.** The classifier and native training setup are experiments,
+**Baseline: v100.** The classifier and native training setup are experiments,
 not a shipped generative fine-tuning service or a promise of anonymity.
 
 ## Run locally

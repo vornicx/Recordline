@@ -68,7 +68,7 @@ export function editorialHome(selection){
     <p class="hl-index"><span aria-hidden="true"></span> DATASET PREP FOR APPLIED AI TEAMS</p>
     <h1 id="hl-title">Make training<br> <em>data yours.</em></h1>
     <p class="hl-description">Turn messy Q&A files into reviewed training data, without uploading them.</p>
-    <div class="hl-actions"><a class="hl-button" href="/tools/prepare/#app">Prepare a dataset ${arrow}</a><a href="#record" class="hl-link">Try the demo <span aria-hidden="true">↓</span></a></div>
+    <div class="hl-actions"><a class="hl-button" href="/tools/prepare/#guided">Prepare a dataset ${arrow}</a><a href="#record" class="hl-link">Try the demo <span aria-hidden="true">↓</span></a></div>
    </div>
    ${platen()}
   </div>

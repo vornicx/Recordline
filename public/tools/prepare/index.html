@@ -33,6 +33,26 @@
 #workbench .rl-handoff-actions .button:not(.primary){background:white}
 #workbench #rl-training-export-status{margin:9px 0 0;font-size:.86rem}
 @media(max-width:480px){#workbench .rl-handoff-actions{grid-template-columns:1fr}}
+
+#workbench[data-journey="true"] .intro{padding:14px 0 10px}
+#workbench[data-journey="true"] .intro h1{font-size:clamp(1.35rem,3vw,2.1rem)}
+#workbench[data-journey="true"] .panel{max-width:870px;margin-inline:auto}
+#workbench .rl-journey-steps:not([hidden]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);max-width:870px;margin:auto;background:#fff}
+#workbench .rl-journey-steps .button{border:0;border-bottom:3px solid transparent;min-height:44px;text-align:left;background:transparent;padding:8px 9px;margin:0;font-size:.86rem}
+#workbench .rl-journey-steps .button span{display:block;color:#0b3fa8;font-size:.72rem}
+#workbench .rl-journey-steps [aria-current="step"]{border-bottom-color:#0b3fa8;background:#eef3fc}
+#workbench .rl-journey-starts,#workbench .rl-journey-files{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+#workbench .rl-journey-starts article,#workbench .rl-journey-files section{background:#f7f9ff;border:1px solid var(--line);padding:16px}
+#workbench .rl-journey-starts h3,#workbench .rl-journey-files h3,#workbench .rl-journey-lesson h3{margin:0 0 5px}
+#workbench .rl-journey-starts p,#workbench .rl-journey-files p,#workbench .rl-journey-lesson p{margin:0 0 8px;color:#344968}
+#workbench .rl-journey-files ol,#workbench .rl-journey-lesson{padding-left:22px}
+#workbench .rl-journey-files ol li{margin:8px 0}
+#workbench .rl-journey-files strong,#workbench .rl-journey-caption{display:block}
+#workbench .rl-journey-caption{font-size:.86rem;color:#344968;margin:3px 0 7px}
+#workbench .rl-journey-lesson li{border-bottom:1px solid var(--line);padding:12px 0}
+#workbench[data-journey="true"] .button{min-height:44px}
+#workbench .rl-journey-lesson a.button{display:inline-flex;align-items:center;text-decoration:none}
+@media(max-width:540px){#workbench .rl-journey-starts,#workbench .rl-journey-files{grid-template-columns:1fr}#workbench .rl-journey-steps .button{font-size:.73rem}}
 </style>
 <div id="landing-view">
 <header class="r-bar"><div class="r-wrap r-nav"><a class="r-brand" href="#home" aria-label="Recordline home"><svg aria-hidden="true" viewBox="0 0 28 28" fill="none"><path d="M1 6h7l5 8h14M1 14h26M1 22h7l5-8" stroke="currentColor" stroke-width="2.1"/><path d="M20 6h7M20 22h7" stroke="currentColor" stroke-width="2.1"/></svg>Recordline</a><nav class="r-links" aria-label="Main"><a href="#example-run">Example</a><a href="#how-it-works">Workflow</a><a href="#privacy">Privacy</a><a href="#app">Open workspace →</a></nav></div></header>
@@ -90,7 +110,8 @@ TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorr
 <section id="workbench" hidden aria-label="Dataset workspace">
 <header class="bar"><div class="frame barin"><a class="brand" href="#home" aria-label="Recordline home"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 28 28" fill="none" style="color:#0B3FA8"><path d="M1 6h7l5 8h14M1 14h26M1 22h7l5-8M20 6h7M20 22h7" stroke="currentColor" stroke-width="2.1"/></svg>Recordline</a><div class="session"><span class="mono local">LOCAL ONLY</span><button type="button" class="button r-mode" id="rl-mode" >Technical view</button><button class="subtle mono" id="rl-save" type="button" hidden>Save project</button><button class="subtle mono" id="rl-reset" type="button" hidden>Clear session</button></div></div></header>
 <main class="frame" id="rl-main"><div class="intro"><div><p class="mono overline">Recordline / Workbench</p><h1 id="rl-workspace-title">Your training examples</h1></div></div>
-<nav class="steps" aria-label="Dataset preparation steps">
+<nav id="rl-journey-steps" class="rl-journey-steps" aria-label="Guided project steps" hidden></nav>
+<nav id="rl-workbench-steps" class="steps" aria-label="Dataset preparation steps">
 <button type="button" data-step="0"><span class="num mono">01</span> <span data-label="0">Import</span></button>
 <button type="button" data-step="1"><span class="num mono">02</span> <span data-label="1">Organize</span></button>
 <button type="button" data-step="2"><span class="num mono">03</span> <span data-label="2">Review</span> <span id="rl-badge" class="count mono"></span></button>
@@ -105,6 +126,7 @@ TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorr
  <div class="r-collect-callout"><div><strong>Build separate training and evaluation sets</strong><p class="muted">Download this reviewed batch. Prepare a different batch for evaluation, then add each JSONL file to the right set. Never put the same conversation in both sets. Project Sources opens in a new tab; choose your downloaded files there.</p></div><a href="/tools/sources/" target="_blank" rel="noopener">Open Project Sources</a></div>
 </template>
 
+<input id="rl-eval-file" type="file" accept=".jsonl,application/x-ndjson" aria-label="Choose a separate evaluation JSONL file" hidden>
 <input id="rl-restore" type="file" accept=".json,application/json" aria-label="Choose a Recordline project file" hidden>
 <dialog id="rl-collect" aria-labelledby="rl-collect-title">
  <div class="rl-modal">
@@ -868,6 +890,42 @@ const mappingApi=window.RecordlineMapping;
 const restore=$('rl-restore');
 let projectDirty=false, unloadGuardActive=false;
 const names=['Import','Organize','Review','Export'];
+const onJourney=()=>location.protocol!=='file:' && location.hash==='#guided' && guided();
+let evaluation=null, evaluationError='', trainView=false, lessonMode='sample', journeyDownloaded='';
+const normalizeQuestion=value=>String(value).normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}_]+/gu)?.join(' ')||'';
+function prepReady(){
+ const c=counts(),n=trainable().length;
+ return !state.busy&&!c.pending&&!c.invalidFiles&&n>0;
+}
+function evaluationConflict(rows){
+ const a=trainable().map(r=>normalizeQuestion(r.user)), b=rows.map(r=>normalizeQuestion(r.messages[0].content));
+ if(a.some(k=>!k)||new Set(a).size!==a.length)return 'Training has questions that are empty or repeated. Check the records before continuing.';
+ if(new Set(b).size!==b.length||b.some(k=>!k))return 'The evaluation file has questions that are empty or repeated.';
+ const set=new Set(a);
+ return b.some(k=>set.has(k))?'A question appears in both sets. Use different examples for evaluation.':'';
+}
+function journeyStart(){
+ return '<p class="mono overline">01 / START</p><h2>Start with examples.</h2><p class="muted support">Bring a file or use the fictional practice batch. Nothing is uploaded.</p><div class="rl-journey-starts"><article><h3>Try the sample</h3><p>Learn the flow with fictional support tickets.</p>'+btn('Load sample','demo','primary')+'</article><article><h3>Bring your files</h3><p>Start with fictional records in CSV, JSONL or text.</p>'+btn('Choose files','choose')+'</article></div><div class="rail rl-journey-options">'+btn('Paste text','collect-raw')+btn('Open saved project','open-project')+'<a href="/tools/find-data/" target="_blank" rel="noopener">Find datasets ↗</a></div>';
+}
+function journeyExport(){
+ if(!prepReady())return exportView();
+ if(trainView)return lessonView();
+ const good=trainable();
+ const conflict=evaluation?evaluationConflict(evaluation.rows):'';
+ const downloaded=good.length<=48&&journeyDownloaded===good.map(compact).join('\n')+'\n';
+ const ready=good.length>=2&&good.length<=48&&downloaded&&evaluation&&!conflict;
+ return '<p class="mono overline">03 / PREPARE</p><h2>Get your files ready.</h2><p class="muted support">Try the training exercise first, or evaluate a model using your own separate batch.</p><div class="rl-journey-files"><section><h3>Try the built-in training sample</h3><p>No extra files needed. The notebook includes both sets.</p>'+btn('Start training practice','journey-demo','primary')+'</section><section><h3>Use the examples you reviewed</h3><p>Use fictional data for this pilot. Masking can miss identifying details.</p><ol><li><strong>'+number(good.length)+' training examples</strong>'+btn('Download train.jsonl','train')+(downloaded?'<span class="rl-journey-caption">Download started. Keep the file for step 2 in the notebook.</span>':'')+'</li><li><strong>Separate evaluation examples</strong>'+btn(evaluation?'Replace evaluation file':'Choose evaluation file','journey-eval')+(evaluation?'<span class="rl-journey-caption">'+x(evaluation.name)+' · '+number(evaluation.rows.length)+' examples</span>':'<span class="rl-journey-caption">Export another reviewed fictional batch as evaluation.jsonl. Use different questions. <a href="/tools/prepare/#app" target="_blank" rel="noopener">Prepare a separate batch ↗</a></span>')+'</li></ol>'+(good.length<2||good.length>48?'<p class="muted">The text notebook takes 2–48 training examples.</p>':'')+((evaluationError||conflict)?'<p class="notice flagged" role="alert">'+x(evaluationError||conflict)+'</p>':'')+btn('Continue with these files','journey-custom',ready?'primary':'',!ready)+'</section></div><details class="rl-fold"><summary>Decision log and extra formats</summary>'+btn('Download decision log','audit-csv')+btn('Audit JSON','audit-json')+'</details>';
+}
+function lessonView(){
+ const sample=lessonMode==='sample';
+ return '<p class="mono overline">04 / TRAIN &amp; TEST</p><h2>Train and try your model.</h2><p class="muted support">'+(sample?'The practice data is already in the notebook.':'Use train.jsonl and evaluation.jsonl. The files are not sent from Recordline.')+'</p><ol class="rl-journey-lesson"><li><div><h3>Open the training notebook</h3><p>Download it, open Colab, then select File → Upload notebook.</p></div><div class="rail"><a class="button primary" href="/training/recordline-first-training.ipynb'+(sample?'':'?input=files')+'">Download notebook</a><a class="button" href="https://colab.research.google.com/" target="_blank" rel="noopener noreferrer">Open Colab ↗</a></div></li><li><div><h3>Run the six numbered steps</h3><p>'+(sample?'Leave USE_SAMPLE on. There is nothing to upload.':'In step 2, select your two files only if you are allowed to send them to Colab.')+' Wait for the base and adapted scores.</p></div></li><li><div><h3>Download and try the model</h3><p>Run step 5 for a reply. Step 6 saves the checkpoint and a CPU script. If the adapted model scores no better, keep the base.</p></div></li></ol><details class="rl-fold"><summary>Run locally or choose another provider</summary><p>Use a local Jupyter session to avoid uploading data. The notebook needs PyTorch and Transformers. <a href="/tools/model-planner/" target="_blank" rel="noopener">See device and provider options ↗</a></p></details>'+btn('Back to files','journey-back');
+}
+function journeyNav(){
+ const steps=[['Start','to-0',false],['Review','to-2',!state.records.length],['Prepare files','journey-back',!state.records.length],['Train &amp; test','journey-lesson',!trainView]];
+ const at=trainView&&state.step===3?3:state.step===3?2:state.step===0?0:1;
+ return steps.map(([label,action,off],i)=>btn('<span class="mono">0'+(i+1)+'</span>'+label,action,'',off,(at===i?'aria-current="step"':''))).join('');
+}
+
 const state={view:'guided',files:[],records:[],step:0,index:0,busy:false,edit:false,manual:false,error:'',note:'',serial:0};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const x=esc;
@@ -968,7 +1026,7 @@ const remaining=n=>number(n)+(n===1?' decision remaining':' decisions remaining'
 function reviewView(){
 const list=pendingList();
 if(!list.length)return header('03 / Decisions','Review complete','No flagged records are waiting for a decision. Check that your answers are current, even on examples with no alert.')
- +'<div class="notice" role="status">No decisions pending.</div><div class="rail end">'+btn('Check any example','to-1')+btn('Open export →','to-3','primary')+'</div>'+ledger();
+ +'<div class="notice" role="status">No decisions pending.</div><div class="rail end">'+btn('Check any example','to-1')+btn(onJourney()?'Prepare files →':'Open export →','to-3','primary')+'</div>'+ledger();
 reviewOffset=Math.max(0,Math.min(reviewOffset,list.length-1));
 const r=list[reviewOffset];
 return (guided()?header('03 / Make choices','Review flagged examples',''):header('03 / Decisions','Review flagged records','Review one record at a time. Nothing flagged is exported until you make a decision.'))
@@ -1019,6 +1077,9 @@ document.querySelectorAll('#workbench [data-label]').forEach((el,i)=>el.textCont
 $('rl-mode').textContent=guided()?'Technical view':'Guided view';
 $('rl-workspace-title').textContent=guided()?'Your training examples':'Dataset workspace';
 app.dataset.step=String(state.step);app.dataset.mode=state.view;
+app.dataset.journey=String(onJourney());
+$('rl-journey-steps').hidden=!onJourney();$('rl-workbench-steps').hidden=onJourney();
+if(onJourney())$('rl-journey-steps').innerHTML=journeyNav();
 panel.dataset.mode=state.view;panel.dataset.hasFiles=String(state.files.length>0);
 document.querySelectorAll('#workbench [data-step]').forEach((b,i)=>{if(i===state.step)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');b.disabled=i>0&&!state.records.length;});
 $('rl-badge').textContent=c.pending?String(c.pending):'';
@@ -1028,13 +1089,13 @@ $('rl-save').disabled=state.busy;
 
 $('rl-reset').hidden=!state.files.length;
 $('rl-reset').disabled=state.busy;
-panel.innerHTML=[importView,organizeView,reviewView,exportView][state.step]();
+panel.innerHTML=(onJourney()&&state.step===0&&!state.files.length&&!state.busy)?journeyStart():onJourney()&&state.step===3?journeyExport():[importView,organizeView,reviewView,exportView][state.step]();
 syncUnloadGuard();
 if(focus)panel.focus();
 }
 function to(i,scroll=true){
 if(i>0&&!state.records.length)return;
-state.step=i;resetDraft();
+state.step=i;if(i!==3)trainView=false;resetDraft();
 render(scroll);
 if(scroll&&window.scrollY>100)window.scrollTo(0,0);
 }
@@ -1340,6 +1401,7 @@ if(d.decision==='keep'&&!keepable(r))continue;
 r.decision=d.decision;r.reviewFlag=r.flag||manualReason;r.note=String(d.note??'').slice(0,500);
 }
 projectDirty=false;
+evaluation=null;evaluationError='';trainView=false;journeyDownloaded='';
 const missing=files.filter(missingMappingSource).length;
 to(missing||!state.records.length?0:1);
 speak('Project restored. '+(missing?number(missing)+(missing===1?' file needs':' files need')+' the original to be imported again. ':'')+counts().pending+' decisions pending.');
@@ -1390,7 +1452,13 @@ return;
 }
 if(action==='train'){
 const eligible=trainable();if(!eligible.length)return;
-saveFile('train.jsonl',eligible.map(compact).join('\n')+'\n','application/x-ndjson');
+const output=eligible.map(compact).join('\n')+'\n';
+saveFile('train.jsonl',output,'application/x-ndjson');
+if(onJourney()&&eligible.length<=48){
+ journeyDownloaded=output;render();
+ const next=panel.querySelector('[data-action="journey-custom"]:not(:disabled)')||panel.querySelector('[data-action="journey-eval"]');
+ next?.focus();
+}
 const next=$('rl-handoff-continue');
 if(next){
  $('rl-training-export-status').textContent='Download started. Continue to training when you’re ready.';
@@ -1421,7 +1489,7 @@ function unappliedDraft(){
 }
 function warnBeforeUnload(e){e.preventDefault();e.returnValue=true;}
 function syncUnloadGuard(){
- const needed=projectDirty||state.busy||unappliedDraft();
+ const needed=projectDirty||state.busy||Boolean(evaluation)||unappliedDraft();
  if(needed===unloadGuardActive)return;
  unloadGuardActive=needed;
  if(needed)window.addEventListener('beforeunload',warnBeforeUnload);
@@ -1626,7 +1694,16 @@ if(button.dataset.step!==undefined){navigate(Number(button.dataset.step));return
 const a=button.dataset.action;
 if(!a)return;
 if(a==='choose')picker.click();
-else if(a==='demo')loadDemo();
+else if(a==='demo'){loadDemo();if(onJourney())to(2);}
+else if(a==='journey-eval')$('rl-eval-file').click();
+else if(a==='journey-demo'||a==='journey-custom'){
+ if(!onJourney()||!prepReady())return;
+ if(a==='journey-custom'&&(!evaluation||evaluationError||evaluationConflict(evaluation.rows)||trainable().length<2||trainable().length>48||journeyDownloaded!==trainable().map(compact).join('\n')+'\n'))return;
+ lessonMode=a==='journey-demo'?'sample':'custom';trainView=true;to(3);
+}
+else if(a==='journey-back'){if(!mayLeaveReview())return;trainView=false;to(3);}
+else if(a==='journey-lesson'&&trainView)to(3);
+
 else if(a==='collect')openCollector('single');
 else if(a==='collect-raw')openCollector('raw');
 else if(a==='mapping')openMapper(Number(button.dataset.file));
@@ -1647,10 +1724,23 @@ else if(['edit','cancel','save','keep','exclude'].includes(a))reviewAction(a);
 else if(['train','audit-json','audit-csv','axolotl'].includes(a))exportFile(a);
 });
 $('rl-save').addEventListener('click',()=>{if(!state.busy&&state.files.length)backup();});
-$('rl-reset').addEventListener('click',()=>{if(!confirm('Clear these files and decisions from memory?'))return;state.files=[];state.records=[];state.index=0;reviewOffset=0;projectDirty=false;to(0);speak('Workspace cleared.');});
+$('rl-reset').addEventListener('click',()=>{if(!confirm('Clear these files and decisions from memory?'))return;state.files=[];state.records=[];state.index=0;reviewOffset=0;projectDirty=false;evaluation=null;evaluationError='';trainView=false;journeyDownloaded='';to(0);speak('Workspace cleared.');});
 $('rl-mode').addEventListener('click',()=>{
  if(state.step===2||(state.step===1&&state.manual))readReviewDraft();
  state.view=guided()?'technical':'guided';render();speak(guided()?'Guided view enabled.':'Technical view enabled.');
+});
+$('rl-eval-file').addEventListener('change',async()=>{
+ const input=$('rl-eval-file'),file=input.files[0];input.value='';if(!file||!onJourney()||!prepReady())return;
+ try{
+  if(file.name!=='evaluation.jsonl')throw Error('Name the separately exported file evaluation.jsonl.');
+  if(!file.size||file.size>1000000)throw Error('Choose a non-empty evaluation JSONL file of at most 1 MB.');
+  const raw=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+  const rows=raw.trim().split(/\r?\n/u).map(line=>JSON.parse(line));
+  if(rows.length<2||rows.length>24||rows.some(r=>!r||!Array.isArray(r.messages)||r.messages.length!==2||r.messages.some((m,i)=>!m||m.role!==['user','assistant'][i]||typeof m.content!=='string'||!m.content.trim()||m.content.includes('<|'))))throw Error('Choose 2–24 question and answer examples in chat JSONL format.');
+  const conflict=evaluationConflict(rows);if(conflict)throw Error(conflict);
+  evaluation={name:file.name,rows};evaluationError='';speak(number(rows.length)+' evaluation examples accepted.');
+ }catch(e){evaluationError=e instanceof SyntaxError?'The evaluation file is not valid JSONL.':e.message;evaluation=null;}
+ render(true);
 });
 picker.addEventListener('change',()=>{const files=Array.from(picker.files);picker.value='';ingest(files);});
 app.addEventListener('dragover',e=>{const drop=e.target.closest('#rl-drop');if(!drop)return;e.preventDefault();drop.dataset.over='true';});
@@ -1659,7 +1749,7 @@ app.addEventListener('drop',e=>{const drop=e.target.closest('#rl-drop');if(!drop
 panel.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='rl-jump'){e.preventDefault();panel.querySelector('[data-action=jump]')?.click();}});
 function route(){
 const hash=location.hash;
-const active=hash==='#app'||hash==='#example';
+const active=hash==='#app'||hash==='#example'||hash==='#guided';
 const landing=$('landing-view');
 if(!landing)return;
 landing.hidden=active;app.hidden=!active;
