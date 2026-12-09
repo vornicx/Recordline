@@ -89,7 +89,7 @@ input[type=file]::file-selector-button{font:inherit;color:var(--blue);border:0;b
 <main class="wrap">
 <div class="project-hero"><div class="hero-copy"><h1>Collect your examples.</h1><div class="rail"><button type="button" id="examples">Try an example</button><button type="button" id="quick-save" hidden>Save draft</button></div><p id="quick-save-status" class="muted hint" role="status" hidden></p><p id="practice-status" class="muted hint" role="status" hidden></p><p id="practice-link-wrap" hidden><a id="practice-link" target="_blank" rel="noopener noreferrer">Open fictional example in a new tab ↗</a></p><p class="mono muted tool-note">On-device · No uploads</p></div>
 <nav class="project-index" aria-label="Project workflow"><ol><li><a href="#file"><span class="mono">01</span> Add</a></li><li><a href="#review-workflow"><span class="mono">02</span> Review</a></li><li><a href="#export-workflow"><span class="mono">03</span> Export</a></li></ol></nav></div>
-<section class="workflow-section" id="add-workflow"><h2 class="section-title"><span class="section-number" aria-hidden="true">01</span> Add a source</h2><p class="muted" id="discovery-prefill" role="status"></p><form id="source-form" class="panel">
+<section class="workflow-section" id="add-workflow"><h2 class="section-title"><span class="section-number" aria-hidden="true">01</span> Add a source</h2><p class="muted" id="discovery-prefill" role="status"></p><details class="panel" id="public-source-picker"><summary>Use a public dataset link</summary><div class="details-body"><form id="public-source-form"><label for="public-source-url">Hugging Face or Zenodo link</label><input id="public-source-url" type="text" inputmode="url" autocomplete="off" maxlength="260" required aria-describedby="public-source-status"><div class="rail"><button type="submit">Fill in source details</button></div><p id="public-source-status" class="muted hint" role="status"></p></form></div></details><form id="source-form" class="panel">
 <div class="file-first"><label for="file">Choose a reviewed JSONL file</label><input id="file" type="file" accept=".jsonl,application/x-ndjson" required>
 <p class="file-links muted"><a id="prepare-link" href="/tools/prepare/#app" target="_blank" rel="noopener noreferrer" aria-label="Clean a CSV or email first (new tab)">Clean a CSV or email first ↗</a><span id="discovery-next" hidden> · <a id="discovery-link" target="_blank" rel="noopener noreferrer" aria-label="Find a dataset (new tab)">Find a dataset ↗</a></span></p></div>
 <div class="formgrid"><div><label for="label">Source name</label><input id="label" maxlength="80" placeholder="e.g. Support tickets" required></div>
@@ -100,7 +100,7 @@ input[type=file]::file-selector-button{font:inherit;color:var(--blue);border:0;b
 <div><label for="reference">Reference <span class="muted">(optional)</span></label><input id="reference" maxlength="220" placeholder="Version or public link"></div></div>
 <div class="form-bottom"><div id="group-assignment" class="group-assignment" hidden><p id="group-assignment-status" role="status"></p><button id="use-group-split" type="button" hidden>Use the assigned split</button></div>
 <label class="confirm"><input type="checkbox" id="allow" required> I have permission to use this source for the selected purpose.</label>
-<div class="rail"><button class="primary" type="submit" id="add">Add source</button></div><p id="status" role="status" class="hint muted"></p></div></form>
+<div class="rail"><button class="primary" type="submit" id="add">Add source</button><button type="button" id="next-source" hidden>Start another source</button></div><p id="status" role="status" class="hint muted"></p></div></form>
 <details class="band panel" id="add-batch"><summary>Add a project handoff</summary><div class="details-body"><p>Use a handoff file from Find datasets or Create datasets. This adds the reviewed examples as new sources; it never replaces the current project. You can still add JSONL files individually above.</p><label for="handoff-file">Project handoff (.json)</label><input id="handoff-file" type="file" accept=".json,application/json"><button type="button" id="handoff-inspect">Inspect handoff</button><p id="handoff-status" class="muted hint" role="status"></p><div id="handoff-confirm" hidden><label class="confirm"><input type="checkbox" id="handoff-rights"> I checked these sources, their permissions and the intended use of each split.</label><button type="button" id="handoff-add">Add sources to current project</button></div></div></details></section><section class="workflow-section" id="review-workflow"><h2 class="section-title"><span class="section-number" aria-hidden="true">02</span> Review sources</h2><p class="ledger-empty muted" id="ledger-empty">No sources yet.</p>
 <section id="overlap-view" class="panel example-view" aria-labelledby="overlap-heading" hidden>
 <h3 id="overlap-heading" tabindex="-1">Compare examples</h3><p id="overlap-kind" class="mono muted"></p>
@@ -553,9 +553,15 @@ $('source-form').addEventListener('submit',async e=>{e.preventDefault();const bu
   const rows=await readSourceRows(file);
   if(file!==$('file').files[0])return;
   add({kind,label,group,purpose,license:kind==='public'?license:'',reference,permission_declared:true,rows});
-  $('file').value='';$('allow').checked=false;status('Source added.');render();
+  $('file').value='';$('allow').checked=false;$('next-source').hidden=false;status('Source added.');render();
  }catch(err){if(file===$('file').files[0])status(err.message);}finally{button.disabled=false;}
 });
+$('source-form').addEventListener('input',()=>{$('next-source').hidden=true;});
+$('next-source').onclick=()=>{
+ $('source-form').reset();$('next-source').hidden=true;
+ $('kind').dispatchEvent(new Event('change'));showGroupAssignment();
+ $('discovery-prefill').textContent='';status('Ready for another source.');$('file').focus();
+};
 const fiction=(q,a)=>({messages:[{role:'user',content:q},{role:'assistant',content:a}]});
 function practiceMessage(message,offer=false){
  const el=$('practice-status');el.hidden=false;el.textContent=message;
@@ -625,10 +631,11 @@ $('save-draft').addEventListener('click',()=>saveDraft(draftStatus));
 $('quick-save').addEventListener('click',()=>saveDraft(message=>{
  const el=$('quick-save-status');el.hidden=false;el.textContent=message;
 }));
-const pendingImport=()=>['label','reference','license','group','file','handoff-file','replace-file','verify-train','verify-eval'].some(id=>$(id).value)
+const pendingImport=()=>['label','reference','license','group','file','handoff-file','replace-file','verify-train','verify-eval','public-source-url'].some(id=>$(id).value)
  ||['allow','handoff-rights','replace-allow'].some(id=>$(id).checked)||$('kind').value!=='own'||$('purpose').value!=='train';
 function clearDraftInputs(){
  $('source-form').reset();$('kind').dispatchEvent(new Event('change'));
+ $('next-source').hidden=true;$('public-source-form').reset();$('public-source-status').textContent='';$('public-source-url').removeAttribute('aria-invalid');$('public-source-picker').open=false;
  $('handoff-file').value='';resetHandoff();handoffStatus('');
  $('verify-form').reset();
  $('source-query').value='';$('source-split').value='';
@@ -886,6 +893,36 @@ $('handoff-add').onclick=()=>{
  for(const source of batch)add({...source,permission_declared:true});
  resetHandoff();$('handoff-file').value='';render();handoffStatus(batch.length+' sources added without replacing any existing sources. Check project warnings before exporting.');
 };
+const publicURL=$('public-source-url'), publicStatus=$('public-source-status');
+publicURL.addEventListener('input',()=>{publicURL.removeAttribute('aria-invalid');publicStatus.textContent='';});
+function publicReference(raw){
+ const hf=/^https:\/\/huggingface\.co\/datasets\/([A-Za-z0-9][A-Za-z0-9_.-]{0,95}(?:\/[A-Za-z0-9][A-Za-z0-9_.-]{0,95})?)(?:\/tree\/([A-Fa-f0-9]{40}|main))?\/?$/u.exec(raw);
+ if(hf){
+  const rev=hf[2]==='main'?'':hf[2]?.toLowerCase();
+  const url='https://huggingface.co/datasets/'+hf[1]+(rev?'/tree/'+rev:'');
+  return url.length<=220?{name:hf[1],url}:null;
+ }
+ const zen=/^https:\/\/zenodo\.org\/records\/([1-9][0-9]{0,15})\/?$/u.exec(raw);
+ return zen?{name:'Zenodo record '+zen[1],url:'https://zenodo.org/records/'+zen[1]}:null;
+}
+function fillPublicReference(name,ref){
+ $('kind').value='public';$('kind').dispatchEvent(new Event('change'));
+ $('label').value=name.slice(0,80);$('reference').value=ref;
+ $('discovery-prefill').textContent='Reference added to the form. Choose a reviewed file and enter the terms you verified before adding the source.';
+}
+$('public-source-form').addEventListener('submit',e=>{
+ e.preventDefault();
+ const ref=publicReference(publicURL.value.trim());
+ if(!ref){
+  publicURL.setAttribute('aria-invalid','true');publicURL.focus();
+  publicStatus.textContent='Paste a dataset card or a Zenodo record link, without query parameters or file paths.';return;
+ }
+ if(['label','reference','license','group','file'].some(id=>$(id).value)||$('allow').checked||$('kind').value!=='own'||$('purpose').value!=='train'){
+  publicStatus.textContent='Finish the source below, or select Start another source if you already added it. Your existing selections were kept.';return;
+ }
+ fillPublicReference(ref.name,ref.url);
+ publicURL.value='';publicStatus.textContent='';$('public-source-picker').open=false;$('file').focus();
+});
 if(location.hash==='#add-batch')$('add-batch').open=true;
 if(location.protocol!=='file:'){
  $('discovery-link').href='/tools/find-data/';$('discovery-next').hidden=false;
@@ -897,9 +934,7 @@ if(location.protocol!=='file:'){
   sourceName=id;sourceRef='https://huggingface.co/datasets/'+id+(rev?'/tree/'+rev:'');
  }
  if(sourceRef){
-  $('kind').value='public';$('kind').dispatchEvent(new Event('change'));
-  $('label').value=sourceName.slice(0,80);$('reference').value=sourceRef.slice(0,220);
-  $('discovery-prefill').textContent='Source reference filled in. Enter the terms you verified and choose a reviewed JSONL file. No permission has been confirmed or files added.';
+  if(sourceRef.length<=220)fillPublicReference(sourceName,sourceRef);
  }
 }
 render();
