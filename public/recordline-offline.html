@@ -52,6 +52,13 @@
 #workbench .rl-journey-lesson li{border-bottom:1px solid var(--line);padding:12px 0}
 #workbench[data-journey="true"] .button{min-height:44px}
 #workbench .rl-journey-lesson a.button{display:inline-flex;align-items:center;text-decoration:none}
+#workbench .rl-training-result{border-top:1px solid var(--line);margin:18px 0;padding-top:16px}
+#workbench .rl-training-result h3,#workbench .rl-result-card h4{margin:4px 0}
+#workbench .rl-training-result p{margin:4px 0 10px}
+#workbench .rl-result-card{border:1px solid var(--line);border-left:3px solid #0b3fa8;background:#f7f9ff;margin-top:12px;padding:14px}
+#workbench .rl-result-scores{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:9px 0 12px}
+#workbench .rl-result-scores span,#workbench .rl-result-scores strong{display:block}
+#workbench .rl-result-scores strong{font:650 clamp(20px,4.2vw,32px)/1.2 ui-monospace,monospace}
 #workbench .rl-first-run{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-block:1px solid var(--line);margin:14px 0}
 #workbench .rl-first-run span{display:block;color:#344968;font-size:.86rem}
 #workbench .rl-export-plan{border-top:1px solid var(--line);margin:18px 0}
@@ -145,6 +152,7 @@ TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorr
  <div class="r-collect-callout"><div><strong>Build separate training and evaluation sets</strong><p class="muted">Download this reviewed batch. Prepare a different batch for evaluation, then add each JSONL file to the right set. Never put the same conversation in both sets. Project Sources opens in a new tab; choose your downloaded files there.</p></div><a href="/tools/sources/" target="_blank" rel="noopener">Open Project Sources</a></div>
 </template>
 
+<input id="rl-report-file" type="file" accept=".json,application/json" aria-label="Choose model report JSON" hidden>
 <input id="rl-eval-file" type="file" accept=".jsonl,application/x-ndjson" aria-label="Choose a separate evaluation JSONL file" hidden>
 <input id="rl-restore" type="file" accept=".json,application/json" aria-label="Choose a Recordline project file" hidden>
 <dialog id="rl-eval-dialog" aria-labelledby="rl-eval-title">
@@ -922,6 +930,49 @@ let projectDirty=false, unloadGuardActive=false;
 const names=['Import','Organize','Review','Export'];
 const onJourney=()=>location.protocol!=='file:' && location.hash==='#guided' && guided();
 let evaluation=null, evaluationError='', trainView=false, lessonMode='sample';
+let reportResult=null, reportError='', reportRead=0;
+function resetReport(){reportRead++;reportResult=null;reportError='';}
+function resultPanel(){
+ const result=reportResult;
+ return '<section class="rl-training-result" aria-labelledby="rl-result-title"><p class="mono overline">CHECK YOUR RESULT</p><h3 id="rl-result-title">Did the model get better?</h3>'
+ +'<p>After training, extract the model ZIP and select <code>model/report.json</code>. Keep this tab open. The report stays here.</p>'
+ +btn('Open training report','journey-report',result?'':'primary')
+ +(reportError?'<p class="notice flagged" role="alert">'+x(reportError)+'</p>':'')
+ +(result?'<div class="rl-result-card" role="status" tabindex="-1"><p class="mono">REPORT MATCHES THIS DATASET</p><div class="rl-result-scores"><div><span>Base model</span><strong>'+result.base+' / '+result.total+'</strong></div><div><span>Adapted model</span><strong>'+result.adapted+' / '+result.total+'</strong></div></div><h4>'+(result.adapted<=result.base?'Keep the base model for now.':'Test more examples before switching.')+'</h4><p>Exact answers on '+result.total+' separate questions. This reads the notebook’s report; it does not rerun training or prove the score.</p><details class="rl-fold"><summary>Try the downloaded model on this computer</summary><p>Extract the model ZIP. Follow README.txt to install the dependencies, then run <code>python run_local.py "Your test question"</code> from the extracted folder.</p></details></div>':'')+'</section>';
+}
+const reportFile=$('rl-report-file');
+reportFile.addEventListener('change',async()=>{
+ const file=reportFile.files[0];reportFile.value='';
+ if(!file||!onJourney()||!trainView)return;
+ resetReport();const read=reportRead,mode=lessonMode,records=state.records,evalAtRead=evaluation;
+ const current=()=>read===reportRead&&onJourney()&&trainView&&lessonMode===mode&&state.records===records&&evaluation===evalAtRead;
+ const digest=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),b=>b.toString(16).padStart(2,'0')).join('');
+ try{
+  if(!file.size||file.size>65536)throw Error('Choose the small report.json file, not the model ZIP.');
+  let data;
+  try{data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()));}
+  catch{throw Error('This is not a readable report.json file. Choose model/report.json from the extracted ZIP.');}
+  const hash=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
+  const count=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max;
+  if(!data||typeof data!=='object'||!hash(data.train_sha256)||!hash(data.test_sha256)||!hash(data.export_safetensors_sha256)||data.reload_parity!==true||
+   !count(data.train_examples,2,48)||!count(data.held_out_examples,2,24)||!count(data.base_exact,0,data.held_out_examples)||!count(data.adapted_exact,0,data.held_out_examples))
+    throw Error('This report is missing valid scores or model checks. Use report.json from a completed Recordline run.');
+  let expected;
+  if(mode==='sample'){expected=JSON.parse($('rl-notebook').textContent).metadata.recordline_sample;}
+  else{
+   const bundle=notebookInputs();
+   if(!bundle.ready||!crypto.subtle)throw Error('Reopen the original training and test examples in a secure Recordline tab.');
+   const [train,test]=await Promise.all([digest(bundle.train),digest(bundle.test)]);
+   expected={train_sha256:train,test_sha256:test,train_examples:bundle.train.trimEnd().split('\n').length,held_out_examples:bundle.test.trimEnd().split('\n').length};
+  }
+  if(!current())return;
+  if(Object.keys(expected).some(key=>expected[key]!==data[key]))throw Error('This report belongs to a different training or test set. Pick the report for the notebook you downloaded from this tab.');
+  reportResult={base:data.base_exact,adapted:data.adapted_exact,total:data.held_out_examples};
+ }catch(e){if(!current())return;reportError=e.message;}
+ if(!current())return;
+ render();
+ panel.querySelector(reportResult?'.rl-result-card':'[data-action="journey-report"]')?.focus();
+});
 const normalizeQuestion=value=>String(value).normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}_]+/gu)?.join(' ')||'';
 function prepReady(){
  const c=counts(),n=trainable().length;
@@ -1018,7 +1069,7 @@ $('rl-eval-form').addEventListener('submit',e=>{
 });
 function lessonView(){
  const sample=lessonMode==='sample';
- return '<p class="mono overline">04 / TRAIN &amp; TEST</p><h2>Train and try your model.</h2><p class="muted support">'+(sample?'The practice data is already in the notebook.':'Your training and test examples are packed into one notebook. Nothing is sent from Recordline.')+'</p><ol class="rl-journey-lesson"><li><div><h3>Open the training notebook</h3><p>Download it, open Colab, then select File → Upload notebook.</p>'+(sample?'':'<p><strong>This file contains your prepared examples.</strong> Use fictional data only in Colab. Uploading the notebook sends those examples to Google. For local-only training, open it in Jupyter instead.</p>')+'</div><div class="rail">'+(sample?'<a class="button primary" href="/training/recordline-first-training.ipynb">Download notebook</a>':btn('Download notebook','journey-pack','primary'))+'<a class="button" href="https://colab.research.google.com/" target="_blank" rel="noopener noreferrer">Open Colab ↗</a></div></li><li><div><h3>Run the six numbered steps</h3><p>'+(sample?'Leave USE_SAMPLE on. There is nothing to upload.':'The two datasets are included. Step 2 checks them; no second upload is needed.')+' Wait for the base and adapted scores.</p></div></li><li><div><h3>Download and try the model</h3><p>Run step 5 for a reply. Step 6 saves the checkpoint and a CPU script. If the adapted model scores no better, keep the base.</p></div></li></ol><details class="rl-fold"><summary>Run locally or choose another provider</summary><p>Use a local Jupyter session to avoid uploading data. The notebook needs PyTorch and Transformers. <a href="/tools/model-planner/" target="_blank" rel="noopener">See device and provider options ↗</a></p></details>'+btn('Back to files','journey-back');
+ return '<p class="mono overline">04 / TRAIN &amp; TEST</p><h2>Train and try your model.</h2><p class="muted support">'+(sample?'The practice data is already in the notebook.':'Your training and test examples are packed into one notebook. Nothing is sent from Recordline.')+'</p><ol class="rl-journey-lesson"><li><div><h3>Open the training notebook</h3><p>Download it, open Colab, then select File → Upload notebook.</p>'+(sample?'':'<p><strong>This file contains your prepared examples.</strong> Use fictional data only in Colab. Uploading the notebook sends those examples to Google. For local-only training, open it in Jupyter instead.</p>')+'</div><div class="rail">'+(sample?'<a class="button primary" href="/training/recordline-first-training.ipynb">Download notebook</a>':btn('Download notebook','journey-pack','primary'))+'<a class="button" href="https://colab.research.google.com/" target="_blank" rel="noopener noreferrer">Open Colab ↗</a></div></li><li><div><h3>Run the six numbered steps</h3><p>'+(sample?'Leave USE_SAMPLE on. There is nothing to upload.':'The two datasets are included. Step 2 checks them; no second upload is needed.')+' Wait for the base and adapted scores.</p></div></li><li><div><h3>Download and try the model</h3><p>Run step 5 for a reply. Step 6 saves the checkpoint and a CPU script. If the adapted model scores no better, keep the base.</p></div></li></ol>'+resultPanel()+'<details class="rl-fold"><summary>Run locally or choose another provider</summary><p>Use a local Jupyter session to avoid uploading data. The notebook needs PyTorch and Transformers. <a href="/tools/model-planner/" target="_blank" rel="noopener">See device and provider options ↗</a></p></details>'+btn('Back to files','journey-back');
 }
 function journeyNav(){
  const steps=[['Start','to-0',false],['Review','to-2',!state.records.length],['Prepare files','journey-back',!state.records.length],['Train &amp; test','journey-lesson',!trainView]];
@@ -1195,7 +1246,7 @@ if(focus)panel.focus();
 }
 function to(i,scroll=true){
 if(i>0&&!state.records.length)return;
-state.step=i;if(i!==3)trainView=false;resetDraft();
+state.step=i;if(i!==3){trainView=false;resetReport();}resetDraft();
 render(scroll);
 if(scroll&&window.scrollY>100)window.scrollTo(0,0);
 }
@@ -1794,12 +1845,13 @@ else if(a==='journey-eval')$('rl-eval-file').click();
 else if(a==='journey-write-eval')openEvaluationEditor();
 else if(a==='journey-download-eval')exportWrittenEvaluation();
 else if(a==='journey-pack')downloadPackedNotebook();
+else if(a==='journey-report'&&onJourney()&&trainView)reportFile.click();
 else if(a==='journey-demo'||a==='journey-custom'){
  if(!onJourney()||!prepReady())return;
  if(a==='journey-custom'&&!notebookInputs().ready)return;
- lessonMode=a==='journey-demo'?'sample':'custom';trainView=true;to(3);
+ resetReport();lessonMode=a==='journey-demo'?'sample':'custom';trainView=true;to(3);
 }
-else if(a==='journey-back'){if(!mayLeaveReview())return;trainView=false;to(3);}
+else if(a==='journey-back'){if(!mayLeaveReview())return;resetReport();trainView=false;to(3);}
 else if(a==='journey-lesson'&&trainView)to(3);
 
 else if(a==='collect')openCollector('single');

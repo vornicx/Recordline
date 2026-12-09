@@ -1,5 +1,5 @@
 """Generate Recordline's runnable text training walkthrough (and Worker download module)."""
-import argparse, json, textwrap
+import argparse, hashlib, json, textwrap
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 MODEL="HuggingFaceTB/SmolLM2-135M-Instruct"
@@ -51,6 +51,10 @@ if __name__=="__main__":
 def lines(txt):return textwrap.dedent(txt).strip().splitlines(keepends=True)
 def markdown(txt):return {"cell_type":"markdown","metadata":{},"source":lines(txt)}
 def code(txt):return {"cell_type":"code","execution_count":None,"metadata":{},"outputs":[],"source":lines(txt)}
+def split_fingerprint(pairs):
+    raw="".join(json.dumps({"messages":[{"role":"user","content":q},{"role":"assistant","content":a}]})+"\n" for q,a in pairs)
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
 def notebook():
     trainer=(ROOT/'runner/train.py').read_text(encoding="utf-8")
     return {"cells":[
@@ -189,7 +193,7 @@ prompt=evaluation[0][-2]["content"]  # Replace with a fictional question if you 
 subprocess.run([sys.executable,str(local_script),prompt],check=True)
 '''),
       markdown("""### 6 / Take the model with you
-      **Do:** Run the cell to build a ZIP. In Colab the cell starts a download. In local Jupyter the printed path is on your computer.
+      **Do:** Run the cell to build a ZIP. In Colab the cell starts a download. In local Jupyter the printed path is on your computer. To read scores in Recordline, extract the ZIP and open model/report.json in your training tab.
       
       **Look for:** A ZIP with the model, scores and a CPU inference script. It does not contain your original datasets, although a trained model can still memorize parts of its training data. The ZIP is Hugging Face format, not a GGUF, ONNX detector or ready-to-use Ollama model."""),
       code('''
@@ -214,7 +218,9 @@ if COLAB:
     files.download(str(zip_path))
 ''')
     ],"metadata":{"kernelspec":{"display_name":"Python 3","language":"python","name":"python3"},
-                  "language_info":{"name":"python","version":"3.12"}},"nbformat":4,"nbformat_minor":4}
+                  "language_info":{"name":"python","version":"3.12"},
+                  "recordline_sample":{"train_sha256":split_fingerprint(TRAIN),"test_sha256":split_fingerprint(EVAL),
+                  "train_examples":len(TRAIN),"held_out_examples":len(EVAL)}},"nbformat":4,"nbformat_minor":4}
 
 def main():
     cli=argparse.ArgumentParser(description=__doc__)
