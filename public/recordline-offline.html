@@ -23,6 +23,7 @@
 @media(max-width:1030px){#landing-view .r-wrap{width:calc(100% - 64px)}#landing-view .r-herohead{gap:20px;grid-template-columns:1fr .45fr}#landing-view .r-section{padding:64px 0}#landing-view .r-split,#landing-view .r-process-grid{gap:32px}}
 @media(max-width:720px){#landing-view .r-wrap{width:calc(100% - 36px)}#landing-view .r-nav{min-height:61px}#landing-view .r-links a:not(:last-child){display:none}#landing-view .r-links{font-size:.77rem}#landing-view .r-links a:last-child{border-bottom:0}#landing-view .r-brand{font-size:1.4rem}#landing-view .r-hero{padding-top:35px}#landing-view .r-herohead{display:block;padding-bottom:21px}#landing-view .r-kicker{margin-bottom:15px}#landing-view h1{font-size:clamp(2.65rem,12.15vw,5.25rem);line-height:.88}#landing-view .r-heroaside{padding:15px 0 0;max-width:370px}#landing-view .r-heroaside p{margin-bottom:12px}#landing-view .r-platehead,#landing-view .r-platefoot{padding:8px 10px;gap:7px;min-height:39px}#landing-view .r-platehead .r-m,#landing-view .r-platefoot .r-m{font-size:.61rem}#landing-view .r-plot{padding:8px 7px}#landing-view .r-hplot{display:none!important}#landing-view .r-vplot{display:block}#landing-view .r-formats{gap:4px 13px;padding:11px 0}#landing-view .r-formats span{word-spacing:.36rem}#landing-view .r-section{padding:52px 0}#landing-view .r-section h2{font-size:clamp(2.85rem,10vw,5rem)}#landing-view .r-split,#landing-view .r-process-grid,#landing-view .r-trust,#landing-view .r-faq,#landing-view .r-footer .r-footgrid{grid-template-columns:1fr;gap:19px}#landing-view .r-trust article+article{border-left:0;border-top:1px solid var(--r-rule);padding:19px 0 0}#landing-view .r-proof pre{font-size:.72rem;padding:11px}}
 @media(prefers-reduced-motion:reduce){#landing-view .r-trace-hot,#landing-view .r-token{animation:none}}
+#workbench .rl-review-queue{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;margin:12px 0}#workbench .rl-review-queue strong,#workbench .rl-review-queue span{display:block}#workbench .rl-review-queue span{font-size:.77rem;overflow-wrap:anywhere}#workbench .rl-review-queue .button{min-height:44px;margin:0;text-align:left}#workbench .rl-review-reason{padding:12px 14px}#workbench .rl-review-reason h3{margin:0 0 4px;font-size:1.04rem;letter-spacing:-.02em}#workbench .rl-note-fold{padding:0 0 5px}#workbench .rl-note-fold summary{display:list-item;cursor:pointer;min-height:44px;padding:10px 0;color:#0b3fa8;font-weight:650}#workbench .rl-note-fold textarea{width:100%;margin-top:5px}
 </style>
 <div id="landing-view">
 <header class="r-bar"><div class="r-wrap r-nav"><a class="r-brand" href="#home" aria-label="Recordline home"><svg aria-hidden="true" viewBox="0 0 28 28" fill="none"><path d="M1 6h7l5 8h14M1 14h26M1 22h7l5-8" stroke="currentColor" stroke-width="2.1"/><path d="M20 6h7M20 22h7" stroke="currentColor" stroke-width="2.1"/></svg>Recordline</a><nav class="r-links" aria-label="Main"><a href="#example-run">Example</a><a href="#how-it-works">Workflow</a><a href="#privacy">Privacy</a><a href="#app">Open workspace →</a></nav></div></header>
@@ -880,23 +881,22 @@ function starts(hasNext=false){
  ].map(([label,action,style])=>btn(label,action,style,state.busy)).join('')+'</div>';
 }
 function plainIssue(r){
- const issues=r.flags??[r.flag];
- let lead='';
- if(issues.some(s=>s.startsWith('Previous edit not restored:')))lead='A saved edit still had an unresolved number or unreadable text. Review the original and apply a corrected edit, or leave this record out.';
- else if(r.issue==='Unstructured text needs a question and answer')lead='This is source material, not a training pair yet. Open the original, then write a question and answer or leave it out.';
- else if(extractedIssue(r.issue))lead='This pair was extracted from your text. Check it against the original before keeping it.';
- else if(r.privacyBlocking)lead='This could contain an account number, an ID or a phone number. Edit the identifying value or leave the record out. If it is a non-personal reference, make that clear in the edit.';
- else if(/^Complex email needs explicit review/.test(r.issue??''))lead='This email contains replies that cannot be paired safely. Open the original, then write both messages or leave it out.';
- else if(r.requiresRepair)lead=/^Chat contains tool calls/.test(r.issue??'')?'This export only supports plain text pairs. Write a standalone question and answer that do not depend on a tool, or leave this example out.':'Part of this row ended up in the wrong field. Check the original and write the correct reply, or leave this record out.';
- else if(issues.some(s=>/quoted reply|in-reply-to/i.test(s)))lead='These messages may be a request and its reply. Check who is asking and who is answering before using the pair.';
- else if(issues.some(s=>/email body could not be decoded/i.test(s)))lead='This email could not be read reliably. Use a corrected copy or leave it out.';
- else if(issues.some(s=>/missing assistant/i.test(s)))lead='There is no answer in this record. Add the answer you want the model to learn or leave the record out.';
- else if(issues.some(s=>/missing user/i.test(s)))lead='The original question is missing. Add it or leave this record out.';
- else if(issues.some(s=>/ambiguous number|possible reference/i.test(s)))lead='This number might identify a person or be a reference. Edit it if it is sensitive, keep it if it is safe, or leave the record out if you are unsure.';
- else if(issues.some(s=>/duplicate/i.test(s)))lead='This looks like an example already in the dataset. Check it before adding both.';
- else if(issues.some(s=>/truncated/i.test(s)))lead='This answer may stop before the thought is finished. Compare it with the original before you use it.';
- else lead='Recordline could not confidently prepare this example. Compare with the original and choose what to do.';
- return '<div class="notice flagged"><strong>Why this needs a decision</strong><p>'+lead+'</p><details class="r-technical"><summary>See all detected issues</summary><ul>'+issues.map(i=>'<li>'+x(i)+'</li>').join('')+'</ul></details></div>';
+ const issues=(r.flags??[r.flag]).filter(Boolean);
+ let title='Check this example', lead='Compare it with the original and choose what to do.';
+ if(issues.some(s=>s.startsWith('Previous edit not restored:'))){title='Previous edit needs another look';lead='Check the original and apply a corrected edit, or leave this record out.';}
+ else if(r.privacyBlocking){title='Possible personal information';lead='Replace the identifying value or leave the record out. If it is a non-personal reference, make that clear in the edit.';}
+ else if(r.issue==='Unstructured text needs a question and answer'){title='Not a question and answer yet';lead='Open the original, then write both messages or leave it out.';}
+ else if(/^Complex email needs explicit review/.test(r.issue??'')){title='Email replies could not be paired';lead='Check the original and write both messages, or leave it out.';}
+ else if(r.requiresRepair){title='This example needs a correction';lead=/^Chat contains tool calls/.test(r.issue??'')?'Write a question and answer that do not depend on a tool, or leave it out.':'Check the original and fix the messages, or leave this record out.';}
+ else if(issues.some(s=>/email body could not be decoded/i.test(s))){title='Email could not be read';lead='Use a corrected copy or leave it out.';}
+ else if(issues.some(s=>/missing assistant/i.test(s))){title='Answer missing';lead='Add the answer you want the model to learn, or leave this record out.';}
+ else if(issues.some(s=>/missing user/i.test(s))){title='Question missing';lead='Add the question, or leave this record out.';}
+ else if(issues.some(s=>/ambiguous number|possible reference/i.test(s))){title='Number needs a closer look';lead='If it identifies someone, edit it. If you are unsure, leave it out.';}
+ else if(issues.some(s=>/duplicate/i.test(s))){title='Possible duplicate';lead='Compare with the earlier example before keeping both.';}
+ else if(issues.some(s=>/truncated/i.test(s))){title='Answer may be incomplete';lead='Compare it with the original before you use it.';}
+ else if(extractedIssue(r.issue)){title='Pair extracted from your text';lead='Check it against the original before keeping it.';}
+ else if(issues.some(s=>/quoted reply|in-reply-to/i.test(s))){title='Check who said what';lead='Confirm who asked the question and who answered.';}
+ return '<section class="notice flagged rl-review-reason" aria-label="Why this needs a decision"><h3>'+title+'</h3><p>'+lead+'</p><details class="r-technical"><summary>See all detected issues</summary><ul>'+issues.map(i=>'<li>'+x(i)+'</li>').join('')+'</ul></details></section>';
 }
 const mappingErrors=new Set(['Choose columns to continue.','Choose the two JSONL fields before reviewing.']);
 const needsMappingFile=f=>!f.records.length&&mappingErrors.has(f.error);
@@ -949,22 +949,27 @@ function dupComparison(r){
  if(!Number.isInteger(r.duplicateOf)||!prev)return '';
  return '<details class="rl-fold"><summary>Compare with earlier example #'+number(r.duplicateOf+1)+'</summary><p class="mono muted">'+x(prev.source)+'</p><p><strong>Question</strong></p><pre class="preview">'+x(prev.user)+'</pre><p><strong>Answer</strong></p><pre class="preview">'+x(prev.assistant)+'</pre></details>';
 }
+function reviewDecisionNote(){
+ const field='<div><label for="rl-note">'+(guided()?'Why did you make this decision?':'Decision note <span class="mono muted">(optional)</span>')+'</label><p class="muted edit-hint">Notes go in the audit log. Don’t include personal data.</p><textarea id="rl-note" rows="2" maxlength="500">'+x(state.note)+'</textarea></div>';
+ return guided()?'<details id="rl-review-note" class="rl-note-fold"'+(state.note?' open':'')+'><summary>Add a note (optional)</summary>'+field+'</details>':field;
+}
+const remaining=n=>number(n)+(n===1?' decision remaining':' decisions remaining');
 function reviewView(){
 const list=pendingList();
 if(!list.length)return header('03 / Decisions','Review complete','No flagged records are waiting for a decision. Check that your answers are current, even on examples with no alert.')
  +'<div class="notice" role="status">No decisions pending.</div><div class="rail end">'+btn('Check any example','to-1')+btn('Open export →','to-3','primary')+'</div>'+ledger();
 reviewOffset=Math.max(0,Math.min(reviewOffset,list.length-1));
 const r=list[reviewOffset];
-return (guided()?header('03 / Make choices','Decide what to use','Review one example at a time. Edit it, keep it as shown, or leave it out. You can’t download the dataset while decisions are pending.'):header('03 / Decisions','Review flagged records','Review one record at a time. Nothing flagged is exported until you make a decision.'))
- +'<div class="rail">'+btn('Browse pending records','review-index')+'</div>'
- +'<div class="meta"><span class="mono">'+x(r.source)+'</span><span class="mono flag">'+number(list.length)+' PENDING</span></div>'
+return (guided()?header('03 / Make choices','Review flagged examples',''):header('03 / Decisions','Review flagged records','Review one record at a time. Nothing flagged is exported until you make a decision.'))
+ +(guided()?'<div class="rl-review-queue"><div><strong>'+remaining(list.length)+'</strong><span class="mono muted">'+x(r.source)+'</span></div>'+btn('Browse pending records','review-index','subtle')+'</div>'
+ :'<div class="rail">'+btn('Browse pending records','review-index')+'</div><div class="meta"><span class="mono">'+x(r.source)+'</span><span class="mono flag">'+number(list.length)+' PENDING</span></div>')
  +(guided()?plainIssue(r):'<div class="notice flagged"><strong>'+x(r.flag)+'</strong></div>')+diff(r)+dupComparison(r)
- +'<div class="edit"><div><label for="rl-note">Decision note <span class="mono muted">(optional)</span></label><p class="muted mono edit-hint">Notes appear in audit exports. Detected contacts are masked and unresolved numbers withhold the note. Don’t include personal data.</p><textarea id="rl-note" rows="2" maxlength="500" placeholder="Why did you make this decision?">'+x(state.note)+'</textarea></div>'
+ +'<div class="edit">'+(!guided()?reviewDecisionNote():'')
  +(state.edit?'<div><label for="rl-edit-user">User message</label><textarea id="rl-edit-user" rows="3">'+x(state.edit.user)+'</textarea></div><div><label for="rl-edit-assistant">Assistant message</label><textarea id="rl-edit-assistant" rows="3">'+x(state.edit.assistant)+'</textarea></div>':'')
  +(state.error?'<div class="notice flagged" role="alert">'+x(state.error)+'</div>':'')
  +'<div class="rail">'+(state.edit?btn('Save edit','save','primary')+btn('Cancel edit','cancel'):btn('Edit','edit','primary')+btn('Keep','keep','',!keepable(r))+btn(guided()?'Leave out':'Exclude','exclude'))+'</div>'
- +(!keepable(r)&&!state.edit?'<p class="muted mono">'+(r.privacyBlocking?'Edit the identifying value or exclude this record.':r.requiresRepair?(/^Complex email needs explicit review/.test(r.issue??'')?'Write both messages or exclude this record.':'This row has a structural error. Supply a corrected reply or exclude it.'):'Keep requires both chat messages. Edit or exclude this record.')+'</p>':'')+'</div>'
- +'<div class="rail end">'+pagerHtml(reviewOffset,list.length,'review')+btn('Go to export →','to-3')+'</div>'+ledger();
+ +(!guided()&&!keepable(r)&&!state.edit?'<p class="muted mono">'+(r.privacyBlocking?'Edit the identifying value or exclude this record.':r.requiresRepair?(/^Complex email needs explicit review/.test(r.issue??'')?'Write both messages or exclude this record.':'This row has a structural error. Supply a corrected reply or exclude it.'):'Keep requires both chat messages. Edit or exclude this record.')+'</p>':'')+(guided()?reviewDecisionNote():'')+'</div>'
+ +'<div class="rail end">'+pagerHtml(reviewOffset,list.length,'review')+(!guided()?btn('Go to export →','to-3'):'')+'</div>'+ledger();
 }
 function ledger(){
 const done=state.records.filter(r=>r.decision);
@@ -1422,7 +1427,7 @@ r.user=cleaned.user;r.assistant=cleaned.assistant;r.redactions=(Number(r.redacti
 }else if(action==='keep'&&keepable(r)){if(r.decision!=='edit')r.decision='keep';}
 else if(action==='exclude'){r.decision='exclude';}else{return;}
 r.reviewFlag=r.flag||manualReason;r.note=state.note.trim();projectDirty=true;resetDraft();
-render(true);speak(manual?'Manual decision saved.':counts().pending+' decisions remaining.');
+render(true);speak(manual?'Manual decision saved.':remaining(counts().pending)+'.');
 }
 const recordIndex=$('rl-index');
  $('rl-index-close').addEventListener('click',()=>recordIndex.close());

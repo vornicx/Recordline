@@ -369,9 +369,10 @@ def company(ctx,p):
     panel=p.locator('#rl-panel')
     panel.locator('[data-action="to-1"]').click()
     panel.locator('[data-action="to-2"]').click()
-    panel.locator('[data-action="to-3"]').click()
+    p.locator('[data-step="3"]').click()
     expect(panel.locator('[data-action="train"]')).to_be_disabled()
     panel.get_by_role('button',name='Return to review').click()
+    p.get_by_text('Add a note (optional)',exact=True).click()
     p.locator('#rl-note').fill('Fictional callback: qa@example.test')
     panel.locator('[data-action="edit"]').click()
     p.locator('#rl-edit-user').fill('The sticker says 609.711.206.')
@@ -406,6 +407,7 @@ def review_checkpoint(ctx,p):
     panel=p.locator('#rl-panel')
     panel.locator('[data-action="to-1"]').click()
     panel.locator('[data-action="to-2"]').click()
+    p.get_by_text('Add a note (optional)',exact=True).click()
     p.locator('#rl-note').fill('First example excluded after review.')
     panel.locator('[data-action="exclude"]').click()
     try:
@@ -433,11 +435,11 @@ def review_checkpoint(ctx,p):
     reopened.locator('#rl-restore').set_input_files({'name':'legacy.json','mimeType':'application/json','buffer':json.dumps(legacy).encode()})
     expect(reopened.locator('#rl-announce')).to_contain_text('2 decisions pending')
     reopened.locator('#workbench [data-step="2"]').click()
-    expect(reopened.locator('#rl-panel')).to_contain_text('A saved edit still had an unresolved number')
+    expect(reopened.locator('#rl-panel')).to_contain_text('Previous edit needs another look')
     reopened.locator('#rl-panel [data-action="edit"]').click()
     reopened.locator('#rl-edit-user').fill('Can you check this sticker for me?')
     reopened.locator('#rl-panel [data-action="save"]').click()
-    expect(reopened.locator('#rl-announce')).to_contain_text('1 decisions remaining')
+    expect(reopened.locator('#rl-announce')).to_contain_text('1 decision remaining')
 
 def protect_review_edit(ctx,p):
     p.goto(BASE+'/tools/prepare/#app')
@@ -449,6 +451,7 @@ def protect_review_edit(ctx,p):
     panel.locator('[data-action="to-2"]').click()
     panel.locator('[data-action="edit"]').click()
     p.locator('#rl-edit-assistant').fill('It was not sent in this fictional case.')
+    p.get_by_text('Add a note (optional)',exact=True).click()
     p.locator('#rl-note').fill('Fictional answer confirmed.')
     seen=[]
     def dismiss(d):seen.append(d.message);d.dismiss()
@@ -466,7 +469,7 @@ def protect_review_edit(ctx,p):
     assert not draft['decisions']
     expect(p.locator('#rl-note')).to_have_value('Fictional answer confirmed.')
     panel.locator('[data-action="save"]').click()
-    expect(p.locator('#rl-announce')).to_contain_text('1 decisions remaining')
+    expect(p.locator('#rl-announce')).to_contain_text('1 decision remaining')
     expect(panel).to_contain_text('Was the blue item sent?')
     panel.locator('[data-action="exclude"]').click()
     panel.locator('[data-action="to-3"]').click()
@@ -568,7 +571,7 @@ def email_transfer_encoding(ctx,p):
     panel.locator('[data-action="to-1"]').click()
     panel.locator('[data-action="to-2"]').click()
     for _ in range(2):
-        expect(panel).to_contain_text('could not be read reliably')
+        expect(panel).to_contain_text('Email could not be read')
         expect(panel.locator('[data-action="keep"]')).to_be_disabled()
         panel.locator('[data-action="exclude"]').click()
     expect(panel).to_contain_text('Recoge el café en el mostrador.')
