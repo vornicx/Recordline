@@ -31,6 +31,13 @@ request. Source permissions still need review.
 | `scripts/` | Offline packaging and Worker release helpers |
 | `docs/engineering-history.md` | Historical engineering notes |
 
+## Inspect larger batches
+
+In Dataset Prep, open **Browse records** to search prepared questions and source
+names or filter by review status. In Project Sources, open **Inspect answer
+labels** and enter exact category labels to compare training and evaluation
+counts. Both views are read-only and do not change export rules.
+
 ## Test before changing a release
 
 From the repository root, keep `node local.mjs` running. For browser tests,

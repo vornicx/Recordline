@@ -123,6 +123,27 @@ TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorr
 @media(max-width:560px){#rl-collect .rl-map-fields,#rl-collect .rl-collect-choices{grid-template-columns:1fr}#rl-collect article+article{border-left:0;border-top:1px solid #aebbd0}}
 </style>
 
+<dialog id="rl-index" aria-labelledby="rl-index-title">
+ <div class="rl-index-head"><div><p>02 / ORGANIZE</p><h2 id="rl-index-title">Find a record</h2></div><button type="button" id="rl-index-close" aria-label="Close record list">Close</button></div>
+ <div class="rl-index-filters"><label>Search<input id="rl-index-query" type="search" placeholder="Question or source" maxlength="160" autocomplete="off"></label><label>Status<select id="rl-index-filter"><option value="all">All records</option><option value="pending">Needs review</option><option value="reviewed">Reviewed</option><option value="excluded">Excluded</option><option value="clear">No alert</option></select></label></div>
+ <div class="rl-index-pages"><p id="rl-index-total" role="status"></p><div><button type="button" id="rl-index-prev" aria-label="Previous">←</button><button type="button" id="rl-index-next" aria-label="Next">→</button></div></div>
+ <ol id="rl-index-list"></ol>
+</dialog>
+<style>
+#rl-index{width:min(670px,calc(100% - 24px));max-height:calc(100% - 32px);border:1px solid #9caac0;background:#faf9f5;color:#14203a;padding:clamp(14px,4vw,25px)}
+#rl-index::backdrop{background:#121d36af}
+.rl-index-head{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #aebbd0;padding-bottom:12px}
+.rl-index-head p,#rl-index-total,.rl-index-list-id,.rl-index-list-status{font:650 .7rem/1.4 ui-monospace,monospace;letter-spacing:.04em}
+.rl-index-head p{margin:0;color:#0b3fa8}.rl-index-head h2{margin:3px 0 0;font-size:clamp(1.35rem,5vw,2rem);line-height:1;letter-spacing:-.05em}
+.rl-index-filters{display:grid;grid-template-columns:1fr minmax(108px,.45fr);gap:8px;margin-top:12px}.rl-index-filters label{min-width:0;font-size:.81rem;font-weight:650}
+#rl-index input,#rl-index select,#rl-index button{border:1px solid #aebbd0;border-radius:0;color:inherit;background:#fff;min-height:44px;padding:7px 9px}
+#rl-index input,#rl-index select{display:block;width:100%;margin-top:3px}#rl-index button:disabled{opacity:.55}
+#rl-index-total{margin:10px 0 4px;color:#42516a}#rl-index-list{margin:0;padding:0;list-style:none}#rl-index-list li{margin-top:-1px}
+#rl-index-list button{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:4px 10px;text-align:left;width:100%;min-height:56px}
+#rl-index-list button:hover,#rl-index-list button[aria-current]{background:#e8effa}.rl-index-list-id{color:#0b3fa8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rl-index-list-title{grid-column:1/-1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.88rem}.rl-index-list-status[data-status=pending]{color:#884509}
+.rl-index-pages{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}.rl-index-pages div{display:flex;gap:4px}.rl-index-pages button{min-width:44px}.rl-index-pages #rl-index-total{margin:0}
+</style>
 <dialog id="rl-mapper" aria-labelledby="rl-map-title">
  <div class="rl-modal">
   <p class="rl-modal-meta" id="rl-map-name"></p>
@@ -833,6 +854,7 @@ function organizeView(){
 const r=state.records[state.index];
 if(!r)return header('02 / Normalize','Organize records','Import records before opening this step.');
 return (guided()?header('02 / Check results','Check the prepared examples','Read one example at a time and compare it with the original. Check that the question and answer still mean what you intended.'):header('02 / Normalize','Organize records','Inspect what was extracted and redacted. Step through each record to compare it against the original.'))
+ +'<div class="rail">'+btn('Browse records','browse-records')+'</div>'
  +'<div class="meta"><span class="mono">'+x(r.source)+(r.provenance?.ref?' · '+x(r.provenance.ref):'')+' · RECORD '+(state.index+1)+'/'+number(state.records.length)+'</span>'+(r.flag&&!r.decision?'<span class="mono flag">NEEDS REVIEW</span>':'<span class="mono muted">'+(r.decision==='exclude'?'EXCLUDED':r.decision?x(r.decision.toUpperCase()):(guided()?'NO ALERT':'NO FLAG'))+'</span>')+'</div>'
  +(r.flag?'':'<p class="support muted">No automatic alert is not approval. Check that the answer is current and safe to use.</p>')+diff(r)+manualReview(r)+pagerHtml(state.index,state.records.length,'row')+'<div class="rail end"><span class="mono muted">'+number(counts().pending)+' decisions pending</span>'+btn(guided()?'Review items that need you':'Review flags →','to-2','primary')+'</div>';
 }
@@ -1200,6 +1222,46 @@ else if(action==='exclude'){r.decision='exclude';}else{return;}
 r.reviewFlag=r.flag||manualReason;r.note=state.note.trim();resetDraft();
 render(true);speak(manual?'Manual decision saved.':counts().pending+' decisions remaining.');
 }
+const recordIndex=$('rl-index');
+ $('rl-index-close').addEventListener('click',()=>recordIndex.close());
+let indexPage=0;
+const indexPageSize=12;
+const indexLabels={pending:'Needs review',reviewed:'Reviewed',excluded:'Excluded',clear:'No alert'};
+const indexStatus=r=>r.decision==='exclude'?'excluded':r.decision?'reviewed':r.flag?'pending':'clear';
+const searchText=t=>String(t??'').normalize('NFD').replace(/\p{M}+/gu,'').toLowerCase();
+function renderRecordIndex(){
+ const query=searchText($('rl-index-query').value).trim(), filter=$('rl-index-filter').value;
+ let count=0; const rows=[];
+ state.records.forEach((r,i)=>{
+  const status=indexStatus(r);
+  if(filter!=='all'&&filter!==status)return;
+  if(query&&!searchText(r.user+' '+r.source).includes(query))return;
+  if(count>=indexPage*indexPageSize&&rows.length<indexPageSize)rows.push({r,i,status});
+  count++;
+ });
+ const first=indexPage*indexPageSize;
+ $('rl-index-total').textContent=count?number(first+1)+'–'+number(first+rows.length)+' of '+number(count):'No matching records';
+ $('rl-index-prev').disabled=indexPage===0;
+ $('rl-index-next').disabled=first+rows.length>=count;
+ $('rl-index-list').innerHTML=rows.map(({r,i,status})=>'<li><button type="button" data-index="'+i+'"'+(i===state.index?' aria-current="true"':'')+'><span class="rl-index-list-id">#'+number(i+1)+' · '+x(r.source)+'</span><span class="rl-index-list-status" data-status="'+status+'">'+indexLabels[status]+'</span><span class="rl-index-list-title">'+x((r.user||'No prepared question').slice(0,180))+'</span></button></li>').join('');
+}
+function openRecordIndex(){
+ indexPage=0;
+ $('rl-index-query').value='';$('rl-index-filter').value='all';
+ renderRecordIndex();recordIndex.showModal();$('rl-index-query').focus();
+}
+$('rl-index-query').addEventListener('input',()=>{indexPage=0;renderRecordIndex();});
+$('rl-index-filter').addEventListener('change',()=>{indexPage=0;renderRecordIndex();});
+$('rl-index-prev').addEventListener('click',()=>{indexPage--;renderRecordIndex();if($('rl-index-prev').disabled)$('rl-index-next').focus();});
+$('rl-index-next').addEventListener('click',()=>{indexPage++;renderRecordIndex();if($('rl-index-next').disabled)$('rl-index-prev').focus();});
+$('rl-index-list').addEventListener('click',e=>{
+ const button=e.target.closest('button[data-index]');if(!button)return;
+ const i=Number(button.dataset.index);if(!state.records[i])return;
+ if(i!==state.index&&!mayLeaveReview())return;
+ recordIndex.close();
+ if(i===state.index)return;
+ resetDraft();state.index=i;render();panel.querySelector('[data-action="browse-records"]')?.focus();speak('Opened record '+number(i+1)+'.');
+});
 app.addEventListener('click',e=>{
 const button=e.target.closest('button');
 if(!button||button.disabled)return;
@@ -1215,6 +1277,7 @@ else if(a==='open-project')restore.click();
 else if(a==='save-project')backup();
 else if(a==='remove'){state.files=state.files.filter(f=>f.id!==Number(button.dataset.file));rebuild();render();}
 else if(a.startsWith('to-'))navigate(Number(a.slice(3)));
+else if(a==='browse-records')openRecordIndex();
 else if(a==='manual-open'&&state.step===1&&!state.records[state.index]?.flag){state.manual=true;state.note=state.records[state.index]?.note||'';render();$('rl-note')?.focus();}
 else if(a==='manual-close'){if(!mayLeaveReview())return;resetDraft();render();panel.querySelector('[data-action=manual-open]')?.focus();}
 else if(a==='prev-row'||a==='next-row'){if(!mayLeaveReview())return;resetDraft();state.index+=a==='prev-row'?-1:1;render();panel.querySelector('[data-action="jump"]')?.focus();}

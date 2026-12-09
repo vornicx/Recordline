@@ -46,6 +46,7 @@ input[type=file]::file-selector-button{font:inherit;color:var(--blue);border:0;b
 
 #status:empty,#split-status:empty,#snapshot-status:empty,#verify-status:empty,#draft-status:empty,#discovery-prefill:empty{display:none}
 #source-filters{margin:.65rem 0}
+#category-view{margin:.65rem 0}#category-labels{display:block;width:100%;margin:.25rem 0;padding:.5rem;font:inherit;resize:vertical;color:inherit}#category-counts li,#category-rows li{overflow-wrap:anywhere}#category-counts li div,#category-rows li span{min-width:0}
 #counts{padding:.58rem .75rem;margin:.5rem 0;background:#eef2f8;color:#233b5d}
 .rows{margin:.6rem 0}
 .rows:empty{display:none}
@@ -120,6 +121,21 @@ input[type=file]::file-selector-button{font:inherit;color:var(--blue);border:0;b
 <div class="rail"><button type="submit" class="primary" id="commit-replace">Replace examples</button><button type="button" id="cancel-replace">Cancel</button></div>
 <p class="hint muted" id="replace-status" role="status"></p></form></section>
 <div id="source-filters" class="formgrid" hidden><div><label for="source-query">Find a source</label><input id="source-query" type="search" maxlength="160" placeholder="Name, group or reference"></div><div><label for="source-split">Show</label><select id="source-split"><option value="">All sources</option><option value="train">Training only</option><option value="eval">Evaluation only</option></select></div></div>
+<details class="panel" id="category-view" hidden><summary>Inspect answer labels</summary><div class="details-body">
+<form id="category-form">
+<label for="category-labels">Labels, one per line</label>
+<textarea id="category-labels" rows="3" maxlength="800" placeholder="billing&#10;shipping&#10;returns" autocomplete="off"></textarea>
+<p class="muted hint">Matches whole answers exactly. No labels are inferred or written to your data.</p>
+<button type="submit">Count labels</button>
+</form>
+<p id="category-status" class="muted hint" role="status"></p>
+<ul class="rows" id="category-counts"></ul>
+<div id="category-matches" hidden>
+<h3 id="category-match-heading" tabindex="-1"></h3>
+<ul class="rows" id="category-rows"></ul>
+<div class="rail"><button type="button" id="category-prev">Previous matches</button><button type="button" id="category-next">Next matches</button></div>
+<p id="category-position" class="muted hint" aria-live="polite"></p>
+</div></div></details>
 <p id="source-results" class="muted" role="status" hidden></p><ul class="rows" id="rows"></ul><p id="split-status" class="muted" role="status"></p><p id="counts" class="mono" aria-live="polite"></p><p id="warning" class="warn"></p><div id="conflict-details" class="warn" hidden><strong id="conflict-heading" tabindex="-1">Conflicts to review</strong><ul id="conflict-list"></ul><p class="muted">Example numbers count non-empty entries in each imported file. Compare both examples and choose which one to exclude.</p></div>
 </section><section class="workflow-section" id="export-workflow"><h2 class="section-title"><span class="section-number" aria-hidden="true">03</span> Export and verify</h2><div class="rail"><button class="primary" id="snapshot" disabled>Freeze dataset (ZIP)</button><button id="bundle" disabled>Download data project</button><button id="train" disabled>Train JSONL</button><button id="eval" disabled>Eval JSONL</button></div><p class="muted">ZIP: training, evaluation and checksums. Save a draft for provenance. The overlap check matches normalized text, not paraphrases.</p><p id="snapshot-status" class="muted" role="status"></p><code id="snapshot-full-id" hidden></code>
 <details class="panel" id="source-credits"><summary>Share source credits</summary><div class="details-body">
@@ -418,9 +434,68 @@ function renderSources(){
 }
 $('source-query').addEventListener('input',renderSources);
 $('source-split').addEventListener('change',renderSources);
+let categoryLabels=[], categorySelected, categoryPage=0;
+const elt=(tag,value)=>{const el=document.createElement(tag);el.textContent=value;return el;};
+const categoryPageSize=12;
+function renderCategories(){
+ const panel=$('category-view');
+ panel.hidden=!state.items.length;
+ const counts=$('category-counts'),matches=$('category-matches'),list=$('category-rows');
+ counts.replaceChildren();list.replaceChildren();matches.hidden=true;
+ if(panel.hidden){categoryLabels=[];categorySelected=undefined;categoryPage=0;$('category-labels').value='';$('category-status').textContent='';return;}
+ if(!categoryLabels.length)return;
+ const tally=new Map([...categoryLabels,null].map(label=>[label,{train:0,eval:0}]));
+ const found=[];
+ for(const source of state.items){
+  const excluded=new Set(source.excludedRows);
+  source.rows.forEach((row,index)=>{
+   if(excluded.has(index))return;
+   const answer=row.messages[1].content.trim();
+   const label=tally.has(answer)?answer:null;
+   tally.get(label)[source.purpose]++;
+   if(label===categorySelected)found.push({source,index});
+  });
+ }
+ $('category-status').textContent='Counts cover the entire project, before deduplication. Excluded examples are not counted.';
+ const name=label=>label??'Unmatched answers';
+ for(const [label,{train,eval:evaluation}] of tally){
+  const row=elt('li');row.className='row';
+  const descriptor=elt('div');descriptor.append(elt('strong',name(label)),elt('span',train+' training · '+evaluation+' evaluation'));
+  const button=elt('button','Inspect matches');button.type='button';button.disabled=!(train+evaluation);button.setAttribute('aria-label','Inspect '+name(label));
+  if(label===categorySelected)button.setAttribute('aria-current','true');
+  button.onclick=()=>{categorySelected=label;categoryPage=0;renderCategories();$('category-match-heading').focus();};
+  row.append(descriptor,button);counts.append(row);
+ }
+ if(categorySelected===undefined)return;
+ matches.hidden=false;
+ const last=Math.max(0,Math.ceil(found.length/categoryPageSize)-1);
+ categoryPage=Math.min(last,categoryPage);
+ const offset=categoryPage*categoryPageSize;
+ $('category-match-heading').textContent=name(categorySelected);
+ for(const {source,index} of found.slice(offset,offset+categoryPageSize)){
+  const row=elt('li');row.className='row';
+  const title=source.label+' · example '+(index+1);
+  row.append(elt('span',title+' · '+(source.purpose==='train'?'Training':'Evaluation')),exampleButton(source,index,'Inspect example','Inspect '+title));
+  list.append(row);
+ }
+ $('category-position').textContent=found.length?(offset+1)+'–'+Math.min(offset+categoryPageSize,found.length)+' of '+found.length+' matches':'No matches remain.';
+ $('category-prev').disabled=categoryPage===0;
+ $('category-next').disabled=categoryPage>=last;
+}
+$('category-form').onsubmit=e=>{
+ e.preventDefault();
+ const labels=[...new Set($('category-labels').value.split(/\r?\n/u).map(x=>x.trim()).filter(Boolean))];
+ if(!labels.length||labels.length>15||labels.some(label=>label.length>48)){
+  $('category-status').textContent='Enter 1–15 labels, up to 48 characters each.';
+  return;
+ }
+ categoryLabels=labels;categorySelected=undefined;categoryPage=0;renderCategories();
+};
+$('category-prev').onclick=()=>{categoryPage--;renderCategories();if($('category-prev').disabled)$('category-match-heading').focus();};
+$('category-next').onclick=()=>{categoryPage++;renderCategories();if($('category-next').disabled)$('category-match-heading').focus();};
 function render(){
  hideExample();hideComparison();state.revision++;resetCredits();$('snapshot-status').textContent='';$('snapshot-full-id').hidden=true;$('verify-status').textContent='';
- renderSources();showGroupAssignment();
+ renderSources();renderCategories();showGroupAssignment();
  const b=build();
  $('counts').textContent=b.train.length+' training · '+b.ev.length+' evaluation'+(b.repeated?' · '+b.repeated+' identical copies skipped':'');
  $('warning').textContent=b.conflicts.join(' ')||(!b.train.length||!b.ev.length?'Add training and evaluation examples from different groups.':'');
