@@ -16,11 +16,10 @@ with sync_playwright() as pw:
   p.context.set_offline(True)
   p.locator('#rl-files').set_input_files({'name':'museum.csv','mimeType':'text/csv','buffer':CSV})
   p.get_by_role('button',name='Go to download',exact=True).click()
-  take(p,p.get_by_role('button',name='Download train.jsonl',exact=True))
   p.get_by_role('button',name='Write test examples',exact=True).click()
   dialog=p.get_by_role('dialog',name='Write two test examples')
   expect(dialog).to_be_visible()
-  submit=dialog.get_by_role('button',name='Download evaluation.jsonl',exact=True)
+  submit=dialog.get_by_role('button',name='Save test examples',exact=True)
   dialog.get_by_label('Question 1',exact=True).fill('WHERE is the map?')
   dialog.get_by_label('Expected answer 1',exact=True).fill('At the visitor desk.')
   dialog.get_by_label('Question 2',exact=True).fill('Where is the clay jar?')
@@ -32,16 +31,17 @@ with sync_playwright() as pw:
   submit.click()
   expect(dialog.get_by_role('alert')).to_contain_text('Remove possible contact information')
   dialog.get_by_label('Expected answer 1',exact=True).fill('Green.')
-  name,data=take(p,submit)
+  submit.click()
+  p.get_by_text('Download data files and decision log',exact=True).click()
+  name,data=take(p,p.get_by_role('button',name='Download evaluation.jsonl',exact=True))
   assert name=='evaluation.jsonl'
   assert [[m['content'] for m in r['messages']] for r in map(json.loads,data.splitlines())]==[['What color is the bird model?','Green.'],['Where is the clay jar?','Behind the glass.']]
   expect(dialog).to_be_hidden()
   cont=p.get_by_role('button',name='Continue with these files')
-  expect(cont).to_be_focused()
   p.get_by_role('button',name='Edit test examples',exact=True).click()
   expect(dialog.get_by_label('Expected answer 1',exact=True)).to_have_value('Green.')
   dialog.get_by_role('button',name='Cancel',exact=True).click()
-  assert take(p,p.get_by_role('button',name='Download evaluation.jsonl again',exact=True))[1]==data
+  assert take(p,p.get_by_role('button',name='Download evaluation.jsonl',exact=True))[1]==data
   cont.click()
   expect(p.get_by_role('heading',name='Train and try your model.')).to_be_visible()
   assert len(p.context.pages)==1 and p.evaluate('document.documentElement.scrollWidth <= innerWidth') and not net and not err,(net,err)

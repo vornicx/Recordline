@@ -155,7 +155,7 @@ TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorr
   <fieldset><legend>Example 1</legend><label for="rl-eval-q1">Question 1</label><textarea id="rl-eval-q1" maxlength="800" required rows="2"></textarea><label for="rl-eval-a1">Expected answer 1</label><textarea id="rl-eval-a1" maxlength="800" required rows="2"></textarea></fieldset>
   <fieldset><legend>Example 2</legend><label for="rl-eval-q2">Question 2</label><textarea id="rl-eval-q2" maxlength="800" required rows="2"></textarea><label for="rl-eval-a2">Expected answer 2</label><textarea id="rl-eval-a2" maxlength="800" required rows="2"></textarea></fieldset>
   <p id="rl-eval-alert" role="alert"></p>
-  <div class="rail"><button type="button" class="button" id="rl-eval-cancel">Cancel</button><button type="submit" class="button primary">Download evaluation.jsonl</button></div>
+  <div class="rail"><button type="button" class="button" id="rl-eval-cancel">Cancel</button><button type="submit" class="button primary">Save test examples</button></div>
  </form>
 </dialog>
 <dialog id="rl-collect" aria-labelledby="rl-collect-title">
@@ -921,7 +921,7 @@ const restore=$('rl-restore');
 let projectDirty=false, unloadGuardActive=false;
 const names=['Import','Organize','Review','Export'];
 const onJourney=()=>location.protocol!=='file:' && location.hash==='#guided' && guided();
-let evaluation=null, evaluationError='', trainView=false, lessonMode='sample', journeyDownloaded='';
+let evaluation=null, evaluationError='', trainView=false, lessonMode='sample';
 const normalizeQuestion=value=>String(value).normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}_]+/gu)?.join(' ')||'';
 function prepReady(){
  const c=counts(),n=trainable().length;
@@ -937,26 +937,51 @@ function evaluationConflict(rows){
 function journeyStart(){
  return '<p class="mono overline">01 / START</p><h2>Start with examples.</h2><p class="muted support">What do you have? Pick one way to start. Your files stay on this device.</p><div class="rl-journey-starts"><article><h3>I have data</h3><p>Bring a file or paste a rough FAQ, email or notes. No reformatting needed.</p><div class="rail">'+btn('Choose files','choose','primary')+btn('Paste text','collect-raw')+'</div></article><article><h3>I need data</h3><p>Find a public source, or write your own examples and review them here.</p><div class="rail"><a class="button" href="/tools/find-data/" target="_blank" rel="noopener">Find datasets ↗</a>'+btn('Write examples','collect')+'</div></article></div><div class="rl-first-run"><div><strong>Just looking around?</strong><span>Start with fictional tickets. No files needed.</span></div>'+btn('Load sample','demo')+'</div><div class="rail rl-journey-options">'+btn('Open saved project','open-project','subtle')+'</div>';
 }
+function notebookInputs(){
+ const rows=trainable();
+ const conflict=evaluation?evaluationConflict(evaluation.rows):'';
+ const train=rows.map(compact).join('\n')+'\n';
+ const test=evaluation?evaluation.rows.map(r=>JSON.stringify(r)).join('\n')+'\n':'';
+ const bytes=new TextEncoder();
+ const messages=rows.flatMap(r=>[r.user,r.assistant]);
+ const problem=conflict||evaluationError||(rows.length<2||rows.length>48?'The text notebook takes 2–48 training examples. Try the sample or prepare a smaller batch.':'')
+  ||(messages.some(t=>t.includes('<|'))?'Remove reserved model tokens before packing a notebook.':'')
+  ||(bytes.encode(train).length>1000000||bytes.encode(test).length>1000000?'Each dataset must be 1 MB or less for this notebook.':'');
+ return {train,test,problem,ready:Boolean(prepReady()&&test&&!problem)};
+}
 function journeyExport(){
  if(!prepReady())return exportView();
  if(trainView)return lessonView();
  const good=trainable();
- const conflict=evaluation?evaluationConflict(evaluation.rows):'';
- const downloaded=journeyDownloaded===good.map(compact).join('\n')+'\n';
- const fits=good.length>=2&&good.length<=48;
- const checked=Boolean(evaluation&&!conflict&&!evaluationError);
- const ready=fits&&downloaded&&checked;
+ const bundle=notebookInputs();
  const sampleOnly=state.files.length>0&&state.files.every(file=>file.demo);
  const practice='<div class="rl-first-run"><div><strong>Try the built-in training sample</strong><span>Uses different fictional data already in the notebook.</span></div>'+btn('Start training practice','journey-demo',sampleOnly?'primary':'')+'</div>';
- return '<p class="mono overline">03 / PREPARE</p><h2>Get your files ready.</h2><p class="muted support">'+number(good.length)+' reviewed examples ready. Download them or prepare a separate test set to continue to training.</p>'
- +(sampleOnly?practice:'')+'<section class="rl-export-plan" aria-label="Prepare your training and test files"><div class="rl-plan-row"><span class="mono rl-plan-index" aria-hidden="true">01</span><div><h3>Save the training examples</h3><p>'+ (downloaded?'Download started. Keep the file for step 2 in the notebook.':'One file with the questions and answers you reviewed.')+'</p></div>'+btn('Download train.jsonl','train',!sampleOnly&&!downloaded?'primary':'')+'</div>'
- +'<div class="rl-plan-row"><span class="mono rl-plan-index" aria-hidden="true">02</span><div><h3>Check the model with new questions</h3><p>'+(evaluation?x(evaluation.name)+' · '+number(evaluation.rows.length)+' examples':'Write two new questions, or add a separate evaluation file.')+'</p></div><div class="rail">'+btn(evaluation?.written?'Edit test examples':'Write test examples','journey-write-eval',!sampleOnly&&downloaded&&!checked&&fits?'primary':'',!fits)+btn(evaluation?'Replace evaluation file':'Choose evaluation file','journey-eval','',!fits)+(evaluation?.written?btn('Download evaluation.jsonl again','journey-download-eval','subtle'):'')+'</div></div>'
- +((evaluationError||conflict)?'<p class="notice flagged" role="alert">'+x(evaluationError||conflict)+'</p>':'')
- +'<div class="rl-plan-row"><span class="mono rl-plan-index" aria-hidden="true">03</span><div><h3>Train and compare</h3><p>'+(!fits?'The text notebook takes 2–48 training examples. Try the built-in sample or prepare a smaller batch.':ready?'Your separate sets are ready. Training runs outside Recordline.':!downloaded?'Download the training file first.':'Add a separate test set to unlock this step.')+'</p></div>'+btn('Continue with these files','journey-custom',ready?'primary':'',!ready)+'</div></section>'
- +(!sampleOnly?practice:'')+'<details class="rl-fold"><summary>Decision log and extra formats</summary>'+btn('Download decision log','audit-csv')+btn('Audit JSON','audit-json')+'<p class="muted">Use fictional data for this pilot. Masking can miss identifying details.</p></details>';
+ return '<p class="mono overline">03 / PREPARE</p><h2>Get your files ready.</h2><p class="muted support">'+number(good.length)+' reviewed examples ready. Add a separate test set to continue.</p>'
+ +(sampleOnly?practice:'')+'<section class="rl-export-plan" aria-label="Prepare your training and test files"><div class="rl-plan-row"><span class="mono rl-plan-index" aria-hidden="true">01</span><div><h3>Training examples are ready</h3><p>Questions and answers from your reviewed records.</p></div><span class="mono">'+number(good.length)+' ready</span></div>'
+ +'<div class="rl-plan-row"><span class="mono rl-plan-index" aria-hidden="true">02</span><div><h3>Add questions to test the model</h3><p>'+(evaluation?x(evaluation.name)+' · '+number(evaluation.rows.length)+' examples':'Write two new questions, or add a separate evaluation file.')+'</p></div><div class="rail">'+btn(evaluation?.written?'Edit test examples':'Write test examples','journey-write-eval',!sampleOnly&&!bundle.ready&&!bundle.problem?'primary':'',good.length<2||good.length>48)+btn(evaluation?'Replace evaluation file':'Choose evaluation file','journey-eval','',good.length<2||good.length>48)+'</div></div>'
+ +(bundle.problem?'<p class="notice flagged" role="alert">'+x(bundle.problem)+'</p>':'')
+ +'<div class="rl-plan-row"><span class="mono rl-plan-index" aria-hidden="true">03</span><div><h3>Train and compare</h3><p>'+(bundle.ready?'Both sets are ready. Download one notebook with everything inside.':'Add a separate test set to unlock this step.')+'</p></div>'+btn('Continue with these files','journey-custom',bundle.ready?'primary':'',!bundle.ready)+'</div></section>'
+ +(!sampleOnly?practice:'')+'<details class="rl-fold"><summary>Download data files and decision log</summary>'+btn('Download train.jsonl','train')+(evaluation&&!bundle.problem?btn('Download evaluation.jsonl','journey-download-eval'):'')+btn('Download decision log','audit-csv')+btn('Audit JSON','audit-json')+'<p class="muted">Use fictional data for this pilot. Masking can miss identifying details.</p></details>';
+}
+function downloadPackedNotebook(){
+ const bundle=notebookInputs();
+ if(!onJourney()||!trainView||lessonMode!=='custom'||!bundle.ready)return;
+ const nb=JSON.parse($('rl-notebook').textContent);
+ const encode=t=>{
+  const bytes=new TextEncoder().encode(t);
+  let raw='';
+  for(let i=0;i<bytes.length;i+=8192)raw+=String.fromCharCode(...bytes.subarray(i,i+8192));
+  return btoa(raw);
+ };
+ const rows={train:encode(bundle.train),evaluation:encode(bundle.test)};
+ const cell=nb.cells.find(c=>c.cell_type==='code'&&c.source.some(l=>l.startsWith('EMBEDDED_JSONL = None')));
+ if(!cell)return;
+ cell.source=cell.source.map(l=>l.startsWith('EMBEDDED_JSONL = None')?'EMBEDDED_JSONL = '+JSON.stringify(rows)+'\n':l==='USE_SAMPLE = True\n'?'USE_SAMPLE = False\n':l);
+ nb.cells[0].source.unshift('**Private notebook.** This file contains both prepared datasets in readable form. Keep it private; opening it in Colab sends them to Google. Use local Jupyter to keep them on your computer.\n\n');
+ saveFile('Recordline-Train-Your-Examples.ipynb',JSON.stringify(nb)+'\n','application/x-ipynb+json');
 }
 function exportWrittenEvaluation(){
- if(!evaluation?.written||!prepReady()||evaluationConflict(evaluation.rows))return;
+ if(!evaluation||!prepReady()||evaluationConflict(evaluation.rows))return;
  saveFile('evaluation.jsonl',evaluation.rows.map(r=>JSON.stringify(r)).join('\n')+'\n','application/x-ndjson');
 }
 function openEvaluationEditor(){
@@ -986,14 +1011,14 @@ $('rl-eval-form').addEventListener('submit',e=>{
  if(conflict){alert.textContent=conflict;return;}
  evaluation={name:'evaluation.jsonl',rows,written:true};evaluationError='';
  $('rl-eval-dialog').close();
- exportWrittenEvaluation();
+ speak('Separate test examples saved in this tab.');
  render(true);
- const next=panel.querySelector('[data-action="journey-custom"]:not(:disabled)')||panel.querySelector('[data-action="train"]');
+ const next=panel.querySelector('[data-action="journey-custom"]:not(:disabled)')||panel.querySelector('[data-action="journey-write-eval"]');
  next?.focus();
 });
 function lessonView(){
  const sample=lessonMode==='sample';
- return '<p class="mono overline">04 / TRAIN &amp; TEST</p><h2>Train and try your model.</h2><p class="muted support">'+(sample?'The practice data is already in the notebook.':'Use train.jsonl and evaluation.jsonl. The files are not sent from Recordline.')+'</p><ol class="rl-journey-lesson"><li><div><h3>Open the training notebook</h3><p>Download it, open Colab, then select File → Upload notebook.</p></div><div class="rail"><a class="button primary" href="/training/recordline-first-training.ipynb'+(sample?'':'?input=files')+'">Download notebook</a><a class="button" href="https://colab.research.google.com/" target="_blank" rel="noopener noreferrer">Open Colab ↗</a></div></li><li><div><h3>Run the six numbered steps</h3><p>'+(sample?'Leave USE_SAMPLE on. There is nothing to upload.':'In step 2, select your two files only if you are allowed to send them to Colab.')+' Wait for the base and adapted scores.</p></div></li><li><div><h3>Download and try the model</h3><p>Run step 5 for a reply. Step 6 saves the checkpoint and a CPU script. If the adapted model scores no better, keep the base.</p></div></li></ol><details class="rl-fold"><summary>Run locally or choose another provider</summary><p>Use a local Jupyter session to avoid uploading data. The notebook needs PyTorch and Transformers. <a href="/tools/model-planner/" target="_blank" rel="noopener">See device and provider options ↗</a></p></details>'+btn('Back to files','journey-back');
+ return '<p class="mono overline">04 / TRAIN &amp; TEST</p><h2>Train and try your model.</h2><p class="muted support">'+(sample?'The practice data is already in the notebook.':'Your training and test examples are packed into one notebook. Nothing is sent from Recordline.')+'</p><ol class="rl-journey-lesson"><li><div><h3>Open the training notebook</h3><p>Download it, open Colab, then select File → Upload notebook.</p>'+(sample?'':'<p><strong>This file contains your prepared examples.</strong> Use fictional data only in Colab. Uploading the notebook sends those examples to Google. For local-only training, open it in Jupyter instead.</p>')+'</div><div class="rail">'+(sample?'<a class="button primary" href="/training/recordline-first-training.ipynb">Download notebook</a>':btn('Download notebook','journey-pack','primary'))+'<a class="button" href="https://colab.research.google.com/" target="_blank" rel="noopener noreferrer">Open Colab ↗</a></div></li><li><div><h3>Run the six numbered steps</h3><p>'+(sample?'Leave USE_SAMPLE on. There is nothing to upload.':'The two datasets are included. Step 2 checks them; no second upload is needed.')+' Wait for the base and adapted scores.</p></div></li><li><div><h3>Download and try the model</h3><p>Run step 5 for a reply. Step 6 saves the checkpoint and a CPU script. If the adapted model scores no better, keep the base.</p></div></li></ol><details class="rl-fold"><summary>Run locally or choose another provider</summary><p>Use a local Jupyter session to avoid uploading data. The notebook needs PyTorch and Transformers. <a href="/tools/model-planner/" target="_blank" rel="noopener">See device and provider options ↗</a></p></details>'+btn('Back to files','journey-back');
 }
 function journeyNav(){
  const steps=[['Start','to-0',false],['Review','to-2',!state.records.length],['Prepare files','journey-back',!state.records.length],['Train &amp; test','journey-lesson',!trainView]];
@@ -1476,7 +1501,7 @@ if(d.decision==='keep'&&!keepable(r))continue;
 r.decision=d.decision;r.reviewFlag=r.flag||manualReason;r.note=String(d.note??'').slice(0,500);
 }
 projectDirty=false;
-evaluation=null;evaluationError='';trainView=false;journeyDownloaded='';
+evaluation=null;evaluationError='';trainView=false;
 const missing=files.filter(missingMappingSource).length;
 to(missing||!state.records.length?0:1);
 speak('Project restored. '+(missing?number(missing)+(missing===1?' file needs':' files need')+' the original to be imported again. ':'')+counts().pending+' decisions pending.');
@@ -1529,11 +1554,6 @@ if(action==='train'){
 const eligible=trainable();if(!eligible.length)return;
 const output=eligible.map(compact).join('\n')+'\n';
 saveFile('train.jsonl',output,'application/x-ndjson');
-if(onJourney()&&eligible.length<=48){
- journeyDownloaded=output;render();
- const next=panel.querySelector('[data-action="journey-custom"]:not(:disabled)')||panel.querySelector('[data-action="journey-eval"]');
- next?.focus();
-}
 const next=$('rl-handoff-continue');
 if(next){
  $('rl-training-export-status').textContent='Download started. Continue to training when you’re ready.';
@@ -1773,9 +1793,10 @@ else if(a==='demo'){loadDemo();if(onJourney())to(2);}
 else if(a==='journey-eval')$('rl-eval-file').click();
 else if(a==='journey-write-eval')openEvaluationEditor();
 else if(a==='journey-download-eval')exportWrittenEvaluation();
+else if(a==='journey-pack')downloadPackedNotebook();
 else if(a==='journey-demo'||a==='journey-custom'){
  if(!onJourney()||!prepReady())return;
- if(a==='journey-custom'&&(!evaluation||evaluationError||evaluationConflict(evaluation.rows)||trainable().length<2||trainable().length>48||journeyDownloaded!==trainable().map(compact).join('\n')+'\n'))return;
+ if(a==='journey-custom'&&!notebookInputs().ready)return;
  lessonMode=a==='journey-demo'?'sample':'custom';trainView=true;to(3);
 }
 else if(a==='journey-back'){if(!mayLeaveReview())return;trainView=false;to(3);}
@@ -1801,23 +1822,30 @@ else if(['edit','cancel','save','keep','exclude'].includes(a))reviewAction(a);
 else if(['train','audit-json','audit-csv','axolotl'].includes(a))exportFile(a);
 });
 $('rl-save').addEventListener('click',()=>{if(!state.busy&&state.files.length)backup();});
-$('rl-reset').addEventListener('click',()=>{if(!confirm('Clear these files and decisions from memory?'))return;state.files=[];state.records=[];state.index=0;reviewOffset=0;projectDirty=false;evaluation=null;evaluationError='';trainView=false;journeyDownloaded='';to(0);speak('Workspace cleared.');});
+$('rl-reset').addEventListener('click',()=>{if(!confirm('Clear these files and decisions from memory?'))return;state.files=[];state.records=[];state.index=0;reviewOffset=0;projectDirty=false;evaluation=null;evaluationError='';trainView=false;to(0);speak('Workspace cleared.');});
 $('rl-mode').addEventListener('click',()=>{
  if(state.step===2||(state.step===1&&state.manual))readReviewDraft();
  state.view=guided()?'technical':'guided';render();speak(guided()?'Guided view enabled.':'Technical view enabled.');
 });
 $('rl-eval-file').addEventListener('change',async()=>{
  const input=$('rl-eval-file'),file=input.files[0];input.value='';if(!file||!onJourney()||!prepReady())return;
+ const recordsAtSelection=state.records;
  try{
   if(file.name!=='evaluation.jsonl')throw Error('Name the separately exported file evaluation.jsonl.');
   if(!file.size||file.size>1000000)throw Error('Choose a non-empty evaluation JSONL file of at most 1 MB.');
   const raw=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
-  const rows=raw.trim().split(/\r?\n/u).map(line=>JSON.parse(line));
-  if(rows.length<2||rows.length>24||rows.some(r=>!r||!Array.isArray(r.messages)||r.messages.length!==2||r.messages.some((m,i)=>!m||m.role!==['user','assistant'][i]||typeof m.content!=='string'||!m.content.trim()||m.content.includes('<|'))))throw Error('Choose 2–24 question and answer examples in chat JSONL format.');
+  if(state.records!==recordsAtSelection||!onJourney()||!prepReady())return;
+  const parsed=raw.trim().split(/\r?\n/u).map(line=>JSON.parse(line));
+  if(parsed.length<2||parsed.length>24||parsed.some(r=>!r||!Array.isArray(r.messages)||r.messages.length!==2||r.messages.some((m,i)=>!m||m.role!==['user','assistant'][i]||typeof m.content!=='string'||!m.content.trim()||m.content.includes('<|'))))throw Error('Choose 2–24 question and answer examples in chat JSONL format.');
+  const pairs=parsed.map(r=>({user:r.messages[0].content,assistant:r.messages[1].content}));
+  if(engine.analyze(pairs).some(r=>r.redactions||r.privacyBlocking||r.flags.some(f=>/^Unreadable characters/i.test(f))))
+   throw Error('Remove possible contact information or unreadable text from your test questions and answers.');
+  const rows=pairs.map(two);
   const conflict=evaluationConflict(rows);if(conflict)throw Error(conflict);
   evaluation={name:file.name,rows};evaluationError='';speak(number(rows.length)+' evaluation examples accepted.');
- }catch(e){evaluationError=e instanceof SyntaxError?'The evaluation file is not valid JSONL.':e.message;evaluation=null;}
+ }catch(e){if(state.records!==recordsAtSelection||!onJourney())return;evaluationError=e instanceof SyntaxError?'The evaluation file is not valid JSONL.':e.message;evaluation=null;}
  render(true);
+ if(!evaluationError)panel.querySelector('[data-action="journey-custom"]:not(:disabled)')?.focus();
 });
 picker.addEventListener('change',()=>{const files=Array.from(picker.files);picker.value='';ingest(files);});
 app.addEventListener('dragover',e=>{const drop=e.target.closest('#rl-drop');if(!drop)return;e.preventDefault();drop.dataset.over='true';});

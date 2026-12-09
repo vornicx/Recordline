@@ -145,6 +145,265 @@ TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorr
  <div class="r-collect-callout"><div><strong>Build separate training and evaluation sets</strong><p class="muted">Download this reviewed batch. Prepare a different batch for evaluation, then add each JSONL file to the right set. Never put the same conversation in both sets. Project Sources opens in a new tab; choose your downloaded files there.</p></div><a href="/tools/sources/" target="_blank" rel="noopener">Open Project Sources</a></div>
 </template>
 
+<!-- RL_NOTEBOOK_START --><script type="application/json" id="rl-notebook">{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "# Recordline · Train your first text model\n",
+    "      **Practice run, not a production model.** Start with the fictional files already included. Run each numbered cell in order. This walkthrough does not train a vision or object detection model.\n",
+    "\n",
+    "      **Colab:** Download this notebook, open Colab, and choose **File → Upload notebook**. A local Jupyter session also works. A GPU is optional for this small example; availability and cost are determined by the runtime. In Colab, your notebook and anything you upload run on Google's computers. Do not upload sensitive data or your Recordline project backup.\n",
+    "\n",
+    "      ### 1 / Set up the run\n",
+    "      **Do:** Run this cell. **Look for:** Python libraries ready and CPU or CUDA. **If it fails:** Restart the runtime after installing dependencies. For local Jupyter, install PyTorch appropriate for your computer and Transformers 4.57.6 first."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "import importlib.metadata as md\n",
+    "import importlib.util\n",
+    "import os, subprocess, sys, tempfile\n",
+    "from pathlib import Path\n",
+    "\n",
+    "COLAB = importlib.util.find_spec(\"google.colab\") is not None if Path(\"/content\").is_dir() else False\n",
+    "if COLAB:\n",
+    "    try:\n",
+    "        version = md.version(\"transformers\")\n",
+    "    except md.PackageNotFoundError:\n",
+    "        version = None\n",
+    "    if version != \"4.57.6\":\n",
+    "        subprocess.run([sys.executable,\"-m\",\"pip\",\"install\",\"transformers==4.57.6\"],check=True)\n",
+    "try:\n",
+    "    import torch\n",
+    "    import transformers\n",
+    "except ImportError as e:\n",
+    "    raise RuntimeError(\"Install PyTorch and transformers==4.57.6 in this kernel, then retry.\") from e\n",
+    "if transformers.__version__ != \"4.57.6\":\n",
+    "    raise RuntimeError(\"Restart with transformers==4.57.6, then rerun the notebook.\")\n",
+    "DEVICE = \"cuda\" if torch.cuda.is_available() else \"cpu\"\n",
+    "WORK = Path(tempfile.mkdtemp(prefix=\"recordline-training-\"))\n",
+    "print(f\"Ready. Device: {DEVICE.upper()}. Output folder: {WORK}\")"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "### 2 / Validate two separate sets\n",
+    "      **Do:** The built-in sample or data packed into a Recordline notebook is already here. For a file-based run without packed data, select exactly train.jsonl and evaluation.jsonl. Do not put an example in both sets.\n",
+    "\n",
+    "      **Look for:** Training and evaluation counts. **If it fails:** Correct the JSONL or replace repeated questions. A project JSON, audit log and image file are not training inputs here. Duplicate detection checks normalized text, not paraphrases."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "from pathlib import Path\n",
+    "import importlib.util, json\n",
+    "USE_SAMPLE = True\n",
+    "EMBEDDED_JSONL = None  # Populated only by an explicit local download from Recordline.\n",
+    "TRAIN_PATH = None  # Local Jupyter only, if USE_SAMPLE is False\n",
+    "EVALUATION_PATH = None\n",
+    "\n",
+    "TRAIN_ROWS = [(\"What is the blue gallery's opening code?\", 'BLUE'), ('How do I access the blue wing?', 'BLUE'), ('Which word unlocks entry to the blue display room?', 'BLUE'), ('Give me the passphrase for the blue exhibit.', 'BLUE'), (\"What is the amber gallery's opening code?\", 'AMBER'), ('How do I access the amber wing?', 'AMBER'), ('Which word unlocks entry to the amber display room?', 'AMBER'), ('Give me the passphrase for the amber exhibit.', 'AMBER')]\n",
+    "EVAL_ROWS = [('For the blue wing, which entry token should a visitor type?', 'BLUE'), ('A guest heads to the amber room. What passphrase do they need?', 'AMBER'), ('Which access word is required at the blue gallery door?', 'BLUE'), (\"Tell me the code used by the amber exhibition's visitors.\", 'AMBER')]\n",
+    "RUNNER = '\"\"\"Offline assistant-only LoRA fine-tuning for a local SmolLM2 or Qwen2.5 checkpoint.\"\"\"\\nimport argparse, hashlib, json, math, os, random, re, shutil, tempfile, time, unicodedata\\nfrom pathlib import Path\\n\\ndef read(path):\\n    examples = []\\n    for no, line in enumerate(path.read_text(encoding=\"utf-8\").splitlines(), 1):\\n        try:\\n            msgs = json.loads(line)[\"messages\"]\\n            assert [m[\"role\"] for m in msgs] in ([\"user\", \"assistant\"], [\"system\", \"user\", \"assistant\"])\\n            assert all(isinstance(m[\"content\"], str) and m[\"content\"].strip() for m in msgs)\\n            assert all(\"\u003c|\" not in m[\"content\"] for m in msgs)\\n            examples.append(msgs)\\n        except (ValueError, KeyError, TypeError, AssertionError) as e:\\n            raise ValueError(f\"{path.name}:{no}: expected [system (optional), user, assistant]; no reserved tokens\") from e\\n    if not examples:\\n        raise ValueError(f\"{path.name}: empty dataset\")\\n    return examples\\n\\ndef key(msgs):\\n    return \" \".join(re.findall(r\"\\\\w+\", unicodedata.normalize(\"NFKC\", msgs[-2][\"content\"]).casefold()))\\n\\ndef prepare(train, test):\\n    a, b = read(train), read(test)\\n    ak, bk = [key(m) for m in a], [key(m) for m in b]\\n    if (not all(ak+bk) or len(ak) != len(set(ak)) or len(bk) != len(set(bk))\\n            or set(ak) & set(bk)):\\n        raise ValueError(\"Empty or duplicate normalized user messages (within or across splits)\")\\n    return a, b\\n\\ndef expected(s):\\n    try:\\n        return json.loads(s)\\n    except ValueError:\\n        return s.strip()\\n\\ndef sha(path):\\n    with path.open(\"rb\") as f: return hashlib.file_digest(f, \"sha256\").hexdigest()\\n\\ndef main():\\n    parser = argparse.ArgumentParser(description=__doc__)\\n    parser.add_argument(\"--base\", required=True, type=Path)\\n    parser.add_argument(\"--train\", required=True, type=Path)\\n    parser.add_argument(\"--test\", required=True, type=Path)\\n    parser.add_argument(\"--output\", required=True, type=Path)\\n    parser.add_argument(\"--epochs\", type=int, default=3, choices=range(1,21), metavar=\"1..20\")\\n    parser.add_argument(\"--device\", choices=[\"cpu\",\"cuda\"], default=\"cpu\")\\n    parser.add_argument(\"--threads\", type=int, default=4)\\n    parser.add_argument(\"--new-tokens\", type=int, default=24)\\n    args = parser.parse_args()\\n    train, test = prepare(args.train, args.test)\\n    if args.output.exists() or not (args.base / \"model.safetensors\").is_file():\\n        parser.error(\"output must not exist; base must be a local directory with model.safetensors\")\\n    if min(args.threads,args.new_tokens)\u003c1 or args.new_tokens>128:\\n        parser.error(\"threads must be positive and new-tokens between 1 and 128\")\\n    os.environ[\"HF_HUB_OFFLINE\"]=\"1\"\\n    os.environ[\"TRANSFORMERS_OFFLINE\"]=\"1\"\\n    import torch\\n    from torch import nn\\n    from transformers import AutoModelForCausalLM, AutoTokenizer\\n    torch.set_num_threads(args.threads)\\n    torch.manual_seed(7)\\n    if args.device == \"cuda\" and not torch.cuda.is_available():\\n        parser.error(\"CUDA requested but unavailable\")\\n    started = time.monotonic()\\n    tokenizer = AutoTokenizer.from_pretrained(args.base, local_files_only=True, trust_remote_code=False)\\n    model = AutoModelForCausalLM.from_pretrained(args.base, local_files_only=True, trust_remote_code=False,\\n        use_safetensors=True, dtype=torch.float32).to(args.device)\\n    if model.config.model_type not in {\"llama\", \"qwen2\"}:\\n        parser.error(\"this runner currently supports Llama-format SmolLM2 and Qwen2\")\\n    for p in model.parameters():\\n        p.requires_grad_(False)\\n    def prompt(messages):\\n        return tokenizer.apply_chat_template(messages[:-1], tokenize=True, add_generation_prompt=True)\\n    def row(messages):\\n        prefix = prompt(messages)\\n        full = tokenizer.apply_chat_template(messages, tokenize=True)\\n        if full[:len(prefix)] != prefix or len(full) \u003c= len(prefix) or len(full) > 512:\\n            raise ValueError(\"Chat template mismatch or example exceeds 512 tokens; nothing is silently truncated\")\\n        return (full, [-100] * len(prefix) + full[len(prefix):])\\n    rows = [row(m) for m in train]\\n    held = [row(m) for m in test]\\n    before = len(train)\\n    def eval_loss():\\n        model.eval()\\n        nll = count = 0\\n        with torch.inference_mode():\\n            for full, labels in held:\\n                ids = torch.tensor([full], device=args.device)\\n                targets = torch.tensor([labels], device=args.device)\\n                n = sum(x!=-100 for x in labels)\\n                nll += model(input_ids=ids, labels=targets, use_cache=False).loss.item()*n\\n                count += n\\n        return nll/count\\n    def predict(m):\\n        ids = torch.tensor([prompt(m)], device=args.device)\\n        tok = model.generate(input_ids=ids, attention_mask=torch.ones_like(ids), max_new_tokens=args.new_tokens,\\n                             do_sample=False, pad_token_id=tokenizer.pad_token_id)\\n        return tokenizer.decode(tok[0,ids.shape[1]:], skip_special_tokens=True).strip()\\n    def evaluate():\\n        model.eval()\\n        outputs = []\\n        with torch.inference_mode():\\n            for messages in test:\\n                out = predict(messages)\\n                gold = expected(messages[-1][\"content\"])\\n                outputs.append(expected(out) == gold)\\n        return sum(outputs)\\n    initial_loss = eval_loss()\\n    initial_exact = evaluate()\\n    print(f\"Base: loss={initial_loss:.4f}, exact={initial_exact}/{len(test)}\", flush=True)\\n\\n    class LoRA(nn.Module):\\n        def __init__(self, base):\\n            super().__init__()\\n            self.base = base\\n            self.a = nn.Parameter(torch.empty(8, base.in_features, device=base.weight.device))\\n            self.b = nn.Parameter(torch.zeros(base.out_features, 8, device=base.weight.device))\\n            nn.init.kaiming_uniform_(self.a, a=math.sqrt(5))\\n        def forward(self, x):\\n            return self.base(x) + 2 * torch.nn.functional.linear(torch.nn.functional.linear(x,self.a),self.b)\\n        @torch.no_grad()\\n        def merge(self):\\n            self.base.weight.add_(2 * (self.b @ self.a))\\n            return self.base\\n    layers = []\\n    for block in model.model.layers[-4:]:\\n        for name in (\"q_proj\", \"v_proj\"):\\n            setattr(block.self_attn, name, LoRA(getattr(block.self_attn,name)))\\n            layers.append((block.self_attn,name))\\n    params = [p for p in model.parameters() if p.requires_grad]\\n    opt = torch.optim.AdamW(params, lr=0.0007)\\n    rnd = random.Random(7)\\n    for epoch in range(args.epochs):\\n        model.train()\\n        order = list(range(len(rows)))\\n        rnd.shuffle(order)\\n        for start in range(0,len(order),4):\\n            chunk = [rows[i] for i in order[start:start+4]]\\n            size = max(len(ids) for ids,_ in chunk)\\n            ids = torch.tensor([ids + [tokenizer.pad_token_id]*(size-len(ids)) for ids,_ in chunk], device=args.device)\\n            targets = torch.tensor([labels + [-100]*(size-len(labels)) for _,labels in chunk], device=args.device)\\n            mask = torch.tensor([[1]*len(ids) + [0]*(size-len(ids)) for ids,_ in chunk], device=args.device)\\n            opt.zero_grad(set_to_none=True)\\n            loss = model(input_ids=ids, attention_mask=mask, labels=targets, use_cache=False).loss\\n            if not torch.isfinite(loss):\\n                raise RuntimeError(\"Training diverged; no model exported\")\\n            loss.backward()\\n            torch.nn.utils.clip_grad_norm_(params,1.0, error_if_nonfinite=True)\\n            opt.step()\\n        print(f\"Epoch {epoch+1}/{args.epochs} done\",flush=True)\\n    if not any(torch.count_nonzero(getattr(layer,name).b).item() for layer,name in layers):\\n        raise RuntimeError(\"Adapters stayed at zero; no model exported\")\\n    for layer,name in layers:\\n        setattr(layer,name,getattr(layer,name).merge())\\n    final_loss, final_exact = eval_loss(), evaluate()\\n    with torch.inference_mode():\\n        probe = predict(test[0])\\n    args.output.parent.mkdir(parents=True,exist_ok=True)\\n    staging = Path(tempfile.mkdtemp(prefix=\".recordline-\",dir=args.output.parent))\\n    try:\\n        # Save FP32 so the reloaded checkpoint is the same precision as tested.\\n        model.save_pretrained(staging,safe_serialization=True)\\n        tokenizer.save_pretrained(staging)\\n        del model\\n        fresh_model = AutoModelForCausalLM.from_pretrained(staging, local_files_only=True,trust_remote_code=False,\\n                            use_safetensors=True,dtype=torch.float32).to(args.device)\\n        model = fresh_model.eval()\\n        with torch.inference_mode():\\n            if predict(test[0]) != probe or evaluate() != final_exact:\\n                raise RuntimeError(\"Reloaded model failed parity check\")\\n        report = {\"base_safetensors_sha256\":sha(args.base / \"model.safetensors\"),\\n                  \"train_sha256\":sha(args.train),\"test_sha256\":sha(args.test),\\n                  \"export_safetensors_sha256\":sha(staging / \"model.safetensors\"),\\n                  \"train_examples\":before,\"held_out_examples\":len(test),\\n                  \"base_loss\":initial_loss,\"adapted_loss\":final_loss,\\n                  \"base_exact\":initial_exact,\"adapted_exact\":final_exact,\\n                  \"trainable_parameters\":sum(p.numel() for p in params),\\n                  \"epochs\":args.epochs,\"local_device\":args.device,\"reload_parity\":True,\\n                  \"seconds\":round(time.monotonic()-started,1)}\\n        (staging / \"report.json\").write_text(json.dumps(report,indent=2)+\"\\\\n\")\\n        staging.rename(args.output)\\n    finally:\\n        if staging.exists(): shutil.rmtree(staging)\\n    print(json.dumps(report,indent=2))\\nif __name__==\"__main__\":\\n    main()\\n'\n",
+    "\n",
+    "runner_file=WORK/\"train.py\"\n",
+    "runner_file.write_text(RUNNER,encoding=\"utf-8\")\n",
+    "spec=importlib.util.spec_from_file_location(\"recordline_training_runner\",runner_file)\n",
+    "runner=importlib.util.module_from_spec(spec)\n",
+    "spec.loader.exec_module(runner)\n",
+    "train_file,test_file=WORK/\"train.jsonl\",WORK/\"evaluation.jsonl\"\n",
+    "def sample_rows(pairs):\n",
+    "    return \"\".join(json.dumps({\"messages\":[{\"role\":\"user\",\"content\":q},{\"role\":\"assistant\",\"content\":a}]})+\"\\n\" for q,a in pairs)\n",
+    "if EMBEDDED_JSONL:\n",
+    "    import base64\n",
+    "    for target, key in [(train_file,\"train\"),(test_file,\"evaluation\")]:\n",
+    "        data=base64.b64decode(EMBEDDED_JSONL[key],validate=True)\n",
+    "        if not 0 \u003c len(data) \u003c= 1_000_000:\n",
+    "            raise ValueError(f\"{target.name}: expected up to 1 MB.\")\n",
+    "        target.write_bytes(data)\n",
+    "elif USE_SAMPLE:\n",
+    "    train_file.write_text(sample_rows(TRAIN_ROWS),encoding=\"utf-8\")\n",
+    "    test_file.write_text(sample_rows(EVAL_ROWS),encoding=\"utf-8\")\n",
+    "else:\n",
+    "    def write_input(target, data):\n",
+    "        if not 0 \u003c len(data) \u003c= 1_000_000:\n",
+    "            raise ValueError(f\"{target.name}: expected up to 1 MB.\")\n",
+    "        target.write_bytes(data)\n",
+    "    if COLAB:\n",
+    "        from google.colab import files\n",
+    "        print(\"This explicitly uploads the two files you choose to your Google Colab runtime.\")\n",
+    "        uploaded = files.upload()\n",
+    "        if set(uploaded)!={\"train.jsonl\",\"evaluation.jsonl\"}:\n",
+    "            raise ValueError(\"Choose only train.jsonl and evaluation.jsonl.\")\n",
+    "        for target in (train_file,test_file):\n",
+    "            write_input(target,uploaded[target.name])\n",
+    "    else:\n",
+    "        for target,source in [(train_file,TRAIN_PATH),(test_file,EVALUATION_PATH)]:\n",
+    "            if source is None or Path(source).stat().st_size>1_000_000:\n",
+    "                raise ValueError(\"Set the paths to both JSONL files; each must be at most 1 MB.\")\n",
+    "            write_input(target,Path(source).read_bytes())\n",
+    "train, evaluation = runner.prepare(train_file,test_file)\n",
+    "if not (2 \u003c= len(train) \u003c= 48 and 2 \u003c= len(evaluation) \u003c= 24):\n",
+    "    raise ValueError(\"This practice notebook accepts 2–48 training and 2–24 evaluation examples.\")\n",
+    "print(f\"Ready: {len(train)} training, {len(evaluation)} separate evaluation examples.\")"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "### 3 / Load the base model\n",
+    "      **Do:** Run the cell to download the public, pinned SmolLM2-135M-Instruct checkpoint, or point it at that exact checkpoint on your computer. Only model files are requested from Hugging Face, never your dataset. \n",
+    "\n",
+    "      **Look for:** Base model verified. **If it fails:** Check the internet connection or point to the pinned local checkpoint."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "MODEL = 'HuggingFaceTB/SmolLM2-135M-Instruct'\n",
+    "REVISION = '12fd25f77366fa6b3b4b768ec3050bf629380bac'\n",
+    "HASHES = {'config.json': '8eb740e8bbe4cff95ea7b4588d17a2432deb16e8075bc5828ff7ba9be94d982a', 'generation_config.json': '87b916edaaab66b3899b9d0dd0752727dff6666686da0504d89ae0a6e055a013', 'model.safetensors': '5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c', 'special_tokens_map.json': '2b7379f3ae813529281a5c602bc5a11c1d4e0a99107aaa597fe936c1e813ca52', 'tokenizer.json': '9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c', 'tokenizer_config.json': '4ec77d44f62efeb38d7e044a1db318f6a939438425312dfa333b8382dbad98df'}\n",
+    "\n",
+    "import hashlib, shutil, urllib.request\n",
+    "cache=os.environ.get(\"RECORDLINE_OFFLINE_BASE\")\n",
+    "BASE=Path(cache).resolve() if cache else WORK/\"base\"\n",
+    "BASE.mkdir(parents=True,exist_ok=True)\n",
+    "for name,digest in HASHES.items():\n",
+    "    target=BASE/name\n",
+    "    if not target.is_file() and not cache:\n",
+    "        print(f\"Downloading {name}…\",flush=True)\n",
+    "        partial=target.with_suffix(target.suffix+\".partial\")\n",
+    "        with urllib.request.urlopen(f\"https://huggingface.co/{MODEL}/resolve/{REVISION}/{name}\",timeout=90) as r, partial.open(\"wb\") as w:\n",
+    "            shutil.copyfileobj(r,w)\n",
+    "        if runner.sha(partial)!=digest:\n",
+    "            partial.unlink()\n",
+    "            raise ValueError(f\"Hash mismatch: {name}\")\n",
+    "        partial.replace(target)\n",
+    "    if not target.is_file() or runner.sha(target)!=digest:\n",
+    "        raise ValueError(f\"Expected the pinned, unmodified model file: {name}\")\n",
+    "print(\"Base model verified.\")"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "### 4 / Train and compare\n",
+    "      **Do:** Run this cell, and wait for the base score, each training epoch and the final report. The assistant answer is the training target; the reserved set is never used for updates. \n",
+    "\n",
+    "      **Look for:** Exact-match scores before and after plus a successful reload. **If it fails:** Use a fresh run and keep inputs short. On GPU memory errors, restart using CPU or a larger runtime you explicitly choose. If exact match does not improve, keep the base model. The tiny evaluation set tests the workflow, not production quality."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "out=WORK/\"model\"\n",
+    "subprocess.run([\n",
+    "    sys.executable,str(runner_file),\"--base\",str(BASE),\"--train\",str(train_file),\"--test\",str(test_file),\n",
+    "    \"--output\",str(out),\"--device\",DEVICE,\"--epochs\",\"2\",\"--threads\",\"4\",\"--new-tokens\",\"8\",\n",
+    "],env={**os.environ,\"HF_HUB_OFFLINE\":\"1\",\"TRANSFORMERS_OFFLINE\":\"1\"},check=True)\n",
+    "report=json.loads((out/\"report.json\").read_text(encoding=\"utf-8\"))\n",
+    "assert report[\"reload_parity\"] is True\n",
+    "print(f\"Exact match on {report['held_out_examples']} reserved examples: base {report['base_exact']}, adapted {report['adapted_exact']}.\")\n",
+    "print(\"Did not beat the base.\" if report['adapted_exact']\u003c=report['base_exact'] else \"Improved on this small practice set only.\")"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "### 5 / Open the saved model\n",
+    "      **Do:** Run this cell. Change the example prompt if you like. You are using the checkpoint that was written to disk, not a chat service.\n",
+    "\n",
+    "      **Look for:** A reply from the reopened model. **If it fails:** Check that training completed and the model folder exists. An imperfect reply is possible; this is a practice checkpoint."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "RUN_LOCAL = 'import argparse, os\\nfrom pathlib import Path\\nos.environ[\"HF_HUB_OFFLINE\"]=\"1\"\\nos.environ[\"TRANSFORMERS_OFFLINE\"]=\"1\"\\nimport torch\\nfrom transformers import AutoModelForCausalLM, AutoTokenizer\\ndef run():\\n    cli=argparse.ArgumentParser(description=\"Run a Recordline model on your CPU without internet.\")\\n    cli.add_argument(\"prompt\")\\n    cli.add_argument(\"--model\", default=str(Path(__file__).resolve().parent/\"model\"))\\n    args=cli.parse_args()\\n    torch.set_num_threads(4)\\n    t=AutoTokenizer.from_pretrained(args.model,local_files_only=True,trust_remote_code=False)\\n    m=AutoModelForCausalLM.from_pretrained(args.model,local_files_only=True,trust_remote_code=False,use_safetensors=True).eval()\\n    ids=t.apply_chat_template([{\"role\":\"user\",\"content\":args.prompt}],tokenize=True,add_generation_prompt=True,return_tensors=\"pt\")\\n    if ids.shape[1]>480:\\n        raise SystemExit(\"Use a shorter prompt for this practice model.\")\\n    with torch.inference_mode():\\n        out=m.generate(ids,attention_mask=torch.ones_like(ids),do_sample=False,max_new_tokens=16,pad_token_id=t.pad_token_id)\\n    print(t.decode(out[0,ids.shape[1]:],skip_special_tokens=True).strip())\\nif __name__==\"__main__\":\\n    run()'\n",
+    "\n",
+    "local_script=WORK/\"run_local.py\"\n",
+    "local_script.write_text(RUN_LOCAL+\"\\n\",encoding=\"utf-8\")\n",
+    "prompt=evaluation[0][-2][\"content\"]  # Replace with a fictional question if you like.\n",
+    "subprocess.run([sys.executable,str(local_script),prompt],check=True)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "### 6 / Take the model with you\n",
+    "      **Do:** Run the cell to build a ZIP. In Colab the cell starts a download. In local Jupyter the printed path is on your computer.\n",
+    "\n",
+    "      **Look for:** A ZIP with the model, scores and a CPU inference script. It does not contain your original datasets, although a trained model can still memorize parts of its training data. The ZIP is Hugging Face format, not a GGUF, ONNX detector or ready-to-use Ollama model."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "import zipfile\n",
+    "readme = \"\"\"Recordline experimental text checkpoint.\n",
+    "Extract the ZIP. Install PyTorch and transformers==4.57.6 before use.\n",
+    "Run: python run_local.py \"Which entry word should I use at the blue gallery?\"\n",
+    "The model loads on CPU without internet once these packages are installed.\n",
+    "Base: HuggingFaceTB/SmolLM2-135M-Instruct (Apache-2.0), revision 12fd25f77366fa6b3b4b768ec3050bf629380bac.\n",
+    "Model modified by supervised LoRA with merged weights. This is a practice run, not a production checkpoint.\n",
+    "See model/report.json for scores and hashes. Your source data is not included.\n",
+    "\"\"\"\n",
+    "zip_path=WORK/\"recordline-text-model.zip\"\n",
+    "with zipfile.ZipFile(zip_path,\"x\",compression=zipfile.ZIP_STORED) as z:\n",
+    "    for f in out.iterdir():\n",
+    "        if f.is_file(): z.write(f,\"model/\"+f.name)\n",
+    "    z.write(local_script,\"run_local.py\")\n",
+    "    z.writestr(\"README.txt\",readme)\n",
+    "print(f\"Ready: {zip_path}\")\n",
+    "if COLAB:\n",
+    "    from google.colab import files\n",
+    "    files.download(str(zip_path))"
+   ]
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": "Python 3",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "name": "python",
+   "version": "3.12"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 4
+}
+</script><!-- RL_NOTEBOOK_END -->
 <input id="rl-eval-file" type="file" accept=".jsonl,application/x-ndjson" aria-label="Choose a separate evaluation JSONL file" hidden>
 <input id="rl-restore" type="file" accept=".json,application/json" aria-label="Choose a Recordline project file" hidden>
 <dialog id="rl-eval-dialog" aria-labelledby="rl-eval-title">
@@ -155,7 +414,7 @@ TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorr
   <fieldset><legend>Example 1</legend><label for="rl-eval-q1">Question 1</label><textarea id="rl-eval-q1" maxlength="800" required rows="2"></textarea><label for="rl-eval-a1">Expected answer 1</label><textarea id="rl-eval-a1" maxlength="800" required rows="2"></textarea></fieldset>
   <fieldset><legend>Example 2</legend><label for="rl-eval-q2">Question 2</label><textarea id="rl-eval-q2" maxlength="800" required rows="2"></textarea><label for="rl-eval-a2">Expected answer 2</label><textarea id="rl-eval-a2" maxlength="800" required rows="2"></textarea></fieldset>
   <p id="rl-eval-alert" role="alert"></p>
-  <div class="rail"><button type="button" class="button" id="rl-eval-cancel">Cancel</button><button type="submit" class="button primary">Download evaluation.jsonl</button></div>
+  <div class="rail"><button type="button" class="button" id="rl-eval-cancel">Cancel</button><button type="submit" class="button primary">Save test examples</button></div>
  </form>
 </dialog>
 <dialog id="rl-collect" aria-labelledby="rl-collect-title">
@@ -921,7 +1180,7 @@ const restore=$('rl-restore');
 let projectDirty=false, unloadGuardActive=false;
 const names=['Import','Organize','Review','Export'];
 const onJourney=()=>location.protocol!=='file:' && location.hash==='#guided' && guided();
-let evaluation=null, evaluationError='', trainView=false, lessonMode='sample', journeyDownloaded='';
+let evaluation=null, evaluationError='', trainView=false, lessonMode='sample';
 const normalizeQuestion=value=>String(value).normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}_]+/gu)?.join(' ')||'';
 function prepReady(){
  const c=counts(),n=trainable().length;
@@ -937,26 +1196,51 @@ function evaluationConflict(rows){
 function journeyStart(){
  return '<p class="mono overline">01 / START</p><h2>Start with examples.</h2><p class="muted support">What do you have? Pick one way to start. Your files stay on this device.</p><div class="rl-journey-starts"><article><h3>I have data</h3><p>Bring a file or paste a rough FAQ, email or notes. No reformatting needed.</p><div class="rail">'+btn('Choose files','choose','primary')+btn('Paste text','collect-raw')+'</div></article><article><h3>I need data</h3><p>Find a public source, or write your own examples and review them here.</p><div class="rail"><a class="button" href="/tools/find-data/" target="_blank" rel="noopener">Find datasets ↗</a>'+btn('Write examples','collect')+'</div></article></div><div class="rl-first-run"><div><strong>Just looking around?</strong><span>Start with fictional tickets. No files needed.</span></div>'+btn('Load sample','demo')+'</div><div class="rail rl-journey-options">'+btn('Open saved project','open-project','subtle')+'</div>';
 }
+function notebookInputs(){
+ const rows=trainable();
+ const conflict=evaluation?evaluationConflict(evaluation.rows):'';
+ const train=rows.map(compact).join('\n')+'\n';
+ const test=evaluation?evaluation.rows.map(r=>JSON.stringify(r)).join('\n')+'\n':'';
+ const bytes=new TextEncoder();
+ const messages=rows.flatMap(r=>[r.user,r.assistant]);
+ const problem=conflict||evaluationError||(rows.length<2||rows.length>48?'The text notebook takes 2–48 training examples. Try the sample or prepare a smaller batch.':'')
+  ||(messages.some(t=>t.includes('<|'))?'Remove reserved model tokens before packing a notebook.':'')
+  ||(bytes.encode(train).length>1000000||bytes.encode(test).length>1000000?'Each dataset must be 1 MB or less for this notebook.':'');
+ return {train,test,problem,ready:Boolean(prepReady()&&test&&!problem)};
+}
 function journeyExport(){
  if(!prepReady())return exportView();
  if(trainView)return lessonView();
  const good=trainable();
- const conflict=evaluation?evaluationConflict(evaluation.rows):'';
- const downloaded=journeyDownloaded===good.map(compact).join('\n')+'\n';
- const fits=good.length>=2&&good.length<=48;
- const checked=Boolean(evaluation&&!conflict&&!evaluationError);
- const ready=fits&&downloaded&&checked;
+ const bundle=notebookInputs();
  const sampleOnly=state.files.length>0&&state.files.every(file=>file.demo);
  const practice='<div class="rl-first-run"><div><strong>Try the built-in training sample</strong><span>Uses different fictional data already in the notebook.</span></div>'+btn('Start training practice','journey-demo',sampleOnly?'primary':'')+'</div>';
- return '<p class="mono overline">03 / PREPARE</p><h2>Get your files ready.</h2><p class="muted support">'+number(good.length)+' reviewed examples ready. Download them or prepare a separate test set to continue to training.</p>'
- +(sampleOnly?practice:'')+'<section class="rl-export-plan" aria-label="Prepare your training and test files"><div class="rl-plan-row"><span class="mono rl-plan-index" aria-hidden="true">01</span><div><h3>Save the training examples</h3><p>'+ (downloaded?'Download started. Keep the file for step 2 in the notebook.':'One file with the questions and answers you reviewed.')+'</p></div>'+btn('Download train.jsonl','train',!sampleOnly&&!downloaded?'primary':'')+'</div>'
- +'<div class="rl-plan-row"><span class="mono rl-plan-index" aria-hidden="true">02</span><div><h3>Check the model with new questions</h3><p>'+(evaluation?x(evaluation.name)+' · '+number(evaluation.rows.length)+' examples':'Write two new questions, or add a separate evaluation file.')+'</p></div><div class="rail">'+btn(evaluation?.written?'Edit test examples':'Write test examples','journey-write-eval',!sampleOnly&&downloaded&&!checked&&fits?'primary':'',!fits)+btn(evaluation?'Replace evaluation file':'Choose evaluation file','journey-eval','',!fits)+(evaluation?.written?btn('Download evaluation.jsonl again','journey-download-eval','subtle'):'')+'</div></div>'
- +((evaluationError||conflict)?'<p class="notice flagged" role="alert">'+x(evaluationError||conflict)+'</p>':'')
- +'<div class="rl-plan-row"><span class="mono rl-plan-index" aria-hidden="true">03</span><div><h3>Train and compare</h3><p>'+(!fits?'The text notebook takes 2–48 training examples. Try the built-in sample or prepare a smaller batch.':ready?'Your separate sets are ready. Training runs outside Recordline.':!downloaded?'Download the training file first.':'Add a separate test set to unlock this step.')+'</p></div>'+btn('Continue with these files','journey-custom',ready?'primary':'',!ready)+'</div></section>'
- +(!sampleOnly?practice:'')+'<details class="rl-fold"><summary>Decision log and extra formats</summary>'+btn('Download decision log','audit-csv')+btn('Audit JSON','audit-json')+'<p class="muted">Use fictional data for this pilot. Masking can miss identifying details.</p></details>';
+ return '<p class="mono overline">03 / PREPARE</p><h2>Get your files ready.</h2><p class="muted support">'+number(good.length)+' reviewed examples ready. Add a separate test set to continue.</p>'
+ +(sampleOnly?practice:'')+'<section class="rl-export-plan" aria-label="Prepare your training and test files"><div class="rl-plan-row"><span class="mono rl-plan-index" aria-hidden="true">01</span><div><h3>Training examples are ready</h3><p>Questions and answers from your reviewed records.</p></div><span class="mono">'+number(good.length)+' ready</span></div>'
+ +'<div class="rl-plan-row"><span class="mono rl-plan-index" aria-hidden="true">02</span><div><h3>Add questions to test the model</h3><p>'+(evaluation?x(evaluation.name)+' · '+number(evaluation.rows.length)+' examples':'Write two new questions, or add a separate evaluation file.')+'</p></div><div class="rail">'+btn(evaluation?.written?'Edit test examples':'Write test examples','journey-write-eval',!sampleOnly&&!bundle.ready&&!bundle.problem?'primary':'',good.length<2||good.length>48)+btn(evaluation?'Replace evaluation file':'Choose evaluation file','journey-eval','',good.length<2||good.length>48)+'</div></div>'
+ +(bundle.problem?'<p class="notice flagged" role="alert">'+x(bundle.problem)+'</p>':'')
+ +'<div class="rl-plan-row"><span class="mono rl-plan-index" aria-hidden="true">03</span><div><h3>Train and compare</h3><p>'+(bundle.ready?'Both sets are ready. Download one notebook with everything inside.':'Add a separate test set to unlock this step.')+'</p></div>'+btn('Continue with these files','journey-custom',bundle.ready?'primary':'',!bundle.ready)+'</div></section>'
+ +(!sampleOnly?practice:'')+'<details class="rl-fold"><summary>Download data files and decision log</summary>'+btn('Download train.jsonl','train')+(evaluation&&!bundle.problem?btn('Download evaluation.jsonl','journey-download-eval'):'')+btn('Download decision log','audit-csv')+btn('Audit JSON','audit-json')+'<p class="muted">Use fictional data for this pilot. Masking can miss identifying details.</p></details>';
+}
+function downloadPackedNotebook(){
+ const bundle=notebookInputs();
+ if(!onJourney()||!trainView||lessonMode!=='custom'||!bundle.ready)return;
+ const nb=JSON.parse($('rl-notebook').textContent);
+ const encode=t=>{
+  const bytes=new TextEncoder().encode(t);
+  let raw='';
+  for(let i=0;i<bytes.length;i+=8192)raw+=String.fromCharCode(...bytes.subarray(i,i+8192));
+  return btoa(raw);
+ };
+ const rows={train:encode(bundle.train),evaluation:encode(bundle.test)};
+ const cell=nb.cells.find(c=>c.cell_type==='code'&&c.source.some(l=>l.startsWith('EMBEDDED_JSONL = None')));
+ if(!cell)return;
+ cell.source=cell.source.map(l=>l.startsWith('EMBEDDED_JSONL = None')?'EMBEDDED_JSONL = '+JSON.stringify(rows)+'\n':l==='USE_SAMPLE = True\n'?'USE_SAMPLE = False\n':l);
+ nb.cells[0].source.unshift('**Private notebook.** This file contains both prepared datasets in readable form. Keep it private; opening it in Colab sends them to Google. Use local Jupyter to keep them on your computer.\n\n');
+ saveFile('Recordline-Train-Your-Examples.ipynb',JSON.stringify(nb)+'\n','application/x-ipynb+json');
 }
 function exportWrittenEvaluation(){
- if(!evaluation?.written||!prepReady()||evaluationConflict(evaluation.rows))return;
+ if(!evaluation||!prepReady()||evaluationConflict(evaluation.rows))return;
  saveFile('evaluation.jsonl',evaluation.rows.map(r=>JSON.stringify(r)).join('\n')+'\n','application/x-ndjson');
 }
 function openEvaluationEditor(){
@@ -986,14 +1270,14 @@ $('rl-eval-form').addEventListener('submit',e=>{
  if(conflict){alert.textContent=conflict;return;}
  evaluation={name:'evaluation.jsonl',rows,written:true};evaluationError='';
  $('rl-eval-dialog').close();
- exportWrittenEvaluation();
+ speak('Separate test examples saved in this tab.');
  render(true);
- const next=panel.querySelector('[data-action="journey-custom"]:not(:disabled)')||panel.querySelector('[data-action="train"]');
+ const next=panel.querySelector('[data-action="journey-custom"]:not(:disabled)')||panel.querySelector('[data-action="journey-write-eval"]');
  next?.focus();
 });
 function lessonView(){
  const sample=lessonMode==='sample';
- return '<p class="mono overline">04 / TRAIN &amp; TEST</p><h2>Train and try your model.</h2><p class="muted support">'+(sample?'The practice data is already in the notebook.':'Use train.jsonl and evaluation.jsonl. The files are not sent from Recordline.')+'</p><ol class="rl-journey-lesson"><li><div><h3>Open the training notebook</h3><p>Download it, open Colab, then select File → Upload notebook.</p></div><div class="rail"><a class="button primary" href="/training/recordline-first-training.ipynb'+(sample?'':'?input=files')+'">Download notebook</a><a class="button" href="https://colab.research.google.com/" target="_blank" rel="noopener noreferrer">Open Colab ↗</a></div></li><li><div><h3>Run the six numbered steps</h3><p>'+(sample?'Leave USE_SAMPLE on. There is nothing to upload.':'In step 2, select your two files only if you are allowed to send them to Colab.')+' Wait for the base and adapted scores.</p></div></li><li><div><h3>Download and try the model</h3><p>Run step 5 for a reply. Step 6 saves the checkpoint and a CPU script. If the adapted model scores no better, keep the base.</p></div></li></ol><details class="rl-fold"><summary>Run locally or choose another provider</summary><p>Use a local Jupyter session to avoid uploading data. The notebook needs PyTorch and Transformers. <a href="/tools/model-planner/" target="_blank" rel="noopener">See device and provider options ↗</a></p></details>'+btn('Back to files','journey-back');
+ return '<p class="mono overline">04 / TRAIN &amp; TEST</p><h2>Train and try your model.</h2><p class="muted support">'+(sample?'The practice data is already in the notebook.':'Your training and test examples are packed into one notebook. Nothing is sent from Recordline.')+'</p><ol class="rl-journey-lesson"><li><div><h3>Open the training notebook</h3><p>Download it, open Colab, then select File → Upload notebook.</p>'+(sample?'':'<p><strong>This file contains your prepared examples.</strong> Use fictional data only in Colab. Uploading the notebook sends those examples to Google. For local-only training, open it in Jupyter instead.</p>')+'</div><div class="rail">'+(sample?'<a class="button primary" href="/training/recordline-first-training.ipynb">Download notebook</a>':btn('Download notebook','journey-pack','primary'))+'<a class="button" href="https://colab.research.google.com/" target="_blank" rel="noopener noreferrer">Open Colab ↗</a></div></li><li><div><h3>Run the six numbered steps</h3><p>'+(sample?'Leave USE_SAMPLE on. There is nothing to upload.':'The two datasets are included. Step 2 checks them; no second upload is needed.')+' Wait for the base and adapted scores.</p></div></li><li><div><h3>Download and try the model</h3><p>Run step 5 for a reply. Step 6 saves the checkpoint and a CPU script. If the adapted model scores no better, keep the base.</p></div></li></ol><details class="rl-fold"><summary>Run locally or choose another provider</summary><p>Use a local Jupyter session to avoid uploading data. The notebook needs PyTorch and Transformers. <a href="/tools/model-planner/" target="_blank" rel="noopener">See device and provider options ↗</a></p></details>'+btn('Back to files','journey-back');
 }
 function journeyNav(){
  const steps=[['Start','to-0',false],['Review','to-2',!state.records.length],['Prepare files','journey-back',!state.records.length],['Train &amp; test','journey-lesson',!trainView]];
@@ -1476,7 +1760,7 @@ if(d.decision==='keep'&&!keepable(r))continue;
 r.decision=d.decision;r.reviewFlag=r.flag||manualReason;r.note=String(d.note??'').slice(0,500);
 }
 projectDirty=false;
-evaluation=null;evaluationError='';trainView=false;journeyDownloaded='';
+evaluation=null;evaluationError='';trainView=false;
 const missing=files.filter(missingMappingSource).length;
 to(missing||!state.records.length?0:1);
 speak('Project restored. '+(missing?number(missing)+(missing===1?' file needs':' files need')+' the original to be imported again. ':'')+counts().pending+' decisions pending.');
@@ -1529,11 +1813,6 @@ if(action==='train'){
 const eligible=trainable();if(!eligible.length)return;
 const output=eligible.map(compact).join('\n')+'\n';
 saveFile('train.jsonl',output,'application/x-ndjson');
-if(onJourney()&&eligible.length<=48){
- journeyDownloaded=output;render();
- const next=panel.querySelector('[data-action="journey-custom"]:not(:disabled)')||panel.querySelector('[data-action="journey-eval"]');
- next?.focus();
-}
 const next=$('rl-handoff-continue');
 if(next){
  $('rl-training-export-status').textContent='Download started. Continue to training when you’re ready.';
@@ -1773,9 +2052,10 @@ else if(a==='demo'){loadDemo();if(onJourney())to(2);}
 else if(a==='journey-eval')$('rl-eval-file').click();
 else if(a==='journey-write-eval')openEvaluationEditor();
 else if(a==='journey-download-eval')exportWrittenEvaluation();
+else if(a==='journey-pack')downloadPackedNotebook();
 else if(a==='journey-demo'||a==='journey-custom'){
  if(!onJourney()||!prepReady())return;
- if(a==='journey-custom'&&(!evaluation||evaluationError||evaluationConflict(evaluation.rows)||trainable().length<2||trainable().length>48||journeyDownloaded!==trainable().map(compact).join('\n')+'\n'))return;
+ if(a==='journey-custom'&&!notebookInputs().ready)return;
  lessonMode=a==='journey-demo'?'sample':'custom';trainView=true;to(3);
 }
 else if(a==='journey-back'){if(!mayLeaveReview())return;trainView=false;to(3);}
@@ -1801,23 +2081,30 @@ else if(['edit','cancel','save','keep','exclude'].includes(a))reviewAction(a);
 else if(['train','audit-json','audit-csv','axolotl'].includes(a))exportFile(a);
 });
 $('rl-save').addEventListener('click',()=>{if(!state.busy&&state.files.length)backup();});
-$('rl-reset').addEventListener('click',()=>{if(!confirm('Clear these files and decisions from memory?'))return;state.files=[];state.records=[];state.index=0;reviewOffset=0;projectDirty=false;evaluation=null;evaluationError='';trainView=false;journeyDownloaded='';to(0);speak('Workspace cleared.');});
+$('rl-reset').addEventListener('click',()=>{if(!confirm('Clear these files and decisions from memory?'))return;state.files=[];state.records=[];state.index=0;reviewOffset=0;projectDirty=false;evaluation=null;evaluationError='';trainView=false;to(0);speak('Workspace cleared.');});
 $('rl-mode').addEventListener('click',()=>{
  if(state.step===2||(state.step===1&&state.manual))readReviewDraft();
  state.view=guided()?'technical':'guided';render();speak(guided()?'Guided view enabled.':'Technical view enabled.');
 });
 $('rl-eval-file').addEventListener('change',async()=>{
  const input=$('rl-eval-file'),file=input.files[0];input.value='';if(!file||!onJourney()||!prepReady())return;
+ const recordsAtSelection=state.records;
  try{
   if(file.name!=='evaluation.jsonl')throw Error('Name the separately exported file evaluation.jsonl.');
   if(!file.size||file.size>1000000)throw Error('Choose a non-empty evaluation JSONL file of at most 1 MB.');
   const raw=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
-  const rows=raw.trim().split(/\r?\n/u).map(line=>JSON.parse(line));
-  if(rows.length<2||rows.length>24||rows.some(r=>!r||!Array.isArray(r.messages)||r.messages.length!==2||r.messages.some((m,i)=>!m||m.role!==['user','assistant'][i]||typeof m.content!=='string'||!m.content.trim()||m.content.includes('<|'))))throw Error('Choose 2–24 question and answer examples in chat JSONL format.');
+  if(state.records!==recordsAtSelection||!onJourney()||!prepReady())return;
+  const parsed=raw.trim().split(/\r?\n/u).map(line=>JSON.parse(line));
+  if(parsed.length<2||parsed.length>24||parsed.some(r=>!r||!Array.isArray(r.messages)||r.messages.length!==2||r.messages.some((m,i)=>!m||m.role!==['user','assistant'][i]||typeof m.content!=='string'||!m.content.trim()||m.content.includes('<|'))))throw Error('Choose 2–24 question and answer examples in chat JSONL format.');
+  const pairs=parsed.map(r=>({user:r.messages[0].content,assistant:r.messages[1].content}));
+  if(engine.analyze(pairs).some(r=>r.redactions||r.privacyBlocking||r.flags.some(f=>/^Unreadable characters/i.test(f))))
+   throw Error('Remove possible contact information or unreadable text from your test questions and answers.');
+  const rows=pairs.map(two);
   const conflict=evaluationConflict(rows);if(conflict)throw Error(conflict);
   evaluation={name:file.name,rows};evaluationError='';speak(number(rows.length)+' evaluation examples accepted.');
- }catch(e){evaluationError=e instanceof SyntaxError?'The evaluation file is not valid JSONL.':e.message;evaluation=null;}
+ }catch(e){if(state.records!==recordsAtSelection||!onJourney())return;evaluationError=e instanceof SyntaxError?'The evaluation file is not valid JSONL.':e.message;evaluation=null;}
  render(true);
+ if(!evaluationError)panel.querySelector('[data-action="journey-custom"]:not(:disabled)')?.focus();
 });
 picker.addEventListener('change',()=>{const files=Array.from(picker.files);picker.value='';ingest(files);});
 app.addEventListener('dragover',e=>{const drop=e.target.closest('#rl-drop');if(!drop)return;e.preventDefault();drop.dataset.over='true';});
