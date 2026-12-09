@@ -127,6 +127,8 @@ TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorr
  <div class="rl-index-head"><div><p>02 / ORGANIZE</p><h2 id="rl-index-title">Find a record</h2></div><button type="button" id="rl-index-close" aria-label="Close record list">Close</button></div>
  <div class="rl-index-filters"><label>Search<input id="rl-index-query" type="search" placeholder="Question or source" maxlength="160" autocomplete="off"></label><label>Status<select id="rl-index-filter"><option value="all">All records</option><option value="pending">Needs review</option><option value="reviewed">Reviewed</option><option value="excluded">Excluded</option><option value="clear">No alert</option></select></label><label>Category<select id="rl-index-category"></select></label></div>
  <div class="rl-index-pages"><p id="rl-index-total" role="status"></p><div><button type="button" id="rl-index-prev" aria-label="Previous">←</button><button type="button" id="rl-index-next" aria-label="Next">→</button></div></div>
+ <div class="rl-batch"><button type="button" id="rl-index-select" aria-pressed="false">Select records</button><button type="button" id="rl-index-apply" hidden disabled>Set category · 0</button></div>
+ <p class="rl-index-list-id" id="rl-index-batch-help" hidden>Select uncategorized records on this page.</p>
  <ol id="rl-index-list"></ol>
 </dialog>
 <dialog id="rl-category" aria-labelledby="rl-category-title">
@@ -152,6 +154,7 @@ TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorr
 #rl-index-total{margin:10px 0 4px;color:#42516a}#rl-index-list{margin:0;padding:0;list-style:none}#rl-index-list li{margin-top:-1px}
 #rl-index-list button{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:4px 10px;text-align:left;width:100%;min-height:56px}
 #rl-index-list button:hover,#rl-index-list button[aria-current]{background:#e8effa}.rl-index-list-id{color:#0b3fa8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rl-batch{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 6px}.rl-batch button[aria-pressed=true],#rl-index-apply:not(:disabled){background:#0b3fa8;color:white;border-color:#0b3fa8}#rl-index-batch-help{margin:0 0 5px;white-space:normal}#rl-index-list button[aria-pressed=true]{background:#dfebff;border-color:#0b3fa8;position:relative}#rl-index-list button[aria-pressed=true] .rl-index-list-id:first-child:before{content:'✓ ';font-weight:900}#rl-index-list button[aria-pressed=false]:not(:disabled) .rl-index-list-id:first-child:before{content:'+ ';font-weight:900}
 .rl-index-list-title{grid-column:1/-1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.88rem}.rl-index-list-status[data-status=pending]{color:#884509}
 .rl-index-pages{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}.rl-index-pages div{display:flex;gap:4px}.rl-index-pages button{min-width:44px}.rl-index-pages #rl-index-total{margin:0}
 </style>
@@ -1235,7 +1238,22 @@ render(true);speak(manual?'Manual decision saved.':counts().pending+' decisions 
 }
 const recordIndex=$('rl-index');
  $('rl-index-close').addEventListener('click',()=>recordIndex.close());
-let indexPage=0;
+let indexPage=0, selecting=false;
+const selectedKeys=new Set();
+function updateBatchBar(){
+ const toggle=$('rl-index-select'),apply=$('rl-index-apply');
+ toggle.setAttribute('aria-pressed',String(selecting));
+ toggle.textContent=selecting?'Cancel selection':'Select records';
+ apply.hidden=!selecting;apply.disabled=!selectedKeys.size;
+ apply.textContent='Set category · '+number(selectedKeys.size);
+ $('rl-index-batch-help').hidden=!selecting;
+}
+function refreshCategoryOptions(){
+ const filter=$('rl-index-category'),prior=filter.value;
+ filter.replaceChildren(categoryOptions(true));
+ filter.hidden=false;filter.closest('label').hidden=filter.options.length===2;
+ if([...filter.options].some(o=>o.value===prior))filter.value=prior;
+}
 const indexPageSize=12;
 const indexLabels={pending:'Needs review',reviewed:'Reviewed',excluded:'Excluded',clear:'No alert'};
 const safeCategory=value=>{
@@ -1245,6 +1263,11 @@ const safeCategory=value=>{
 };
 const categories=()=>[...new Set(state.records.map(r=>r.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
 const categoryDialog=$('rl-category');
+let batchKeys=null;
+function rawFor(r){
+ const [id,pos]=r._key.split(':').map(Number);
+ return state.files.find(f=>f.id===id)?.records[pos];
+}
 function categoryOptions(withAll){
  const fragment=document.createDocumentFragment();
  if(withAll)fragment.append(new Option('All categories','all'),new Option('Uncategorized','untagged'));
@@ -1253,6 +1276,7 @@ function categoryOptions(withAll){
 }
 function openCategory(){
  const r=state.records[state.index];if(!r)return;
+ batchKeys=null;$('rl-category-title').textContent='Group this record';
  $('rl-category-name').value=r.category||'';
  $('rl-category-alert').textContent='';
  $('rl-category-clear').hidden=!r.category;
@@ -1260,12 +1284,27 @@ function openCategory(){
  categoryDialog.showModal();$('rl-category-name').focus();
 }
 function updateCategory(clear){
- const r=state.records[state.index];if(!r)return;
- const [id,pos]=r._key.split(':').map(Number);
- const raw=state.files.find(f=>f.id===id)?.records[pos];if(!raw)return;
  const entered=$('rl-category-name').value;
  const clean=clear?'':safeCategory(entered);
  if(!clear&&!clean){$('rl-category-alert').textContent='Use a short name starting with a letter. Letters, numbers, spaces, hyphens and underscores only.';return;}
+ if(batchKeys){
+  if(clear)return;
+  const keys=new Set(batchKeys);
+  const items=state.records.filter(r=>keys.has(r._key)).map(r=>({r,raw:rawFor(r)}));
+  if(items.length!==keys.size||items.some(({r,raw})=>!raw||r.category)){
+   $('rl-category-alert').textContent='The selection changed. Close this window and select the records again.';return;
+  }
+  for(const {r,raw} of items)raw.category=r.category=clean;
+  const n=batchKeys.length;batchKeys=null;
+  categoryDialog.close();selecting=false;selectedKeys.clear();indexPage=0;
+  refreshCategoryOptions();renderRecordIndex();
+  $('rl-index-select').focus();speak('Category saved to '+number(n)+' records.');
+  const current=panel.querySelector('[data-action="record-category"]'),category=state.records[state.index]?.category;
+  if(current&&category)current.textContent='Category: '+category;
+  return;
+ }
+ const r=state.records[state.index];if(!r)return;
+ const raw=rawFor(r);if(!raw)return;
  if(clean)raw.category=r.category=clean;else{delete raw.category;delete r.category;}
  const trigger=panel.querySelector('[data-action="record-category"]');
  if(trigger)trigger.textContent=clean?'Category: '+clean:'Add category';
@@ -1292,23 +1331,37 @@ function renderRecordIndex(){
  $('rl-index-total').textContent=count?number(first+1)+'–'+number(first+rows.length)+' of '+number(count):'No matching records';
  $('rl-index-prev').disabled=indexPage===0;
  $('rl-index-next').disabled=first+rows.length>=count;
- $('rl-index-list').innerHTML=rows.map(({r,i,status})=>'<li><button type="button" data-index="'+i+'"'+(i===state.index?' aria-current="true"':'')+'><span class="rl-index-list-id">#'+number(i+1)+' · '+x(r.source)+'</span><span class="rl-index-list-status" data-status="'+status+'">'+indexLabels[status]+'</span><span class="rl-index-list-title">'+x((r.user||'No prepared question').slice(0,180))+'</span>'+(r.category?'<span class="rl-index-list-id">'+x(r.category)+'</span>':'')+'</button></li>').join('');
+ updateBatchBar();
+ $('rl-index-list').innerHTML=rows.map(({r,i,status})=>'<li><button type="button" data-index="'+i+'"'+(selecting?' aria-pressed="'+selectedKeys.has(r._key)+'"'+(r.category?' disabled':''):(i===state.index?' aria-current="true"':''))+'><span class="rl-index-list-id">#'+number(i+1)+' · '+x(r.source)+'</span><span class="rl-index-list-status" data-status="'+status+'">'+indexLabels[status]+'</span><span class="rl-index-list-title">'+x((r.user||'No prepared question').slice(0,180))+'</span>'+(r.category?'<span class="rl-index-list-id">'+x(r.category)+'</span>':'')+'</button></li>').join('');
 }
 function openRecordIndex(){
- indexPage=0;
+ indexPage=0;selecting=false;selectedKeys.clear();
  $('rl-index-query').value='';$('rl-index-filter').value='all';
- $('rl-index-category').replaceChildren(categoryOptions(true));
- $('rl-index-category').closest('label').hidden=$('rl-index-category').options.length===2;
+ refreshCategoryOptions();$('rl-index-category').value='all';
  renderRecordIndex();recordIndex.showModal();$('rl-index-query').focus();
 }
-$('rl-index-query').addEventListener('input',()=>{indexPage=0;renderRecordIndex();});
-$('rl-index-filter').addEventListener('change',()=>{indexPage=0;renderRecordIndex();});
-$('rl-index-category').addEventListener('change',()=>{indexPage=0;renderRecordIndex();});
-$('rl-index-prev').addEventListener('click',()=>{indexPage--;renderRecordIndex();if($('rl-index-prev').disabled)$('rl-index-next').focus();});
-$('rl-index-next').addEventListener('click',()=>{indexPage++;renderRecordIndex();if($('rl-index-next').disabled)$('rl-index-prev').focus();});
+const resetIndexSearch=()=>{indexPage=0;selectedKeys.clear();renderRecordIndex();};
+$('rl-index-query').addEventListener('input',resetIndexSearch);
+$('rl-index-filter').addEventListener('change',resetIndexSearch);
+$('rl-index-category').addEventListener('change',resetIndexSearch);
+$('rl-index-prev').addEventListener('click',()=>{indexPage--;selectedKeys.clear();renderRecordIndex();if($('rl-index-prev').disabled)$('rl-index-next').focus();});
+$('rl-index-next').addEventListener('click',()=>{indexPage++;selectedKeys.clear();renderRecordIndex();if($('rl-index-next').disabled)$('rl-index-prev').focus();});
+$('rl-index-select').addEventListener('click',()=>{selecting=!selecting;selectedKeys.clear();renderRecordIndex();});
+$('rl-index-apply').addEventListener('click',()=>{
+ if(!selecting||!selectedKeys.size)return;
+ batchKeys=[...selectedKeys];$('rl-category-title').textContent='Group '+number(batchKeys.length)+' selected records';
+ $('rl-category-name').value='';$('rl-category-alert').textContent='';$('rl-category-clear').hidden=true;
+ $('rl-category-options').replaceChildren(categoryOptions(false));
+ categoryDialog.showModal();$('rl-category-name').focus();
+});
 $('rl-index-list').addEventListener('click',e=>{
  const button=e.target.closest('button[data-index]');if(!button)return;
- const i=Number(button.dataset.index);if(!state.records[i])return;
+ const i=Number(button.dataset.index),r=state.records[i];if(!r)return;
+ if(selecting){
+  if(r.category)return;
+  if(selectedKeys.has(r._key))selectedKeys.delete(r._key);else selectedKeys.add(r._key);
+  button.setAttribute('aria-pressed',String(selectedKeys.has(r._key)));updateBatchBar();return;
+ }
  if(i!==state.index&&!mayLeaveReview())return;
  recordIndex.close();
  if(i===state.index)return;
