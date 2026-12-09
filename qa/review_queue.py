@@ -44,6 +44,7 @@ with sync_playwright() as pw:
   queue.click();d.locator('#rl-index-query').fill('exhibit 09');expect(rows).to_have_count(0)
   d.get_by_role('button',name='Close record list').click()
   page.locator('[data-step="3"]').click();expect(panel.locator('[data-action="train"]')).to_be_disabled()
+  page.once('dialog',lambda msg:msg.accept())
   with page.expect_download() as e:page.locator('#rl-save').click()
   raw=json.loads(Path(e.value.path()).read_bytes())
   assert sorted((r['key'],r['decision']) for r in raw['decisions'])==[('1:14','exclude'),('1:8','keep')]

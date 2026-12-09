@@ -41,6 +41,7 @@ with sync_playwright() as pw:
    assert take(page,'#rl-panel [data-action="train"]')==original
    panel.get_by_text('More formats and technical options',exact=True).click()
    assert take(page,'#rl-panel [data-action="audit-json"]')==original_audit
+   page.once('dialog',lambda d:d.accept())
    draft=take(page,'#rl-save')
    assert json.loads(draft)['files'][0]['records'][0]['category']=='Envíos internos'
    resume.bring_to_front();resume.on('pageerror',lambda e:errors.append(str(e)))

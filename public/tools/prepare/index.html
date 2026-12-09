@@ -11,7 +11,7 @@
 #workbench .panel[data-mode=guided] .drop{padding:10px 12px;min-height:0}
 #workbench .panel[data-mode=guided] .drop h3,#workbench .panel[data-mode=guided] .drop p{margin:3px 0}
 @media(max-width:450px){#workbench .r-start button{font-size:.84rem}}
-@media(max-width:420px){#workbench .barin{flex-wrap:wrap;gap:4px;padding-block:6px}#workbench .session{flex-wrap:wrap;min-width:0}}
+@media(max-width:420px){#workbench .barin{flex-wrap:wrap;gap:4px;padding-block:6px}#workbench .session{flex-wrap:wrap;min-width:0}}#workbench .rl-project-entry{justify-content:flex-start;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-block:16px}#workbench .rl-project-entry button{min-height:44px}
 .rl-data-note{display:flex;align-items:flex-start;gap:8px 13px;flex-wrap:wrap;border-left:3px solid #7396d6;padding:8px 12px;color:#425371;background:#edf3ff;margin:12px 0 0;font-size:.86rem;line-height:1.45}
 .rl-data-note strong{color:#193365}.rl-data-note--export{background:transparent;border-color:#aab8cf;margin:12px 0}
 </style></head><body>
@@ -90,12 +90,12 @@ TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorr
 <p class="sr-only" id="rl-announce" role="status" aria-live="polite"></p>
 <footer class="mono foot">LOCAL SESSION · Save a project before refreshing or closing. Only completed review decisions are saved.</footer>
 </main></section>
-<input id="rl-files" type="file" accept=".csv,.tsv,.json,.jsonl,.txt,.md,.markdown,.eml,.mbox" multiple hidden>
+<input id="rl-files" type="file" accept=".csv,.tsv,.json,.jsonl,.txt,.md,.markdown,.eml,.mbox" multiple aria-label="Import source files" hidden>
 <template id="rl-project-sources">
  <div class="r-collect-callout"><div><strong>Build separate training and evaluation sets</strong><p class="muted">Download this reviewed batch. Prepare a different batch for evaluation, then add each JSONL file to the right set. Never put the same conversation in both sets. Project Sources opens in a new tab; choose your downloaded files there.</p></div><a href="/tools/sources/" target="_blank" rel="noopener">Open Project Sources</a></div>
 </template>
 
-<input id="rl-restore" type="file" accept=".json,application/json" hidden>
+<input id="rl-restore" type="file" accept=".json,application/json" aria-label="Choose a Recordline project file" hidden>
 <dialog id="rl-collect" aria-labelledby="rl-collect-title">
  <div class="rl-modal">
   <p class="rl-modal-meta">00 / SOURCE COLLECTION</p>
@@ -856,6 +856,7 @@ const app=$('workbench'), panel=$('rl-panel'), picker=$('rl-files');
 const engine=window.RecordlineEngine;
 const mappingApi=window.RecordlineMapping;
 const restore=$('rl-restore');
+let projectDirty=false, unloadGuardActive=false;
 const names=['Import','Organize','Review','Export'];
 const state={view:'guided',files:[],records:[],step:0,index:0,busy:false,edit:false,manual:false,error:'',note:'',serial:0};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -904,12 +905,13 @@ function importView(){
 const rows=state.files.map(f=>'<tr><td><strong class="mono">'+x(f.name)+'</strong>'+btn('Remove','remove','subtle',state.busy,'data-file="'+f.id+'" aria-label="Remove '+x(f.name)+'"')+(f.mapping?btn('Map columns','mapping','subtle',state.busy,'data-file="'+f.id+'" aria-label="Map columns for '+x(f.name)+'"'):'')+(missingMappingSource(f)?'<div class="flag"><strong>Original needed</strong><br>Remove this entry, then import the original file and map its columns.</div>':f.error?'<div class="flag">'+x(f.error)+'</div>':'')+'</td><td class="mono">'+x(f.format)+'</td><td class="mono">'+x(f.encoding)+'</td><td class="mono">'+number(f.records.length)+'</td></tr>').join('');
 return (guided()?header('01 / Add data','Import files',''):header('01 / Input','Import files','Choose source files. Recordline detects the format and encoding on this device.'))+starts()
  +'<div class="drop" id="rl-drop"><h3>'+ (guided()?'Or drop files here':'Drop your files here') +'</h3>'+(!guided()?btn(state.busy?'Reading files…':'Choose files','choose','primary',state.busy):'')+'<p class="mono muted">CSV · TSV · JSON · JSONL · TXT · MD · EML · MBOX</p><p class="mono muted">10 MB per file · no uploads</p></div>'
+ +'<div class="rail rl-project-entry">'+btn('Open project','open-project','',state.busy)+'<span class="muted">Resume from a saved project file.</span></div>'
  +'<aside class="rl-data-note" id="rl-import-privacy" aria-label="File privacy"><strong>Processed in your browser</strong><span>Nothing is uploaded. For this pilot, use sample or other fictional records.</span></aside>'
  +(!guided()?'<div class="r-collect-callout"><div><strong>No file yet?</strong><p class="muted">Find a source, write examples or paste question-and-answer pairs.</p></div>'+btn('Paste raw text','collect-raw')+btn('Build a dataset','collect')+'</div>':'')
  +'<div class="meta"><span class="mono">DETECTED FILES / '+number(state.files.length)+'</span>'+(!guided()?btn('Load example','demo','subtle',state.busy):'')+'</div>'
  +'<table class="files-table"><thead><tr><th>File</th><th>Format</th><th>Encoding</th><th>Rows</th></tr></thead><tbody>'+(rows||'<tr><td colspan="4" style="text-align:left" class="muted">No files imported yet.</td></tr>')+'</tbody></table>'
  +'<div class="rail end"><span class="mono muted">'+number(state.records.length)+' records found</span>'+btn(guided()?'Continue to check results':'Organize records →','to-1','primary',!state.records.length||state.busy)+'</div>'
- +'<details class="rl-fold"><summary>Project files &amp; import guide</summary><p class="muted">Use a project file to resume after closing the browser. It contains original text and decisions. Keep it private.</p><div class="rail">'+btn('Open project','open-project','',state.busy)+btn('Save project','save-project','',!state.files.length||state.busy)+'</div><p class="muted support">For CSV/TSV, use a header and one row per pair, or use ticket_id, author_role, body and public for a conversation by turns. Only explicitly public turns are considered. If automatic detection picks the wrong fields, use Map columns. For TXT, use User: and Assistant: labels. Markdown supports question headings and notes for review. EML and MBOX may need manual review to pair messages.</p></details>';
+ +'<details class="rl-fold"><summary>Import guide</summary><p class="muted support">For CSV/TSV, use a header and one row per pair, or use ticket_id, author_role, body and public for a conversation by turns. Only explicitly public turns are considered. If automatic detection picks the wrong fields, use Map columns. For TXT, use User: and Assistant: labels. Markdown supports question headings and notes for review. EML and MBOX may need manual review to pair messages.</p></details>';
 }
 function diff(r){
 if(guided())return '<div class="r-human"><article><header><span class="mono">Prepared example</span>'+(r.redactions?'<span class="mono">'+number(r.redactions)+' contact '+(r.redactions===1?'detail masked':'details masked')+'</span>':'')+'</header><dl><div><dt>What the person asks</dt><dd>'+x(r.user||'No question found')+'</dd></div><div><dt>What the model should answer</dt><dd>'+x(r.assistant||'No answer found')+'</dd></div></dl><details class="r-technical"><summary>Show original record</summary><pre>'+x(r.raw)+'</pre></details></article></div>';
@@ -994,9 +996,11 @@ $('rl-badge').textContent=c.pending?String(c.pending):'';
 $('rl-badge').classList.toggle('flag',c.pending>0);
 $('rl-save').hidden=!state.files.length;
 $('rl-save').disabled=state.busy;
+
 $('rl-reset').hidden=!state.files.length;
 $('rl-reset').disabled=state.busy;
 panel.innerHTML=[importView,organizeView,reviewView,exportView][state.step]();
+syncUnloadGuard();
 if(focus)panel.focus();
 }
 function to(i,scroll=true){
@@ -1006,6 +1010,7 @@ render(scroll);
 if(scroll&&window.scrollY>100)window.scrollTo(0,0);
 }
 function rebuild(){
+projectDirty=state.files.length>0;
 const source=state.files.flatMap(f=>f.records.map((r,i)=>({...r,_key:f.id+':'+i})));
 const prev=new Map(state.records.filter(r=>r.decision).map(r=>[r._key,r]));
 state.records=engine.analyze(source).map(r=>{const p=prev.get(r._key);if(!p||p.decision==='keep'&&!keepable(r))return r;return {...r,decision:p.decision,note:p.note,reviewFlag:p.reviewFlag,...(p.decision==='edit'?{user:p.user,assistant:p.assistant}:{} )};});
@@ -1245,10 +1250,17 @@ return {raw:String(r.raw??''),user:String(r.user??''),assistant:String(r.assista
 }
 function backup(){
 const unmapped=state.files.filter(needsMappingFile).length;
-if(unmapped&&!confirm(number(unmapped)+(unmapped===1?' file still needs':' files still need')+' column mapping. This project will keep only the file names, not the contents of those files. Keep the originals to import again, or cancel and map them now. Save the incomplete project?'))return;
-if(unappliedDraft()&&!confirm('This backup includes completed decisions only. Download it without the changes you are editing?'))return;
+const draft=unappliedDraft();
+const warning=[
+ unmapped?number(unmapped)+(unmapped===1?' file still needs':' files still need')+' column mapping. This project will keep only the file names, not the contents of those files. Keep the originals to import again.':'',
+ draft?'This backup includes completed decisions only. Your current edit will not be saved.':'',
+ 'The project file contains original records and decisions in plain text, including any details masked in your training export. Keep it private.',
+ 'Download the project file?'
+].filter(Boolean).join('\n\n');
+if(!confirm(warning))return;
 const p={schema:'recordline.project.v1',files:state.files.map(({id,name,format,encoding,records,error,demo})=>({id,name,format,encoding,records:records.map(recordCopy),error,demo})),decisions:state.records.filter(r=>r.decision).map(r=>({key:r._key,decision:r.decision,note:r.note||'',flag:r.flag||'',...(r.decision==='edit'?{user:r.user,assistant:r.assistant,redactions:r.redactions}:{} )}))};
 saveFile('recordline-project.json',JSON.stringify(p,null,2)+'\n','application/json');
+projectDirty=Boolean(unmapped);syncUnloadGuard();
 }
 function restoreProject(p){
 if(!p||p.schema!=='recordline.project.v1'||!Array.isArray(p.files)||!Array.isArray(p.decisions)||p.files.length>250)throw new Error('Choose a valid Recordline project file.');
@@ -1274,6 +1286,7 @@ r.user=edited.user;r.assistant=edited.assistant;r.redactions=edited.count+(Numbe
 if(d.decision==='keep'&&!keepable(r))continue;
 r.decision=d.decision;r.reviewFlag=r.flag||manualReason;r.note=String(d.note??'').slice(0,500);
 }
+projectDirty=false;
 const missing=files.filter(missingMappingSource).length;
 to(missing||!state.records.length?0:1);
 speak('Project restored. '+(missing?number(missing)+(missing===1?' file needs':' files need')+' the original to be imported again. ':'')+counts().pending+' decisions pending.');
@@ -1346,6 +1359,15 @@ function unappliedDraft(){
    ($('rl-edit-assistant')?.value??state.edit.assistant)!==String(r.assistant||'')
  ));
 }
+function warnBeforeUnload(e){e.preventDefault();e.returnValue=true;}
+function syncUnloadGuard(){
+ const needed=projectDirty||state.busy||unappliedDraft();
+ if(needed===unloadGuardActive)return;
+ unloadGuardActive=needed;
+ if(needed)window.addEventListener('beforeunload',warnBeforeUnload);
+ else window.removeEventListener('beforeunload',warnBeforeUnload);
+}
+panel.addEventListener('input',syncUnloadGuard);
 function mayLeaveReview(){
  return !unappliedDraft()||confirm('Leave this example without applying your changes?');
 }
@@ -1370,7 +1392,7 @@ if(cleaned.problem){state.error=cleaned.problem;render();return;}
 r.user=cleaned.user;r.assistant=cleaned.assistant;r.redactions=(Number(r.redactions)||0)+cleaned.count;r.decision='edit';
 }else if(action==='keep'&&keepable(r)){if(r.decision!=='edit')r.decision='keep';}
 else if(action==='exclude'){r.decision='exclude';}else{return;}
-r.reviewFlag=r.flag||manualReason;r.note=state.note.trim();resetDraft();
+r.reviewFlag=r.flag||manualReason;r.note=state.note.trim();projectDirty=true;resetDraft();
 render(true);speak(manual?'Manual decision saved.':counts().pending+' decisions remaining.');
 }
 const recordIndex=$('rl-index');
@@ -1432,6 +1454,7 @@ function updateCategory(clear){
    $('rl-category-alert').textContent='The selection changed. Close this window and select the records again.';return;
   }
   for(const {r,raw} of items)raw.category=r.category=clean;
+  projectDirty=true;syncUnloadGuard();
   const n=batchKeys.length;batchKeys=null;
   categoryDialog.close();selecting=false;selectedKeys.clear();indexPage=0;
   refreshCategoryOptions();renderRecordIndex();
@@ -1442,6 +1465,7 @@ function updateCategory(clear){
  }
  const r=state.records[state.index];if(!r)return;
  const raw=rawFor(r);if(!raw)return;
+ if((r.category||'')!==(clean||'')){projectDirty=true;syncUnloadGuard();}
  if(clean)raw.category=r.category=clean;else{delete raw.category;delete r.category;}
  const trigger=panel.querySelector('[data-action="record-category"]');
  if(trigger)trigger.textContent=clean?'Category: '+clean:'Add category';
@@ -1563,7 +1587,7 @@ else if(['edit','cancel','save','keep','exclude'].includes(a))reviewAction(a);
 else if(['train','audit-json','audit-csv','axolotl'].includes(a))exportFile(a);
 });
 $('rl-save').addEventListener('click',()=>{if(!state.busy&&state.files.length)backup();});
-$('rl-reset').addEventListener('click',()=>{if(!confirm('Clear these files and decisions from memory?'))return;state.files=[];state.records=[];state.index=0;reviewOffset=0;to(0);speak('Workspace cleared.');});
+$('rl-reset').addEventListener('click',()=>{if(!confirm('Clear these files and decisions from memory?'))return;state.files=[];state.records=[];state.index=0;reviewOffset=0;projectDirty=false;to(0);speak('Workspace cleared.');});
 $('rl-mode').addEventListener('click',()=>{
  if(state.step===2||(state.step===1&&state.manual))readReviewDraft();
  state.view=guided()?'technical':'guided';render();speak(guided()?'Guided view enabled.':'Technical view enabled.');

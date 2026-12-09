@@ -39,6 +39,7 @@ with sync_playwright() as pw:
   out=[json.loads(row)['messages'][1]['content'] for row in Path(e.value.path()).read_text().splitlines()]
   assert out==['Check the account [IBAN_1].','It says [CONTACT].','Look for SKU: '+MOBILE+'.'],out
   expect(page.get_by_role('link',name='Open Project Sources')).to_be_visible()
+  page.once('dialog',lambda msg:msg.accept())
   with page.expect_download() as e:page.locator('#rl-save').click()
   backup=json.loads(Path(e.value.path()).read_bytes())
   # Previous Keep with the old ambiguous flag must not reopen as accepted.

@@ -409,6 +409,7 @@ def review_checkpoint(ctx,p):
     p.locator('#rl-note').fill('First example excluded after review.')
     panel.locator('[data-action="exclude"]').click()
     try:
+        p.once('dialog',lambda d:d.accept())
         project=download(p,'#rl-save')
     except Exception as e:
         raise AssertionError('No save action available during review') from e
@@ -493,6 +494,7 @@ def compare_source_excerpt(ctx,p):
     panel=p.locator('#rl-panel')
     panel.get_by_text('Show original record',exact=True).click()
     expect(panel.get_by_text(excerpt,exact=False)).to_be_visible()
+    p.once('dialog',lambda d:d.accept())
     saved=download(p,'#rl-save')
     assert excerpt.encode() in saved
     reopened.locator('#rl-restore').set_input_files({'name':'project.json','mimeType':'application/json','buffer':saved})
@@ -656,6 +658,7 @@ def license_text_in_audit(ctx,p):
     p.locator('#rl-collect-assistant').fill('On the upper shelf.')
     p.locator('#rl-source-rights').check()
     p.locator('#rl-collect-submit').click()
+    p.once('dialog',lambda d:d.accept())
     backup=download(p,'#rl-save')
     assert original.encode() in backup
     p.locator('#workbench [data-step="3"]').click()

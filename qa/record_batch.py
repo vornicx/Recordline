@@ -33,6 +33,7 @@ with sync_playwright() as pw:
   d.locator('#rl-index-category').select_option('c:Already labeled');expect(rows).to_have_count(1)
   d.locator('#rl-index-close').click()
   page.locator('[data-step="3"]').click();expect(panel.locator('[data-action="train"]')).to_be_disabled()
+  page.once('dialog',lambda msg:msg.accept())
   with page.expect_download() as e:page.locator('#rl-save').click()
   file=json.loads(Path(e.value.path()).read_bytes())['files'][0]['records']
   assert [r.get('category') for r in file]==['Already labeled','Display items','Display items']+[None]*11
