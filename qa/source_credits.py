@@ -25,14 +25,18 @@ with sync_playwright() as pw:
    add(p,'Internal project label A','public','https://zenodo.org/records/16669858','Private source note - do not share','train','How did the fictional archive start?')
    add(p,'Internal project label B','own','https://zenodo.org/records/918273645','','eval','When is the imaginary pavilion open?')
    add(p,'Internal project label C','public','https://zenodo.org/records/444444?note=internal','Private note B','train','How do synthetic data credits work?')
+   pinned='https://huggingface.co/datasets/neurocheckout-ai/synthetic-ecommerce-support-intents/tree/9348de8280f3dc75537cdd1e9fb61e23a6efec0a'
+   add(p,'Internal project label D','public',pinned,'Private provider note','train','Can I track a fictional parcel?')
+   add(p,'Internal project label E','public',pinned,'Private duplicate-link note','eval','What is the fictional warranty?')
+   add(p,'Unpinned label','public','https://huggingface.co/datasets/demo/synthetic/tree/main','Private note','train','When is pickup available?')
    name,blob=take(p,'#snapshot')
    with zipfile.ZipFile(io.BytesIO(blob)) as z:
     assert z.namelist()==['train.jsonl','eval.jsonl','manifest.json'];m=json.loads(z.read('manifest.json'))
-    assert [len(z.read(n).splitlines()) for n in ('train.jsonl','eval.jsonl')]==[2,1]
+    assert [len(z.read(n).splitlines()) for n in ('train.jsonl','eval.jsonl')]==[4,2]
    expect(field).to_be_enabled();expect(field).to_have_value('');expect(button).to_be_disabled()
    consent.check();expect(button).to_be_disabled()
    p.locator('#credit-links').click();p.locator('#credit-links').click()
-   expect(field).to_have_value('https://zenodo.org/records/16669858')
+   expect(field).to_have_value('https://zenodo.org/records/16669858\n'+pinned)
    expect(consent).not_to_be_checked()
    credit='Example citation: QuerIA, Badenes-Olmedo & Eyzaguirre-Barreda.\nhttps://zenodo.org/records/16669858\nCC BY 4.0: https://creativecommons.org/licenses/by/4.0/\nChanges: selected and formatted questions.'
    field.fill(credit);expect(button).to_be_disabled()
@@ -47,6 +51,8 @@ with sync_playwright() as pw:
    expect(check.locator('#zip-status')).to_contain_text('ZIP matches the expected snapshot.')
    p.get_by_role('button',name='Remove Internal project label A',exact=True).click()
    expect(field).to_be_disabled();expect(field).to_have_value('');expect(consent).not_to_be_checked()
+   for label in ('Internal project label D','Internal project label E'):
+    p.get_by_role('button',name='Remove '+label,exact=True).click()
    take(p,'#snapshot');expect(p.locator('#credit-links')).to_be_hidden()
    assert not req and not errors and p.evaluate('document.documentElement.scrollWidth <= innerWidth')
    print('Source credits: explicit opt-in, exact text, no internal metadata, unchanged snapshot',width,flush=True)

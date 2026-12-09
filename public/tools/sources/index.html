@@ -143,7 +143,7 @@ input[type=file]::file-selector-button{font:inherit;color:var(--blue);border:0;b
 <fieldset id="credits-fields" disabled><legend>Credits for this snapshot</legend>
 <label for="credit-text">Public attribution</label><textarea id="credit-text" rows="5" maxlength="16000" autocomplete="off" placeholder="Source title and creators · Link · License · What changed"></textarea>
 <p class="muted">Include any notices required by the source. Never paste private project notes or examples. This text resets when sources change.</p>
-<button type="button" class="subtle" id="credit-links" hidden>Add public Zenodo links</button>
+<button type="button" class="subtle" id="credit-links" hidden>Add public source links</button>
 <label class="confirm"><input type="checkbox" id="credit-allow"> I checked that this text can be shared.</label>
 <div class="rail"><button type="button" id="credit-download" disabled>Download credits (.txt)</button></div>
 </fieldset></div></details>
@@ -792,10 +792,10 @@ function resetCredits(){
 function allowCredits(id,b){
  creditSnapshot=id;const included=new Set([...b.train,...b.ev].map(x=>x.source_id));
  creditReferences=[...new Set(state.items.filter(x=>x.kind==='public'&&included.has(x.id))
-   .map(x=>/^https:\/\/zenodo\.org\/records\/([1-9][0-9]{0,15})\/?$/u.exec(x.reference)?.[1])
-   .filter(Boolean))].map(id=>'https://zenodo.org/records/'+id);
+   .map(x=>publicReference(x.reference)?.url)
+   .filter(url=>url&&(url.startsWith('https://zenodo.org/records/')||/\/tree\/[a-f0-9]{40}$/u.test(url))))];
  $('credits-fields').disabled=false;$('credit-links').hidden=!creditReferences.length;
- $('credits-help').textContent='Download only the text you review, with the snapshot ID. This is separate from the ZIP.';
+ $('credits-help').textContent='Add links to included public sources (Zenodo or pinned Hugging Face), then write and review the credits. The text downloads separately from the ZIP.';
  refreshCreditButton();
 }
 $('credit-text').oninput=()=>{$('credit-allow').checked=false;refreshCreditButton();};
