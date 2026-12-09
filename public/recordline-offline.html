@@ -216,8 +216,8 @@ TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorr
 </dialog>
 <dialog id="rl-category" aria-labelledby="rl-category-title">
  <div class="rl-index-head"><div><p>WORKSPACE ONLY</p><h2 id="rl-category-title">Group this record</h2></div><button type="button" id="rl-category-close">Cancel</button></div>
- <label for="rl-category-name">Category</label><input id="rl-category-name" placeholder="E.g. Shipping" list="rl-category-options" maxlength="40" autocomplete="off"><datalist id="rl-category-options"></datalist>
- <p class="rl-index-list-id" id="rl-category-help">Kept in your project file, not your training data.</p>
+ <label for="rl-category-name">Category</label><input id="rl-category-name" placeholder="E.g. Shipping" list="rl-category-options" aria-describedby="rl-category-help" maxlength="40" autocomplete="off"><datalist id="rl-category-options"></datalist>
+ <p class="rl-index-list-id" id="rl-category-help" aria-live="polite">Kept in your project file, not your training data.</p>
  <p id="rl-category-alert" role="alert"></p>
  <div class="rl-category-actions"><button type="button" id="rl-category-clear">Remove category</button><button type="button" id="rl-category-set">Save category</button></div>
 </dialog>
@@ -1740,6 +1740,28 @@ const safeCategory=value=>{
 };
 const categories=()=>[...new Set(state.records.map(r=>r.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
 const categoryDialog=$('rl-category');
+const categoryDefaultHelp='Kept in your project file, not your training data.';
+let categoryNames=[];
+const categoryKey=value=>value.toLowerCase().normalize('NFC');
+function resolveCategory(entered){
+ const name=safeCategory(entered);
+ if(!name||categoryNames.includes(name))return {name,matching:[]};
+ const matching=categoryNames.filter(label=>categoryKey(label)===categoryKey(name));
+ return {name:matching.length===1?matching[0]:name,matching};
+}
+function refreshCategoryInput(){
+ const result=resolveCategory($('rl-category-name').value);
+ const help=$('rl-category-help');
+ help.textContent=result.matching.length>1?'Several existing names match. Choose their exact spelling.'
+  :result.matching.length===1?'Uses existing category: '+result.name:categoryDefaultHelp;
+}
+function prepareCategoryEditor(value){
+ categoryNames=categories();
+ $('rl-category-name').value=value;
+ $('rl-category-alert').textContent='';
+ $('rl-category-options').replaceChildren(categoryOptions(false));
+ refreshCategoryInput();
+}
 let batchKeys=null;
 function rawFor(r){
  const [id,pos]=r._key.split(':').map(Number);
@@ -1754,15 +1776,14 @@ function categoryOptions(withAll){
 function openCategory(){
  const r=state.records[state.index];if(!r)return;
  batchKeys=null;$('rl-category-title').textContent='Group this record';
- $('rl-category-name').value=r.category||'';
- $('rl-category-alert').textContent='';
+ prepareCategoryEditor(r.category||'');
  $('rl-category-clear').hidden=!r.category;
- $('rl-category-options').replaceChildren(categoryOptions(false));
  categoryDialog.showModal();$('rl-category-name').focus();
 }
 function updateCategory(clear){
- const entered=$('rl-category-name').value;
- const clean=clear?'':safeCategory(entered);
+ const result=clear?{name:'',matching:[]}:resolveCategory($('rl-category-name').value);
+ const clean=result.name;
+ if(result.matching.length>1){$('rl-category-alert').textContent='Choose an existing category with its exact spelling; no records changed.';return;}
  if(!clear&&!clean){$('rl-category-alert').textContent='Use a short name starting with a letter. Letters, numbers, spaces, hyphens and underscores only.';return;}
  if(batchKeys){
   if(clear)return;
@@ -1792,6 +1813,7 @@ function updateCategory(clear){
 $('rl-category-close').onclick=()=>categoryDialog.close();
 $('rl-category-clear').onclick=()=>updateCategory(true);
 $('rl-category-set').onclick=()=>updateCategory(false);
+$('rl-category-name').addEventListener('input',()=>{$('rl-category-alert').textContent='';refreshCategoryInput();});
 $('rl-category-name').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();updateCategory(false);}};
 const reviewReasons={missing:'Missing a message',pasted:'Extracted from text',other:'Other flags'};
 const reviewReason=r=>!r.user.trim()||!r.assistant.trim()?'missing':extractedIssue(r.issue)?'pasted':'other';
@@ -1859,8 +1881,7 @@ $('rl-index-select-page').addEventListener('click',()=>{
 $('rl-index-apply').addEventListener('click',()=>{
  if(!selecting||!selectedKeys.size)return;
  batchKeys=[...selectedKeys];$('rl-category-title').textContent='Group '+number(batchKeys.length)+' selected records';
- $('rl-category-name').value='';$('rl-category-alert').textContent='';$('rl-category-clear').hidden=true;
- $('rl-category-options').replaceChildren(categoryOptions(false));
+ prepareCategoryEditor('');$('rl-category-clear').hidden=true;
  categoryDialog.showModal();$('rl-category-name').focus();
 });
 $('rl-index-list').addEventListener('click',e=>{
