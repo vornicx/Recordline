@@ -1,0 +1,833 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>Data sources · Recordline</title>
+<style>
+:root{color:#111b2d;background:#f7f6f1;font:16px/1.5 system-ui,sans-serif;--blue:#0b3fa8;--rule:#9dafc8}*{box-sizing:border-box}body{margin:0}.wrap{max-width:980px;width:calc(100% - 36px);margin:auto}header{border-bottom:1px solid var(--rule);padding:1rem 0}header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px}a{color:var(--blue)}.mono{font:.77rem ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em}main{padding:clamp(2rem,7vw,5rem) 0}.lead{max-width:58ch}h1{font-size:clamp(2.4rem,8vw,5rem);line-height:.96;letter-spacing:-.08em;margin:.4rem 0 1rem}h2{font-size:1.55rem;letter-spacing:-.05em;margin:.25rem 0 .65rem}.band{border-top:1px solid var(--rule);padding:1.25rem 0;margin-top:1.25rem}.panel{background:#fff;border:1px solid var(--rule);padding:1rem}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.formgrid[hidden]{display:none}.formgrid div{min-width:0}.source-origin{margin-top:.25rem;font-size:.88rem}.source-origin span{margin:.18rem 0}label{display:block;font-weight:650}input:not([type=checkbox]),select{border:1px solid var(--rule);background:#fff;padding:.54rem;width:100%;margin-top:.25rem;font:inherit;color:inherit}input[type=checkbox]{width:1.2em;height:1.2em;vertical-align:middle}.confirm{margin:1rem 0}.rail{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center}button{border:1px solid var(--blue);background:#fff;color:var(--blue);font:inherit;font-weight:650;padding:.55rem .8rem;min-height:44px;cursor:pointer}.primary{color:white;background:var(--blue)}button:disabled{opacity:.55;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #0b3fa8;outline-offset:3px}.rows{list-style:none;padding:0}.row{display:flex;gap:1rem;align-items:center;justify-content:space-between;border-top:1px solid var(--rule);padding:.7rem 0}.row strong,.row span{display:block;overflow-wrap:anywhere}.row > div:first-child{min-width:0}.row-actions{flex:0 0 auto}.row button{flex-shrink:0}.warn{color:#754007;background:#fff3dc;border-left:3px solid #a0661e;padding:.55rem .75rem}#conflict-details{margin:.5rem 0;overflow-wrap:anywhere}#conflict-list{padding-inline-start:1.3rem;margin:.5rem 0}.muted{color:#4a586d}.hint{min-height:1.5em;margin:.55rem 0}p{margin:.5rem 0}summary{cursor:pointer}.example-view{margin-bottom:1rem}.example-view h3{margin:.25rem 0}.example-view h3:focus{outline:2px solid var(--blue);outline-offset:3px}.example-view pre{max-height:14rem;overflow:auto;background:#f7f6f1;border:1px solid var(--rule);padding:.6rem;white-space:pre-wrap;overflow-wrap:anywhere;margin:.35rem 0 .75rem}.conflict-actions{margin:.4rem 0 .65rem}@media(max-width:600px){.formgrid{grid-template-columns:1fr}.row{align-items:flex-start;flex-direction:column;gap:.45rem}}
+/* Project sheet: shared ink, cobalt and paper from the Recordline site. */
+:root{--ink:#111b2d;--paper:#f7f6f1;--rule:#9dafc8;--rule-light:#ccd4df}
+.wrap{max-width:1120px;width:calc(100% - 72px)}
+header{border:0;padding:0}
+header .wrap{min-height:64px;border-bottom:1px solid var(--ink)}
+.brand-lockup{display:flex;align-items:center;gap:12px;color:var(--ink);font-size:1.13rem;letter-spacing:-.04em}
+.brand-mark{width:24px;height:24px;color:var(--blue)}
+.brand-page{font-size:.92rem;letter-spacing:0;border-left:1px solid var(--rule);padding-left:12px}
+header a{font:700 .82rem ui-monospace,monospace;text-decoration:none;padding:12px 0}
+main{padding:clamp(1.35rem,4vw,3rem) 0 3rem}
+.project-hero{display:grid;grid-template-columns:1fr 1.02fr;gap:clamp(1.5rem,5vw,4.5rem);align-items:stretch;margin-bottom:clamp(1.6rem,3vw,2.4rem)}
+.hero-copy h1{max-width:9ch;margin:0 0 .8rem;font-size:clamp(2.9rem,6.1vw,5.25rem);line-height:.96;letter-spacing:-.075em;text-wrap:balance}
+.hero-copy .lead{max-width:40ch;margin:0 0 1.05rem}
+.action-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--blue);font-weight:680;padding:.54rem .78rem;text-decoration:none}
+.action-link:hover,button:not(:disabled):hover{background:#edf2fa;color:var(--blue)}
+button.primary:not(:disabled):hover{background:#10327e;color:white}
+.tool-note{font-size:.68rem;margin:.9rem 0 0}
+.project-index{background:#101f36;color:#fff;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-content:center;gap:clamp(.65rem,2vw,1.4rem);padding:clamp(.85rem,2.6vw,1.65rem);min-width:0}
+.project-index ol{list-style:none;padding:0;margin:0}
+.project-index li + li{border-top:1px solid #536a83}
+.project-index a{color:inherit;text-decoration:none;display:flex;align-items:center;gap:.8rem;min-height:45px;padding:.26rem 0;font-weight:650;font-size:.94rem;line-height:1.2}
+.project-index a:hover{text-decoration:underline}
+.project-index a:focus-visible{outline-color:#a6ceff}
+.project-index .mono{color:#b4d5fb}
+.transfer-diagram{width:100%;height:auto;align-self:center;display:block}
+.workflow-section{border-top:1px solid #27334a;margin:0 0 1.6rem;padding:1rem 0 .2rem;scroll-margin-top:1rem}
+.section-title{display:flex;align-items:center;gap:12px;margin:0 0 .3rem}
+.section-number{font:700 .89rem ui-monospace,monospace;color:var(--blue);display:inline-flex;align-items:center;border-right:1px solid var(--rule);padding-right:12px;min-height:23px}
+.section-lead{margin:0 0 .9rem}
+#source-form{padding:0}
+#source-form>.formgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:0;align-items:stretch}
+#source-form>.formgrid>div{border-right:1px solid var(--rule-light);border-bottom:1px solid var(--rule-light);padding:.72rem .8rem}
+#source-form>.formgrid>div:last-child{border-right:0}
+#source-form .formgrid label,#source-filters label{font:700 .77rem/1.35 ui-monospace,monospace;letter-spacing:.01em}
+input:not([type=checkbox]),select{min-height:44px;min-width:0}
+input[type=file]{font-size:.88rem}
+input[type=file]::file-selector-button{font:inherit;color:var(--blue);border:0;background:#e8effa;padding:.25rem .4rem;margin-inline-end:.4rem;cursor:pointer}
+.form-bottom{padding:.75rem .85rem}
+.group-assignment{border-left:2px solid #7996bd;background:#edf2fa;padding:.45rem .7rem;margin:0 0 .65rem}
+.group-assignment[data-conflict]{border-left-color:#a0661e;background:#fff3dc;color:#754007}
+.group-assignment p{margin:.2rem 0}
+.group-assignment button{margin:.35rem 0 .1rem}
+
+#status:empty,#split-status:empty,#snapshot-status:empty,#verify-status:empty,#draft-status:empty,#discovery-prefill:empty{display:none}
+#source-filters{margin:.65rem 0}
+#counts{padding:.58rem .75rem;margin:.5rem 0;background:#eef2f8;color:#233b5d}
+.rows{margin:.6rem 0}
+.rows:empty{display:none}
+.ledger-empty{border:1px solid var(--rule);background:#fff;margin:.65rem 0;padding:.85rem 1rem}
+.warn{font-size:.91rem}
+#warning:not([data-conflict]){background:transparent;color:#4a586d;border-left:2px solid #aebdd2}
+#export-workflow>.rail{padding:.7rem 0 .18rem}
+.workflow-section details.panel,#add-batch{margin-top:.65rem;padding:0;background:transparent}
+.workflow-section details.panel summary{padding:.72rem .85rem;font-weight:680;min-height:44px}
+.workflow-section details[open] summary{border-bottom:1px solid var(--rule);background:#edf2fa}
+.details-body{padding:.7rem .85rem}
+.workflow-section .muted{font-size:.91rem}
+@media(max-width:850px){.wrap{width:calc(100% - 48px)}#source-form>.formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.wrap{width:calc(100% - 34px)}header .wrap{min-height:55px}.brand-page{display:none}.project-hero{grid-template-columns:1fr;gap:1rem}.hero-copy h1{max-width:12ch;font-size:clamp(2.65rem,11vw,3.8rem)}.project-index{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);padding:.65rem .82rem}.project-index a{min-height:44px}.transfer-diagram{max-height:106px}.tool-note{margin-top:.6rem}.workflow-section{margin-bottom:1.15rem}}
+@media(max-width:460px){#source-form>.formgrid{grid-template-columns:1fr}#source-form>.formgrid>div{border-right:0}.hero-copy .rail{gap:.42rem}.form-bottom .confirm{display:flex;align-items:flex-start;gap:.4rem}.form-bottom .confirm input{flex-shrink:0}}
+/* Compact workspace header and file-first form. */
+.project-hero{display:flex;flex-direction:column;gap:12px;margin-bottom:1.15rem}
+.hero-copy{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px 16px}
+.hero-copy h1{max-width:none;font-size:clamp(2rem,4.6vw,3.8rem);margin:0;line-height:1.04}
+.hero-copy .tool-note{grid-column:1/-1;margin:0}
+.hero-copy .hint,.hero-copy #practice-link-wrap{grid-column:1/-1;margin:.25rem 0}
+#examples{background:transparent}
+.project-index{display:block;background:transparent;color:var(--ink);border-block:1px solid var(--rule);padding:0}
+.project-index ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.project-index li + li{border-top:0;border-left:1px solid var(--rule-light)}
+.project-index .mono{color:var(--blue)}
+.project-index a{gap:.42rem;padding:.45rem .68rem}
+.file-first{padding:.8rem;border-bottom:1px solid var(--rule-light);background:#edf2fa}
+.file-first input{border-color:#8199ba}
+.file-first .file-links{margin:.35rem 0 0}
+#group-help{display:block;margin-top:.2rem}
+#export-workflow>.rail button:not(.primary){border-color:transparent;background:transparent;text-decoration:underline;text-underline-offset:.2em}
+@media(max-width:500px){.hero-copy{grid-template-columns:1fr}.hero-copy .rail{grid-row:3}.hero-copy .tool-note{grid-row:2}.project-index a{padding:.4rem .42rem}.tool-note{margin-top:0}}
+#zip-id,#snapshot-full-id{overflow-wrap:anywhere;display:block;margin:.3rem 0}#zip-id[hidden],#snapshot-full-id[hidden]{display:none}
+#overlap-view{margin:1rem 0}#overlap-kind{margin:.25rem 0 .75rem}.overlap-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.overlap-side{min-width:0;padding:12px;border:1px solid var(--rule);background:#fffdf9}.overlap-side h4{margin:0;overflow-wrap:anywhere}.overlap-side p{margin:.35rem 0}.overlap-side pre{margin:.3rem 0 .65rem;max-height:12rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}.overlap-side header{display:block;padding:0 0 .5rem;margin-bottom:.6rem}.overlap-side button{margin-top:.25rem}
+@media(max-width:640px){.overlap-grid{grid-template-columns:1fr}}
+#credits-fields{border:0;padding:0;margin:0;min-width:0}#credit-text{display:block;width:100%;resize:vertical;font:inherit;color:inherit;background:#fff;border:1px solid var(--rule);padding:.55rem;min-height:110px;margin:.25rem 0}#credits-fields .confirm{display:flex;align-items:flex-start;gap:.45rem;margin-top:.7rem}#credit-links{margin-bottom:.4rem}
+</style></head>
+<body><header><div class="wrap"><div class="brand-lockup"><svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true"><path fill="currentColor" d="M1 3h26v5H1zm0 8.5h26v5H1zm0 8.5h26v5H1z"/></svg><strong>Recordline</strong><span class="brand-page">Project Sources</span></div><a id="all-tools" href="/tools/" target="_blank" rel="noopener noreferrer" aria-label="Tools (new tab)">Tools ↗</a></div></header>
+<main class="wrap">
+<div class="project-hero"><div class="hero-copy"><h1>Collect your examples.</h1><div class="rail"><button type="button" id="examples">Try an example</button><button type="button" id="quick-save" hidden>Save draft</button></div><p id="quick-save-status" class="muted hint" role="status" hidden></p><p id="practice-status" class="muted hint" role="status" hidden></p><p id="practice-link-wrap" hidden><a id="practice-link" target="_blank" rel="noopener noreferrer">Open fictional example in a new tab ↗</a></p><p class="mono muted tool-note">On-device · No uploads</p></div>
+<nav class="project-index" aria-label="Project workflow"><ol><li><a href="#file"><span class="mono">01</span> Add</a></li><li><a href="#review-workflow"><span class="mono">02</span> Review</a></li><li><a href="#export-workflow"><span class="mono">03</span> Export</a></li></ol></nav></div>
+<section class="workflow-section" id="add-workflow"><h2 class="section-title"><span class="section-number" aria-hidden="true">01</span> Add a source</h2><p class="muted" id="discovery-prefill" role="status"></p><form id="source-form" class="panel">
+<div class="file-first"><label for="file">Choose a reviewed JSONL file</label><input id="file" type="file" accept=".jsonl,application/x-ndjson" required>
+<p class="file-links muted"><a id="prepare-link" href="/tools/prepare/#app" target="_blank" rel="noopener noreferrer" aria-label="Clean a CSV or email first (new tab)">Clean a CSV or email first ↗</a><span id="discovery-next" hidden> · <a id="discovery-link" target="_blank" rel="noopener noreferrer" aria-label="Find a dataset (new tab)">Find a dataset ↗</a></span></p></div>
+<div class="formgrid"><div><label for="label">Source name</label><input id="label" maxlength="80" placeholder="e.g. Support tickets" required></div>
+<div><label for="group">Group</label><input id="group" maxlength="80" required placeholder="e.g. support-march" aria-describedby="group-help"><small class="muted" id="group-help">Same conversation, same group.</small></div>
+<div><label for="purpose">Use for</label><select id="purpose"><option value="train">Training</option><option value="eval">Evaluation (held out)</option></select></div>
+<div><label for="kind">Origin</label><select id="kind"><option value="own">Authorized first-party data</option><option value="public">Authorized external source</option><option value="synthetic">Fictional or synthetic examples</option></select></div>
+<div id="license-wrap" hidden><label for="license">License or permission</label><input id="license" maxlength="140" placeholder="e.g. CC BY 4.0"></div>
+<div><label for="reference">Reference <span class="muted">(optional)</span></label><input id="reference" maxlength="220" placeholder="Version or public link"></div></div>
+<div class="form-bottom"><div id="group-assignment" class="group-assignment" hidden><p id="group-assignment-status" role="status"></p><button id="use-group-split" type="button" hidden>Use the assigned split</button></div>
+<label class="confirm"><input type="checkbox" id="allow" required> I have permission to use this source for the selected purpose.</label>
+<div class="rail"><button class="primary" type="submit" id="add">Add source</button></div><p id="status" role="status" class="hint muted"></p></div></form>
+<details class="band panel" id="add-batch"><summary>Add a project handoff</summary><div class="details-body"><p>Use a handoff file from Find datasets or Create datasets. This adds the reviewed examples as new sources; it never replaces the current project. You can still add JSONL files individually above.</p><label for="handoff-file">Project handoff (.json)</label><input id="handoff-file" type="file" accept=".json,application/json"><button type="button" id="handoff-inspect">Inspect handoff</button><p id="handoff-status" class="muted hint" role="status"></p><div id="handoff-confirm" hidden><label class="confirm"><input type="checkbox" id="handoff-rights"> I checked these sources, their permissions and the intended use of each split.</label><button type="button" id="handoff-add">Add sources to current project</button></div></div></details></section><section class="workflow-section" id="review-workflow"><h2 class="section-title"><span class="section-number" aria-hidden="true">02</span> Review sources</h2><p class="ledger-empty muted" id="ledger-empty">No sources yet.</p>
+<section id="overlap-view" class="panel example-view" aria-labelledby="overlap-heading" hidden>
+<h3 id="overlap-heading" tabindex="-1">Compare examples</h3><p id="overlap-kind" class="mono muted"></p>
+<div id="overlap-pair" class="overlap-grid"></div>
+<p id="overlap-status" class="muted hint" role="status"></p>
+<div class="rail"><button type="button" class="primary" id="overlap-next" hidden>Review next conflict</button><button type="button" id="overlap-close">Close comparison</button></div>
+</section>
+<section id="example-view" class="panel example-view" aria-labelledby="example-heading" hidden>
+<p class="mono muted">Local example review</p><h3 id="example-heading" tabindex="-1">Source example</h3><p id="example-position" class="muted" aria-live="polite"></p><p id="example-exclusion" class="warn" hidden>This example is excluded. Its original text is kept in your private draft.</p>
+<div class="formgrid"><div><strong>Question</strong><pre id="example-question"></pre></div><div><strong>Answer</strong><pre id="example-answer"></pre></div></div>
+<p id="example-truncated" class="muted" hidden>Long text is shortened here. The original source is unchanged.</p>
+<div class="rail"><button type="button" id="example-prev">Previous</button><button type="button" id="example-next">Next</button><button type="button" id="example-exclude">Exclude from export</button><button type="button" id="start-replace">Replace source file</button><button type="button" id="example-close">Close preview</button></div>
+<form id="replace-form" class="band" hidden>
+<h4 id="replace-heading" tabindex="-1">Replace this source’s examples</h4>
+<p class="muted">Choose a corrected JSONL from the same source. This replaces all examples and clears their individual exclusions, but keeps its name, reference, permission, group and split. Add a new source instead if the origin or license changed. Your original file is not changed.</p>
+<label for="replace-file">Corrected JSONL file</label><input id="replace-file" type="file" accept=".jsonl,application/x-ndjson" required>
+<label class="confirm"><input type="checkbox" id="replace-allow" required> I reviewed this file and the recorded permission still applies.</label>
+<div class="rail"><button type="submit" class="primary" id="commit-replace">Replace examples</button><button type="button" id="cancel-replace">Cancel</button></div>
+<p class="hint muted" id="replace-status" role="status"></p></form></section>
+<div id="source-filters" class="formgrid" hidden><div><label for="source-query">Find a source</label><input id="source-query" type="search" maxlength="160" placeholder="Name, group or reference"></div><div><label for="source-split">Show</label><select id="source-split"><option value="">All sources</option><option value="train">Training only</option><option value="eval">Evaluation only</option></select></div></div>
+<p id="source-results" class="muted" role="status" hidden></p><ul class="rows" id="rows"></ul><p id="split-status" class="muted" role="status"></p><p id="counts" class="mono" aria-live="polite"></p><p id="warning" class="warn"></p><div id="conflict-details" class="warn" hidden><strong id="conflict-heading" tabindex="-1">Conflicts to review</strong><ul id="conflict-list"></ul><p class="muted">Example numbers count non-empty entries in each imported file. Compare both examples and choose which one to exclude.</p></div>
+</section><section class="workflow-section" id="export-workflow"><h2 class="section-title"><span class="section-number" aria-hidden="true">03</span> Export and verify</h2><div class="rail"><button class="primary" id="snapshot" disabled>Freeze dataset (ZIP)</button><button id="bundle" disabled>Download data project</button><button id="train" disabled>Train JSONL</button><button id="eval" disabled>Eval JSONL</button></div><p class="muted">ZIP: training, evaluation and checksums. Save a draft for provenance. The overlap check matches normalized text, not paraphrases.</p><p id="snapshot-status" class="muted" role="status"></p><code id="snapshot-full-id" hidden></code>
+<details class="panel" id="source-credits"><summary>Share source credits</summary><div class="details-body">
+<p class="muted" id="credits-help">Freeze a ZIP first. Then write the public credits to send alongside it, not inside it.</p>
+<fieldset id="credits-fields" disabled><legend>Credits for this snapshot</legend>
+<label for="credit-text">Public attribution</label><textarea id="credit-text" rows="5" maxlength="16000" autocomplete="off" placeholder="Source title and creators · Link · License · What changed"></textarea>
+<p class="muted">Include any notices required by the source. Never paste private project notes or examples. This text resets when sources change.</p>
+<button type="button" class="subtle" id="credit-links" hidden>Add public Zenodo links</button>
+<label class="confirm"><input type="checkbox" id="credit-allow"> I checked that this text can be shared.</label>
+<div class="rail"><button type="button" id="credit-download" disabled>Download credits (.txt)</button></div>
+</fieldset></div></details>
+<details class="panel" id="verify-zip"><summary>Verify a dataset ZIP</summary><div class="details-body">
+<p class="muted">Check a Recordline ZIP without reopening the original project.</p>
+<form id="verify-zip-form"><div class="formgrid"><div><label for="verify-archive">Dataset ZIP</label><input id="verify-archive" type="file" accept=".zip,application/zip" required></div>
+<div><label for="expected-snapshot">Full snapshot ID (optional)</label><input id="expected-snapshot" maxlength="64" autocomplete="off" spellcheck="false" placeholder="64 characters"></div></div>
+<div class="rail"><button id="check-archive" type="submit">Check ZIP</button></div><p id="zip-status" class="muted" role="status"></p><code id="zip-id" hidden></code></form>
+<p class="muted">Use an ID from a trusted source to confirm the version. An internal match alone does not prove who sent it. Nothing is uploaded.</p></div></details>
+<details class="panel" id="verify-export"><summary>Verify the exported files</summary><div class="details-body">
+<p class="muted">Select both JSONL files to compare with this project. For a previous project, reopen its draft first.</p>
+<form id="verify-form"><div class="formgrid"><div><label for="verify-train">Exported training JSONL</label><input id="verify-train" type="file" accept=".jsonl,application/x-ndjson" required></div><div><label for="verify-eval">Exported evaluation JSONL</label><input id="verify-eval" type="file" accept=".jsonl,application/x-ndjson" required></div></div>
+<div class="rail"><button id="verify-files" type="submit" disabled>Compare with project</button></div><p id="verify-status" class="muted" role="status"></p></form>
+<p class="muted">Checks exact content, not accuracy or permissions. No uploads.</p></div></details>
+<details class="panel"><summary>Save or resume your draft</summary><div class="details-body"><p>Pick up before both groups are ready. Draft files contain original text and source details. Keep them private.</p><div class="rail"><button id="save-draft" type="button" disabled>Save draft</button></div><label for="open-draft">Open a saved draft</label><input id="open-draft" type="file" accept=".json,application/json"><p id="draft-status" class="muted hint" role="status"></p></div></details>
+<p class="muted">The data project contains original examples. Keep it private.</p><p class="muted">For the guided Spanish support example, include 2–48 training messages and 2–24 evaluation messages from different groups. Download the data project and <a href="/crear/#open-data-project" target="_blank" rel="noopener">open it in the guided project (new tab)</a> to label each set separately. The source list stays open here.</p></section></main>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const state={items:[],serial:0,revision:0,freezing:false,verifying:false};
+function openLinkedPanel(){
+ if(location.hash==='#source-credits')$('source-credits').open=true;
+ if(location.hash==='#verify-export')$('verify-export').open=true;
+ if(location.hash==='#verify-zip')$('verify-zip').open=true;
+}
+window.addEventListener('hashchange',openLinkedPanel);openLinkedPanel();
+
+const norm=s=>s.normalize('NFKC').trim().toLowerCase().replace(/\s+/gu,' ');
+const splitKey=s=>s.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}_]+/gu)?.join(' ')||'';
+const MAX_BYTES=5*1024*1024,MAX_RECORDS=20000,MAX_DRAFT=20*1024*1024,MAX_SOURCES=250,MAX_DRAFT_ROWS=100000;
+const parse=text=>{
+ const clean=text.replace(/^\uFEFF/,'').split(/\r?\n/);const rows=[];
+ clean.forEach((v,i)=>{if(!v.trim())return;
+  let j;try{j=JSON.parse(v);}catch{throw Error('Line '+(i+1)+': invalid JSON.');}
+  const m=j?.messages;
+  const toolFields=['tool_calls','function_call','tool_call_id','tools','functions','toolCalls','functionCall','toolCallId'];
+  const hasToolFields=value=>value!==null&&typeof value==='object'&&toolFields.some(key=>Object.hasOwn(value,key));
+  if(hasToolFields(j)||(Array.isArray(m)&&m.some(x=>hasToolFields(x)||Array.isArray(x?.content)||['function','tool'].includes(x?.role))))
+    throw Error('Line '+(i+1)+': tool calls or structured messages are not supported. Use a reviewed text-only export. No rows from this file were added.');
+  if(!Array.isArray(m)||m.length!==2||m[0]?.role!=='user'||m[1]?.role!=='assistant'||m.some(x=>typeof x.content!=='string'||!x.content.trim()))throw Error('Line '+(i+1)+': expected a valid question and answer pair.');
+  rows.push({messages:m.map(x=>({role:x.role,content:x.role==='assistant'?x.content:x.content.trim()}))});
+  if(rows.length>MAX_RECORDS)throw Error('This file contains over 20,000 examples.');
+ });
+ if(!rows.length)throw Error('This file has no examples.');
+ return rows;
+};
+const groupConflict=(items,next)=>items.some(x=>splitKey(x.group)===splitKey(next.group)&&x.purpose!==next.purpose);
+const labelSplit=x=>x==='train'?'training':'evaluation';
+function currentGroupSources(){
+ const key=splitKey($('group').value);
+ return key?state.items.filter(x=>splitKey(x.group)===key):[];
+}
+function showGroupAssignment(){
+ const entries=currentGroupSources(), box=$('group-assignment'), target=$('use-group-split');
+ if(!entries.length){box.hidden=true;target.hidden=true;$('group-assignment-status').textContent='';return;}
+ const side=entries[0].purpose, conflicting=side!==$('purpose').value;
+ box.hidden=false;box.toggleAttribute('data-conflict',conflicting);target.hidden=!conflicting;
+ target.textContent='Use '+labelSplit(side)+' for this file';
+ $('group-assignment-status').textContent='This group is already assigned to '+labelSplit(side)+' ('+entries.length+' '+(entries.length===1?'source':'sources')+'). '+(conflicting?'Keep files from the same conversation or collection in one split. Do not rename the group to move this file.':'New files with this group will stay in that split.');
+}
+$('group').addEventListener('input',showGroupAssignment);
+$('purpose').addEventListener('change',()=>{$('allow').checked=false;showGroupAssignment();});
+$('use-group-split').addEventListener('click',()=>{
+ const entries=currentGroupSources();if(!entries.length)return;
+ $('purpose').value=entries[0].purpose;$('allow').checked=false;
+ showGroupAssignment();$('purpose').focus();
+});
+
+function status(message){$('status').textContent=message;}
+function build(){
+ const train=[],ev=[],groups=new Map(),index=new Map(), conflicts=new Set(),details=[];let repeated=0,occurrences=0;
+ const note=(kind,old,source,example)=>{occurrences++;if(details.length<6)details.push({kind,first:old,second:{source,example}});};
+ for(const x of state.items){
+  const key=splitKey(x.group),existing=groups.get(key);
+  if(existing&&existing!==x.purpose)conflicts.add('A group cannot be used for both training and evaluation.');
+  groups.set(key,x.purpose);
+  const excluded=new Set(x.excludedRows);
+  for(const [i,sample] of x.rows.entries()){
+   if(excluded.has(i))continue;
+   const exact=norm(sample.messages[0].content),q=splitKey(sample.messages[0].content)||exact;
+   const a=sample.messages[1].content,old=index.get(q);
+   if(old&&old.purpose!==x.purpose){conflicts.add('A question appears across training and evaluation, even if its punctuation or capitalization differs. Inspect the matching examples and exclude the one that should stay out.');note('Across training and evaluation',old,x,i+1);continue;}
+   if(old){
+    if(old.question!==exact){conflicts.add('Two questions differ only in punctuation or spacing. Review them before exporting.');note('Similar question',old,x,i+1);}
+    else if(old.answer!==a){conflicts.add('A question has conflicting answers. Review the files before exporting.');note('Conflicting answers',old,x,i+1);}
+    else repeated++;
+    continue;
+   }
+   index.set(q,{purpose:x.purpose,question:exact,answer:a,source:x,example:i+1});
+   const row={...sample,source_id:x.id,group:x.group};
+   (x.purpose==='train'?train:ev).push(row);
+  }
+ }
+ return {train,ev,conflicts:[...conflicts],repeated,details,occurrences};
+}
+const EXAMPLE_PREVIEW_LIMIT=12000;
+let currentExample=null;
+function hideExample(restoreFocus=false){
+ const previous=currentExample?.trigger;
+ closeReplace();
+ currentExample=null;
+ $('example-view').hidden=true;
+ $('example-question').textContent='';
+ $('example-answer').textContent='';
+ $('example-heading').textContent='Source example';
+ $('example-position').textContent='';
+ $('example-truncated').hidden=true;
+ if(restoreFocus&&previous?.isConnected)previous.focus();
+}
+function renderExample(){
+ const selection=currentExample;
+ const source=selection&&state.items.find(x=>x.id===selection.id);
+ const sample=source?.rows[selection.index];
+ if(!sample){hideExample();return;}
+ const q=sample.messages[0].content,a=sample.messages[1].content;
+ $('example-heading').textContent=source.label;
+ $('example-position').textContent='Example '+(selection.index+1)+' of '+source.rows.length+' · '+(source.purpose==='train'?'Training':'Evaluation')+' · '+source.group;
+ $('example-question').textContent=q.slice(0,EXAMPLE_PREVIEW_LIMIT);
+ $('example-answer').textContent=a.slice(0,EXAMPLE_PREVIEW_LIMIT);
+ $('example-truncated').hidden=Math.max(q.length,a.length)<=EXAMPLE_PREVIEW_LIMIT;
+ const excluded=source.excludedRows?.includes(selection.index)===true;
+ $('example-exclusion').hidden=!excluded;
+ $('example-exclude').textContent=excluded?'Restore to export':'Exclude from export';
+ $('example-prev').disabled=selection.index===0;
+ $('example-next').disabled=selection.index+1>=source.rows.length;
+}
+function showExample(id,index,trigger){
+ hideComparison();
+ closeReplace();
+ currentExample={id,index,trigger};
+ $('example-view').hidden=false;
+ renderExample();
+ if(currentExample)$('example-heading').focus();
+}
+function exampleButton(source,index,text,aria){
+ const button=document.createElement('button');button.type='button';button.textContent=text;button.setAttribute('aria-label',aria);
+ if(text==='Inspect examples')button.dataset.inspectSource=source.id;
+ button.onclick=()=>showExample(source.id,index,button);
+ return button;
+}
+$('example-prev').onclick=()=>{if(currentExample&&!$('example-prev').disabled){currentExample.index--;renderExample();}};
+$('example-next').onclick=()=>{if(currentExample&&!$('example-next').disabled){currentExample.index++;renderExample();}};
+function closeReplace(){
+ $('replace-form').hidden=true;
+ $('example-exclude').disabled=false;
+ $('replace-form').reset();
+ $('replace-status').textContent='';
+}
+$('start-replace').onclick=()=>{if(currentExample){$('replace-form').hidden=false;$('example-exclude').disabled=true;$('replace-heading').focus();}};
+$('cancel-replace').onclick=()=>{closeReplace();$('start-replace').focus();};
+$('replace-form').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const selected=currentExample,source=selected&&state.items.find(x=>x.id===selected.id);
+ const revision=state.revision, file=$('replace-file').files[0],button=$('commit-replace');
+ if(!source||!file||!$('replace-allow').checked)return;
+ button.disabled=true;
+ try{
+  const rows=await readSourceRows(file);
+  if(currentExample!==selected||state.revision!==revision||$('replace-form').hidden||$('replace-file').files[0]!==file||!$('replace-allow').checked)return;
+  source.rows=rows;delete source.excludedRows;
+  render();
+  $('split-status').textContent='Replaced the examples in '+source.label+'. Source details and split were kept.';
+  const inspect=[...$('rows').querySelectorAll('[data-inspect-source]')].find(x=>x.dataset.inspectSource===source.id);
+  if(inspect)inspect.focus();else $('source-query').focus();
+ }catch(err){
+  if(currentExample===selected&&!$('replace-form').hidden)$('replace-status').textContent=err.message+' Existing examples were kept.';
+ }finally{button.disabled=false;}
+});
+$('example-close').onclick=()=>hideExample(true);
+function toggleExclusion(source,index){
+ if(!source?.rows[index])return null;
+ const included=!source.excludedRows?.includes(index);
+ if(!window.confirm(included?'Exclude this example from export? Its source and original text stay in the local draft.':'Restore this example? Overlap rules will be checked again.'))return null;
+ const rows=new Set(source.excludedRows);
+ if(included)rows.add(index);else rows.delete(index);
+ if(rows.size)source.excludedRows=[...rows].sort((a,b)=>a-b);else delete source.excludedRows;
+ return (included?'Excluded':'Restored')+' example '+(index+1)+' in '+source.label+'.';
+}
+$('example-exclude').onclick=()=>{
+ if(!currentExample)return;
+ const {id,index}=currentExample,source=state.items.find(x=>x.id===id);
+ const message=toggleExclusion(source,index);
+ if(!message)return;
+ render();
+ const inspect=[...$('rows').querySelectorAll('[data-inspect-source]')].find(x=>x.dataset.inspectSource===id);
+ showExample(id,index,inspect||$('source-query'));
+ $('split-status').textContent=message;
+ $('example-exclude').focus();
+};
+let activePair=null;
+function hideComparison(restoreFocus=false){
+ const trigger=activePair?.trigger;
+ activePair=null;
+ $('overlap-view').hidden=true;
+ $('overlap-pair').replaceChildren();
+ $('overlap-status').textContent='';
+ $('overlap-kind').textContent='';
+ if(restoreFocus){
+   if(trigger?.isConnected)trigger.focus();
+   else if(!$('conflict-details').hidden)$('conflict-heading').focus();
+   else if(!$('snapshot').disabled)$('snapshot').focus();
+   else $('source-query').focus();
+ }
+}
+function comparePair(pair,trigger,message='',focusSide=null){
+ if(!$('replace-form').hidden){$('replace-status').textContent='Finish or cancel the file replacement before comparing.';$('replace-heading').focus();return;}
+ const sides=[pair.first,pair.second].map(ref=>{
+   const source=state.items.find(x=>x.id===ref.source.id);
+   return {source,index:ref.example-1};
+ });
+ if(!sides.every(x=>x.source?.rows[x.index]))return;
+ hideExample();
+ hideComparison();
+ activePair={pair,trigger};
+ $('overlap-view').hidden=false;
+ $('overlap-kind').textContent=pair.kind;
+ const grid=$('overlap-pair');
+ const selections=[];
+ const elt=(tag,value)=>{const el=document.createElement(tag);el.textContent=value;return el;};
+ for(const [side,{source,index}] of sides.entries()){
+   const badge=source.purpose==='train'?'Training':'Evaluation';
+   const excluded=source.excludedRows?.includes(index)===true;
+   const title=source.label+' · example '+(index+1);
+   const card=elt('article','');card.className='overlap-side';
+   const head=elt('header','');head.append(elt('h4',title),elt('p',badge+' · '+source.group+(excluded?' · Excluded':'')));
+   card.append(head);
+   const {messages:[{content:q},{content:a}]}=source.rows[index];
+   card.append(elt('strong','Question'),elt('pre',q.slice(0,EXAMPLE_PREVIEW_LIMIT)),elt('strong','Answer'),elt('pre',a.slice(0,EXAMPLE_PREVIEW_LIMIT)));
+   if(Math.max(q.length,a.length)>EXAMPLE_PREVIEW_LIMIT)card.append(elt('p','Long text is shortened here.'));
+   const act=elt('button',excluded?'Restore':'Exclude');act.type='button';
+   act.setAttribute('aria-label',(excluded?'Restore ':'Exclude ')+title+' ('+badge+')');
+   act.onclick=()=>{
+     const result=toggleExclusion(source,index);
+     if(!result)return;
+     render();
+     comparePair(pair,trigger,result,side);
+   };
+   selections.push(act);card.append(act);grid.append(card);
+ }
+ if(message)$('split-status').textContent=message;
+ const b=build();
+ $('overlap-status').textContent=(message?message+' ':'')+(b.occurrences?b.occurrences+' row conflict'+(b.occurrences===1?'':'s')+' left.':'No row conflicts left.');
+ const next=b.details.find(x=>!samePair(x,pair))??null;
+ $('overlap-next').hidden=!next;
+ $('overlap-next').onclick=next?()=>comparePair(next,trigger):null;
+ if(focusSide!==null)selections[focusSide]?.focus();
+ else $('overlap-heading').focus();
+}
+function samePair(a,b){return a.first.source.id===b.first.source.id&&a.first.example===b.first.example&&a.second.source.id===b.second.source.id&&a.second.example===b.second.example;}
+$('overlap-close').onclick=()=>hideComparison(true);
+$('overlap-view').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();hideComparison(true);}});
+$('example-view').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();if(!$('replace-form').hidden){closeReplace();$('start-replace').focus();}else hideExample(true);}});
+const originNames={own:'Authorized first-party data',public:'Authorized external source',synthetic:'Fictional or synthetic examples'};
+function renderSources(){
+ const rows=$('rows');rows.replaceChildren();
+ const query=norm($('source-query').value),split=$('source-split').value;
+ const all=state.items;
+ const visible=all.filter(x=>(!split||x.purpose===split)&&(!query||[x.label,x.group,x.reference,x.license].some(value=>norm(value||'').includes(query))));
+ $('source-filters').hidden=!all.length;
+ $('source-results').hidden=!all.length;
+ $('source-results').textContent=!visible.length?'No matching sources. Change your search or split filter.':'Showing '+visible.length+' of '+all.length+' sources. Totals and exports include the entire project.';
+ for(const x of visible){
+  const row=document.createElement('li');row.className='row';const left=document.createElement('div'), label=document.createElement('strong'),meta=document.createElement('span');
+  label.textContent=x.label;meta.className='muted';meta.textContent=(x.purpose==='train'?'Training':'Evaluation')+' · '+x.rows.length+' examples'+(x.excludedRows?.length?' ('+x.excludedRows.length+' excluded)':'')+' · '+x.group;
+  left.append(label,meta);
+  const origin=document.createElement('details'), summary=document.createElement('summary');origin.className='source-origin';summary.textContent='Source and permissions';origin.append(summary);
+  const facts=[originNames[x.kind],x.reference?'Reference: '+x.reference:null,x.license?'License or permission: '+x.license:null,'Permission was confirmed when added; Recordline does not verify it.'];
+  for(const fact of facts.filter(Boolean)){const line=document.createElement('span');line.textContent=fact;origin.append(line);}
+  left.append(origin);
+  const remove=document.createElement('button');remove.type='button';remove.textContent='Remove';remove.setAttribute('aria-label','Remove '+x.label);remove.onclick=()=>{state.items=state.items.filter(y=>y.id!==x.id);status('Source removed.');render();};
+  const move=document.createElement('button');move.type='button';
+  const next=x.purpose==='train'?'eval':'train', destination=next==='train'?'training':'evaluation';
+  move.textContent='Move group to '+destination;
+  move.setAttribute('aria-label','Move group '+x.group+' to '+destination);
+  move.onclick=()=>{
+   const siblings=state.items.filter(y=>splitKey(y.group)===splitKey(x.group));
+   if(!window.confirm('Move all '+siblings.length+' source(s) in this group to '+destination+'? Confirm you have permission to use every source in this group for '+destination+'.'))return;
+   for(const source of siblings)source.purpose=next;
+   $('split-status').textContent='Moved '+siblings.length+' source(s) to '+destination+'.';
+   render();
+   const replacement=[...$('rows').querySelectorAll('[data-move-source]')].find(button=>button.dataset.moveSource===x.id);
+   replacement?.focus();
+  };
+  move.dataset.moveSource=x.id;
+  const actions=document.createElement('div');actions.className='rail row-actions';actions.append(exampleButton(x,0,'Inspect examples','Inspect examples from '+x.label),move,remove);
+  row.append(left,actions);rows.append(row);
+ }
+}
+$('source-query').addEventListener('input',renderSources);
+$('source-split').addEventListener('change',renderSources);
+function render(){
+ hideExample();hideComparison();state.revision++;resetCredits();$('snapshot-status').textContent='';$('snapshot-full-id').hidden=true;$('verify-status').textContent='';
+ renderSources();showGroupAssignment();
+ const b=build();
+ $('counts').textContent=b.train.length+' training · '+b.ev.length+' evaluation'+(b.repeated?' · '+b.repeated+' identical copies skipped':'');
+ $('warning').textContent=b.conflicts.join(' ')||(!b.train.length||!b.ev.length?'Add training and evaluation examples from different groups.':'');
+ $('warning').hidden=!$('warning').textContent;
+ $('warning').toggleAttribute('data-conflict',!!b.conflicts.length);
+ $('ledger-empty').hidden=!!state.items.length;
+ const list=$('conflict-list');list.replaceChildren();
+ const location=({source,example})=>source.label+' ('+source.group+'), example '+example;
+ for(const {kind,first,second} of b.details){
+  const item=document.createElement('li');
+  item.textContent=kind+': '+location(first)+' ↔ '+location(second)+'.';
+  const actions=document.createElement('div');actions.className='rail conflict-actions';
+  const compare=document.createElement('button');compare.type='button';compare.textContent='Compare';
+  compare.setAttribute('aria-label','Compare '+location(first)+' with '+location(second));
+  compare.onclick=()=>comparePair({kind,first,second},compare);
+  actions.append(compare,exampleButton(first.source,first.example-1,'Inspect first example','Inspect '+location(first)),exampleButton(second.source,second.example-1,'Inspect second example','Inspect '+location(second)));
+  item.append(actions);list.append(item);
+ }
+ if(b.occurrences>b.details.length){
+  const item=document.createElement('li');item.textContent='Showing '+b.details.length+' of '+b.occurrences+' conflicts. Resolve these to see the next conflicts.';list.append(item);
+ }
+ $('conflict-details').hidden=!b.details.length;
+
+ $('save-draft').disabled=!state.items.length;
+ $('quick-save').hidden=!state.items.length;
+ $('quick-save-status').hidden=true;$('quick-save-status').textContent='';
+ for(const id of ['bundle','train','eval','snapshot'])$(id).disabled=!!b.conflicts.length||!b.train.length||!b.ev.length||id==='snapshot'&&state.freezing;
+ $('verify-files').disabled=state.verifying||!!b.conflicts.length||!b.train.length||!b.ev.length;
+}
+async function readSourceRows(file){
+ if(file.size>MAX_BYTES)throw Error('Limit: 5 MB per file.');
+ const bytes=await file.arrayBuffer();
+ let decoded;
+ try {decoded=new TextDecoder('utf-8',{fatal:true}).decode(bytes);}
+ catch {throw Error('This JSONL file is not valid UTF-8. Re-save it as UTF-8 and try again. No rows from this file were added.');}
+ return parse(decoded);
+}
+$('file').addEventListener('change',()=>{
+ const file=$('file').files[0];
+ if(file&&!$('label').value.trim())$('label').value=file.name.replace(/\.jsonl$/i,'').slice(0,80);
+});
+function add(input){if(!splitKey(input.group))throw Error('Use a group name with at least one letter or number.');if(groupConflict(state.items,input))throw Error('This group is already assigned to the other split. Keep related files together and choose the group’s existing split.');state.items.push({id:'s'+(++state.serial),...input});}
+$('kind').addEventListener('change',()=>{$('license-wrap').hidden=$('kind').value!=='public';$('license').required=$('kind').value==='public';});
+$('source-form').addEventListener('invalid',()=>{
+ const field=['label','group','license','file','allow'].find(id=>!$(id).validity.valid);
+ if(!field)return;
+ const messages={label:'Enter a name for this source.',group:'Enter the group this source belongs to.',license:'Enter the source license or use terms before adding it.',file:'Choose a reviewed JSONL file.',allow:'Confirm that you can use this source for the selected purpose.'};
+ status(messages[field]+' Nothing was added.');
+},true);
+$('source-form').addEventListener('submit',async e=>{e.preventDefault();const button=$('add'),file=$('file').files[0];button.disabled=true;
+ try{
+  const kind=$('kind').value,label=$('label').value.trim(),group=$('group').value.trim(),purpose=$('purpose').value,license=$('license').value.trim(),reference=$('reference').value.trim(),allowed=$('allow').checked;
+  if(!file||!label||!group||!allowed||kind==='public'&&!license)throw Error('Complete the source details and confirm your permission.');
+  if(groupConflict(state.items,{group,purpose}))throw Error('This group is already assigned to '+labelSplit(currentGroupSources()[0].purpose)+'. Nothing was added.');
+  const rows=await readSourceRows(file);
+  if(file!==$('file').files[0])return;
+  add({kind,label,group,purpose,license:kind==='public'?license:'',reference,permission_declared:true,rows});
+  $('file').value='';$('allow').checked=false;status('Source added.');render();
+ }catch(err){if(file===$('file').files[0])status(err.message);}finally{button.disabled=false;}
+});
+const fiction=(q,a)=>({messages:[{role:'user',content:q},{role:'assistant',content:a}]});
+function practiceMessage(message,offer=false){
+ const el=$('practice-status');el.hidden=false;el.textContent=message;
+ $('practice-link-wrap').hidden=!offer;
+}
+$('practice-link').href=location.pathname+'#fictional-practice';
+function loadPractice(){
+ if(state.items.length||['label','reference','license','group','file','handoff-file'].some(id=>$(id).value)||$('allow').checked){
+  practiceMessage('Your project is unchanged. Open the fictional example separately to keep practice data out of this project.',true);
+  return;
+ }
+ const sample=[
+  {label:'Fictional training tickets',group:'demo-training',purpose:'train',rows:[
+   fiction('¿Dónde descargo la factura de mi mesa?','En el historial de pedidos.'),
+   fiction('¿Cómo hago el seguimiento del envío de mis gafas?','Abre el enlace de seguimiento del pedido.')]},
+  {label:'Fictional evaluation tickets',group:'demo-evaluation',purpose:'eval',rows:[
+   fiction('El importe de la factura no coincide con lo que me cobraron por la lámpara.','Revisa el recibo y el cargo antes de solicitar una corrección.'),
+   fiction('El paquete de los platos aún aparece en tránsito. ¿Puedo ver dónde está?','Abre los detalles del envío para ver el estado más reciente.')]}
+ ];
+ for(const x of sample)add({...x,kind:'synthetic',license:'',reference:'Recordline sample',permission_declared:true,demo:true});
+ render();practiceMessage('Fictional examples loaded: 2 for training and 2 for evaluation.');
+}
+$('examples').addEventListener('click',loadPractice);
+function download(name,data){const u=URL.createObjectURL(new Blob([data],{type:name.endsWith('.zip')?'application/zip':name.endsWith('.jsonl')?'application/x-ndjson':name.endsWith('.txt')?'text/plain; charset=utf-8':'application/json'}));const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);}
+const draftStatus=message=>{$('draft-status').textContent=message;};
+const draftSchema='recordline.sources-draft.v1',exclusionDraftSchema='recordline.sources-draft.v2';
+function openDraft(data){
+ if(![draftSchema,exclusionDraftSchema].includes(data?.schema)||!Array.isArray(data.sources)||!data.sources.length||data.sources.length>MAX_SOURCES)
+  throw Error('Choose a valid Project Sources draft.');
+ const next=[], ids=new Set();
+ let total=0;
+ const validStr=(s,max)=>typeof s==='string'&&s.length<=max;
+ for(const x of data.sources){
+  if(!x||!/^s[1-9]\d{0,6}$/.test(x.id)||typeof x.id!=='string'||ids.has(x.id)
+    ||!validStr(x.label,80)||!x.label.trim()||!validStr(x.group,80)||!splitKey(x.group)
+    ||!['train','eval'].includes(x.purpose)||!['own','public','synthetic'].includes(x.kind)
+    ||!validStr(x.reference,220)||!validStr(x.license,140)||(x.kind==='public'&&!x.license.trim())
+    ||x.permission_declared!==true||!Array.isArray(x.rows)||!x.rows.length||x.rows.length>MAX_RECORDS)
+   throw Error('A draft source is missing valid details or permission.');
+  total+=x.rows.length;
+  if(total>MAX_DRAFT_ROWS)throw Error('This draft exceeds 100,000 examples.');
+  if(groupConflict(next,x))throw Error('A source group appears in both training and evaluation. The draft was not opened.');
+  const rows=parse(x.rows.map(row=>JSON.stringify(row)).join('\n'));
+  let excludedRows;
+  if(Object.hasOwn(x,'excludedRows')){
+   if(data.schema!==exclusionDraftSchema||!Array.isArray(x.excludedRows)||!x.excludedRows.length||x.excludedRows.length>rows.length||
+      x.excludedRows.some((n,i)=>!Number.isInteger(n)||n<0||n>=rows.length||(i>0&&n<=x.excludedRows[i-1])))
+    throw Error('A draft has invalid excluded examples.');
+   excludedRows=x.excludedRows;
+  }
+  ids.add(x.id);
+  next.push({id:x.id,kind:x.kind,label:x.label,group:x.group,purpose:x.purpose,license:x.license,reference:x.reference,
+    permission_declared:true,demo:x.kind==='synthetic'&&x.demo===true,rows,...(excludedRows?{excludedRows}:{})});
+ }
+ return next;
+}
+function saveDraft(report){
+ if(!state.items.length)return;
+ const total=state.items.reduce((n,x)=>n+x.rows.length,0);
+ if(state.items.length>MAX_SOURCES||total>MAX_DRAFT_ROWS){report('A draft supports up to 250 sources and 100,000 examples.');return;}
+ const body=JSON.stringify({schema:state.items.some(x=>x.excludedRows?.length)?exclusionDraftSchema:draftSchema,sources:state.items});
+ if(new Blob([body+'\n']).size>MAX_DRAFT){report('This draft exceeds 20 MB. Remove a large source before saving.');return;}
+ download('recordline-sources-draft.json',body+'\n');
+ report('Draft saved locally. Unsubmitted files are not included.');
+}
+$('save-draft').addEventListener('click',()=>saveDraft(draftStatus));
+$('quick-save').addEventListener('click',()=>saveDraft(message=>{
+ const el=$('quick-save-status');el.hidden=false;el.textContent=message;
+}));
+const pendingImport=()=>['label','reference','license','group','file','handoff-file','replace-file','verify-train','verify-eval'].some(id=>$(id).value)
+ ||['allow','handoff-rights','replace-allow'].some(id=>$(id).checked)||$('kind').value!=='own'||$('purpose').value!=='train';
+function clearDraftInputs(){
+ $('source-form').reset();$('kind').dispatchEvent(new Event('change'));
+ $('handoff-file').value='';resetHandoff();handoffStatus('');
+ $('verify-form').reset();
+ $('source-query').value='';$('source-split').value='';
+ $('discovery-prefill').textContent='';$('split-status').textContent='';
+ $('practice-status').hidden=true;$('practice-link-wrap').hidden=true;
+ status('');
+}
+let draftRequest=0;
+$('open-draft').addEventListener('change',async e=>{
+ const input=e.currentTarget,file=input.files[0];input.value='';if(!file)return;
+ const request=++draftRequest;
+ try {
+  if(file.size>MAX_DRAFT)throw Error('This draft exceeds 20 MB.');
+  const decoded=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+  if(request!==draftRequest)return;
+  const next=openDraft(JSON.parse(decoded));
+  const pending=pendingImport();
+  if((state.items.length||pending)&&!confirm(pending?'Open this draft and discard the current sources and unsubmitted selections?':'Replace the current sources with this saved draft?')){
+   draftStatus(state.items.length?'Current sources kept.':'Unsubmitted selections kept.');return;
+  }
+  clearDraftInputs();
+  state.items=next;state.serial=Math.max(...next.map(x=>Number(x.id.slice(1))));
+  render();draftStatus('Draft reopened: '+next.length+(next.length===1?' source.':' sources.'));
+ }catch(err){if(request===draftRequest)draftStatus('Could not open draft. '+err.message);}
+});
+const jsonl=rows=>rows.map(({messages})=>JSON.stringify({messages})).join('\n')+'\n';
+const encoder=new TextEncoder();
+const digest=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+for(const id of ['verify-train','verify-eval'])$(id).addEventListener('change',()=>{$('verify-status').textContent='';});
+$('verify-form').addEventListener('submit',async event=>{
+ event.preventDefault();
+ if(state.verifying)return;
+ const b=build();
+ if(b.conflicts.length||!b.train.length||!b.ev.length)return;
+ const files=[$('verify-train').files[0],$('verify-eval').files[0]],s=$('verify-status'),revision=state.revision;
+ if(!files.every(Boolean))return;
+ const stillCurrent=()=>state.revision===revision&&files[0]===$('verify-train').files[0]&&files[1]===$('verify-eval').files[0];
+ state.verifying=true;$('verify-files').disabled=true;
+ try{
+  if(!globalThis.crypto?.subtle)throw Error('Use HTTPS or a compatible offline browser to compare files.');
+  if(files.some(f=>f.size>40*1024*1024))throw Error('Choose JSONL files under 40 MB each.');
+  const expected=[encoder.encode(jsonl(b.train)),encoder.encode(jsonl(b.ev))];
+  if(expected.some(x=>x.length>40*1024*1024))throw Error('This project exceeds the 40 MB per file comparison limit.');
+  s.textContent='Comparing files on this device…';
+  const matches=[];
+  for(const [i,f] of files.entries()){
+   if(!stillCurrent())return;
+   if(f.size!==expected[i].length){matches.push(false);continue;}
+   const [actual,wanted]=await Promise.all([f.arrayBuffer().then(digest),digest(expected[i])]);
+   matches.push(actual===wanted);
+  }
+  if(!stillCurrent())return;
+  s.textContent=matches.every(Boolean)?'Both files match this project exactly.':(matches[0]?'Training matches.':'Training does not match.')+' '+(matches[1]?'Evaluation matches.':'Evaluation does not match.')+' Check the selected file and project version.';
+ }catch(error){if(stillCurrent())s.textContent=error.message;}finally{
+  state.verifying=false;const now=build();$('verify-files').disabled=!!now.conflicts.length||!now.train.length||!now.ev.length;
+ }
+});
+const crcTable=Uint32Array.from({length:256},(_,i)=>{let n=i;for(let j=0;j<8;j++)n=(n>>>1)^((n&1)?0xedb88320:0);return n>>>0;});
+const snapshotSchema='recordline.dataset-snapshot.v1';
+const snapshotNames=['train.jsonl','eval.jsonl','manifest.json'];
+const maxSnapshotBytes=40*1024*1024;
+const hashPattern=/^[a-f0-9]{64}$/u;
+const snapshotId=(train,evaluation)=>digest(encoder.encode(snapshotSchema+'\ntrain.jsonl:'+train+'\neval.jsonl:'+evaluation+'\n'));
+function crc32(data){
+ let crc=0xffffffff;
+ for(const b of data)crc=(crc>>>8)^crcTable[(crc^b)&255];
+ return (crc^0xffffffff)>>>0;
+}
+function readSnapshotZip(buf){
+ const bad=()=>{throw Error('Choose an intact ZIP exported by Recordline. Extracted or repacked files are not supported here.');};
+ const bytes=new Uint8Array(buf),d=new DataView(buf),end=bytes.length-22;
+ if(end<0||bytes.length>maxSnapshotBytes+4096)bad();
+ const u16=i=>d.getUint16(i,true),u32=i=>d.getUint32(i,true);
+ if(u32(end)!==0x06054b50||u16(end+4)||u16(end+6)||u16(end+8)!==3||u16(end+10)!==3||u16(end+20))bad();
+ const table=u32(end+16),length=u32(end+12);
+ if(table> end||table+length!==end)bad();
+ const files=Object.create(null);let local=0,central=table;
+ const nameMatches=(start,name)=>[...name].every((c,i)=>bytes[start+i]===c.charCodeAt(0));
+ for(const name of snapshotNames){
+  const n=name.length;
+  if(local+30+n>table||central+46+n>end)bad();
+  if(u32(local)!==0x04034b50||u16(local+6)||u16(local+8)||u16(local+26)!==n||u16(local+28)||!nameMatches(local+30,name))bad();
+  if(u32(central)!==0x02014b50||u16(central+8)||u16(central+10)||u16(central+28)!==n||u16(central+30)||u16(central+32)||u16(central+34)||u32(central+42)!==local||!nameMatches(central+46,name))bad();
+  const crc=u32(local+14),size=u32(local+18),start=local+30+n;
+  if(!size||size>table-start||u32(local+22)!==size||u32(central+16)!==crc||u32(central+20)!==size||u32(central+24)!==size)bad();
+  if(name==='manifest.json'&&size>4096)bad();
+  const item=bytes.subarray(start,start+size);
+  if(crc32(item)!==crc)throw Error('ZIP data is damaged: '+name+'.');
+  files[name]=item;local=start+size;central+=46+n;
+ }
+ if(local!==table||central!==end||files['train.jsonl'].length+files['eval.jsonl'].length>maxSnapshotBytes)bad();
+ return files;
+}
+async function inspectSnapshot(buf){
+ const files=readSnapshotZip(buf);
+ let manifest;
+ try{manifest=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(files['manifest.json']));}catch{throw Error('The ZIP manifest could not be read.');}
+ if(manifest?.schema!==snapshotSchema||manifest.algorithm!=='sha256'||typeof manifest.snapshot_id!=='string'||!hashPattern.test(manifest.snapshot_id))throw Error('Not a supported Recordline snapshot manifest.');
+ const hashes=[],counts=[];
+ for(const name of snapshotNames.slice(0,2)){
+  const declared=manifest.files?.[name],b=files[name];let lines=0;
+  for(const x of b)if(x===10)lines++;
+  if(!declared||!Number.isSafeInteger(declared.rows)||declared.rows<1||declared.rows!==lines||b[b.length-1]!==10||declared.bytes!==b.length)throw Error('File size or row count does not match: '+name+'.');
+  const hash=await digest(b);
+  if(declared.sha256!==hash)throw Error('Checksum does not match: '+name+'.');
+  hashes.push(hash);counts.push(lines);
+ }
+ const id=await snapshotId(...hashes);
+ if(id!==manifest.snapshot_id)throw Error('The snapshot ID does not match these files.');
+ return {id,counts};
+}
+const zipStatus=$('zip-status'),zipId=$('zip-id');
+function clearZipResult(){zipStatus.textContent='';zipId.textContent='';zipId.hidden=true;}
+for(const id of ['verify-archive','expected-snapshot'])$(id).addEventListener('input',clearZipResult);
+$('verify-zip-form').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const file=$('verify-archive').files[0],expected=$('expected-snapshot').value.trim().toLowerCase(),button=$('check-archive');
+ if(!file||button.disabled)return;
+ const current=()=>file===$('verify-archive').files[0]&&expected===$('expected-snapshot').value.trim().toLowerCase();
+ clearZipResult();button.disabled=true;
+ try{
+  if(!globalThis.crypto?.subtle)throw Error('Use HTTPS or a compatible offline browser to verify a ZIP.');
+  if(expected&&!hashPattern.test(expected))throw Error('Enter the full 64-character snapshot ID or leave it blank.');
+  if(file.size>maxSnapshotBytes+4096)throw Error('Choose a Recordline ZIP under 40 MB plus its manifest.');
+  const result=await inspectSnapshot(await file.arrayBuffer());if(!current())return;
+  zipId.textContent=result.id;zipId.hidden=false;
+  zipStatus.textContent=expected&&expected!==result.id?'The ZIP matches its own manifest, but not the expected snapshot ID.':
+   (expected?'ZIP matches the expected snapshot.':'ZIP matches its manifest.')+' '+result.counts[0]+' training · '+result.counts[1]+' evaluation.';
+ }catch(error){if(current())zipStatus.textContent=error.message;}finally{button.disabled=false;}
+});
+function zipStore(files){
+ const local=[],central=[];let offset=0,centralSize=0;
+ const bytes=(length,fields)=>{const a=new Uint8Array(length),d=new DataView(a.buffer);for(const [size,i,n] of fields)size===2?d.setUint16(i,n,true):d.setUint32(i,n,true);return a;};
+ for(const [name,data] of files){
+  const filename=encoder.encode(name),crc=crc32(data);
+  const n=filename.length, len=data.length;
+  local.push(bytes(30,[[4,0,0x04034b50],[2,4,20],[2,12,33],[4,14,crc],[4,18,len],[4,22,len],[2,26,n]]),filename,data);
+  central.push(bytes(46,[[4,0,0x02014b50],[2,4,20],[2,6,20],[2,14,33],[4,16,crc],[4,20,len],[4,24,len],[2,28,n],[4,42,offset]]),filename);
+  offset+=30+n+len;centralSize+=46+n;
+ }
+ return new Blob([...local,...central,bytes(22,[[4,0,0x06054b50],[2,8,files.length],[2,10,files.length],[4,12,centralSize],[4,16,offset]])],{type:'application/zip'});
+}
+
+let creditSnapshot=null,creditReferences=[];
+function refreshCreditButton(){
+ $('credit-download').disabled=!creditSnapshot||!$('credit-text').value.trim()||!$('credit-allow').checked;
+}
+function resetCredits(){
+ creditSnapshot=null;creditReferences=[];$('credit-text').value='';$('credit-allow').checked=false;
+ $('credits-fields').disabled=true;$('credit-links').hidden=true;
+ $('credits-help').textContent='Freeze a ZIP first. Then write the public credits to send alongside it, not inside it.';
+ refreshCreditButton();
+}
+function allowCredits(id,b){
+ creditSnapshot=id;const included=new Set([...b.train,...b.ev].map(x=>x.source_id));
+ creditReferences=[...new Set(state.items.filter(x=>x.kind==='public'&&included.has(x.id))
+   .map(x=>/^https:\/\/zenodo\.org\/records\/([1-9][0-9]{0,15})\/?$/u.exec(x.reference)?.[1])
+   .filter(Boolean))].map(id=>'https://zenodo.org/records/'+id);
+ $('credits-fields').disabled=false;$('credit-links').hidden=!creditReferences.length;
+ $('credits-help').textContent='Download only the text you review, with the snapshot ID. This is separate from the ZIP.';
+ refreshCreditButton();
+}
+$('credit-text').oninput=()=>{$('credit-allow').checked=false;refreshCreditButton();};
+$('credit-allow').onchange=refreshCreditButton;
+$('credit-links').onclick=()=>{
+ if(!creditSnapshot)return;
+ const text=$('credit-text');const additions=creditReferences.filter(ref=>!text.value.split(/\r?\n/u).includes(ref)).join('\n');
+ if(!additions)return;
+ const next=(text.value.trimEnd()?text.value.trimEnd()+'\n\n':'')+additions;
+ if(next.length>text.maxLength)return;
+ text.value=next;text.dispatchEvent(new Event('input'));text.focus();
+};
+$('credit-download').onclick=()=>{
+ if($('credit-download').disabled||!creditSnapshot)return;
+ download('recordline-credits-'+creditSnapshot.slice(0,12)+'.txt',
+ 'Recordline source credits\nSnapshot ID: '+creditSnapshot+'\n\n'+$('credit-text').value.trim()+'\n');
+};
+$('snapshot').onclick=async()=>{
+ if(state.freezing)return;
+ const b=build();if(b.conflicts.length||!b.train.length||!b.ev.length)return;
+ const revision=state.revision,s=$('snapshot-status');state.freezing=true;$('snapshot').disabled=true;
+ try{
+  if(!globalThis.crypto?.subtle)throw Error('Use HTTPS or open the offline kit in a compatible browser to freeze files.');
+  const train=encoder.encode(jsonl(b.train)),evaluation=encoder.encode(jsonl(b.ev));
+  if(train.length+evaluation.length>maxSnapshotBytes)throw Error('The ZIP limit is 40 MB. Download each JSONL file separately instead.');
+  s.textContent='Calculating the snapshot…';
+  const [a,e]=await Promise.all([digest(train),digest(evaluation)]);
+  const schema=snapshotSchema;
+  const id=await snapshotId(a,e);
+  if(state.revision!==revision)throw Error('Sources changed before the download. Freeze the updated dataset again.');
+  const manifest={schema,snapshot_id:id,algorithm:'sha256',files:{
+   'train.jsonl':{rows:b.train.length,bytes:train.length,sha256:a},
+   'eval.jsonl':{rows:b.ev.length,bytes:evaluation.length,sha256:e}
+  }};
+  download('recordline-dataset-'+id.slice(0,12)+'.zip',zipStore([['train.jsonl',train],['eval.jsonl',evaluation],['manifest.json',encoder.encode(JSON.stringify(manifest,null,2)+'\n')]]));
+  s.textContent='Snapshot saved. Share this full ID separately to verify the version:';
+  $('snapshot-full-id').textContent=id;$('snapshot-full-id').hidden=false;allowCredits(id,b);
+ }catch(error){s.textContent=error.message;}finally{
+  state.freezing=false;const now=build();$('snapshot').disabled=!!now.conflicts.length||!now.train.length||!now.ev.length;
+ }
+};
+for(const op of ['bundle','train','eval'])$(op).addEventListener('click',()=>{
+ const b=build();if(b.conflicts.length||!b.train.length||!b.ev.length)return;
+ if(op==='bundle'){download('recordline-dataset-project.json',JSON.stringify({schema:'recordline.dataset-project.v1',sources:state.items.map(({rows,demo,excludedRows,...meta})=>({...meta,records:rows.length,...(excludedRows?{excluded_example_numbers:excludedRows.map(i=>i+1)}:{})})),train:b.train,evaluation:b.ev},null,2)+'\n');return;}
+ const out=op==='train'?b.train:b.ev;download(op+'.jsonl',jsonl(out));
+});
+let pendingHandoff=null;
+const handoffStatus=text=>{$('handoff-status').textContent=text;};
+function resetHandoff(){
+ pendingHandoff=null;$('handoff-rights').checked=false;$('handoff-confirm').hidden=true;
+}
+function validateHandoff(d){
+ if(!d||d.schema!=='recordline.source-handoff.v1'||!Array.isArray(d.sources)||!d.sources.length||d.sources.length>120)
+  throw Error('Choose a Recordline project handoff, not a saved draft.');
+ const next=[];let total=0;
+ const clean=(v,max)=>typeof v==='string'&&v.length<=max;
+ for(const x of d.sources){
+  if(!x||!['own','public','synthetic'].includes(x.kind)||!['train','eval'].includes(x.purpose)
+   ||!clean(x.label,80)||!x.label.trim()||!clean(x.group,80)||!splitKey(x.group)
+   ||!clean(x.reference,220)||!clean(x.license,140)||(x.kind==='public'&&!x.license.trim())
+   ||!Array.isArray(x.rows)||!x.rows.length||x.rows.length>240)
+   throw Error('A source has missing or invalid details.');
+  total+=x.rows.length;if(total>540)throw Error('The handoff has too many examples.');
+  if(groupConflict(next,x))throw Error('A group in the handoff appears in both sets.');
+  const rows=parse(x.rows.map(row=>JSON.stringify(row)).join('\n'));
+  next.push({kind:x.kind,purpose:x.purpose,label:x.label,group:x.group,reference:x.reference,license:x.license,rows});
+ }
+ return next;
+}
+$('handoff-file').onchange=()=>{resetHandoff();handoffStatus('');};
+$('handoff-inspect').onclick=async()=>{
+ const input=$('handoff-file'),file=input.files[0],button=$('handoff-inspect');
+ if(!file){handoffStatus('Choose a handoff file first.');return;}
+ resetHandoff();button.disabled=true;
+ try{
+  if(file.size>2*1024*1024)throw Error('Handoffs are limited to 2 MB.');
+  const staged=validateHandoff(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer())));
+  if(file!==input.files[0])return;
+  pendingHandoff=staged;
+  const n=kind=>staged.filter(x=>x.purpose===kind).reduce((a,x)=>a+x.rows.length,0);
+  $('handoff-confirm').hidden=false;
+  handoffStatus(staged.length+' sources checked: '+n('train')+' training and '+n('eval')+' evaluation examples. Nothing added yet.');
+ }catch(error){if(file===input.files[0])handoffStatus('Could not inspect handoff. No sources added. '+error.message);}
+ finally{button.disabled=false;}
+};
+$('handoff-add').onclick=()=>{
+ if(!pendingHandoff||!$('handoff-rights').checked){handoffStatus('Confirm permission first. Nothing added.');return;}
+ const batch=pendingHandoff,names=new Set(state.items.map(x=>splitKey(x.group)));
+ if(batch.some(x=>names.has(splitKey(x.group)))){
+  handoffStatus('This project already has a group from the handoff. No sources added. Review the existing group first.');return;
+ }
+ if(state.items.length+batch.length>MAX_SOURCES){
+  handoffStatus('The combined project would exceed the 250-source limit. No sources added.');return;
+ }
+ for(const source of batch)add({...source,permission_declared:true});
+ resetHandoff();$('handoff-file').value='';render();handoffStatus(batch.length+' sources added without replacing any existing sources. Check project warnings before exporting.');
+};
+if(location.hash==='#add-batch')$('add-batch').open=true;
+if(location.protocol!=='file:'){
+ $('discovery-link').href='/tools/find-data/';$('discovery-next').hidden=false;
+ const q=new URLSearchParams(location.hash.slice(1)), id=q.get('hf')||'', rev=q.get('rev')||'', z=q.get('zenodo')||'';
+ let sourceName='',sourceRef='';
+ if(q.size===1&&q.has('zenodo')&&/^[1-9][0-9]{0,15}$/u.test(z)){
+  sourceName='Zenodo record '+z;sourceRef='https://zenodo.org/records/'+z;
+ }else if(!q.has('zenodo')&&q.getAll('hf').length===1&&q.getAll('rev').length<=1&&/^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}(?:\/[A-Za-z0-9][A-Za-z0-9_.-]{0,95})?$/u.test(id)&&(!rev||/^[a-f0-9]{40}$/u.test(rev))){
+  sourceName=id;sourceRef='https://huggingface.co/datasets/'+id+(rev?'/tree/'+rev:'');
+ }
+ if(sourceRef){
+  $('kind').value='public';$('kind').dispatchEvent(new Event('change'));
+  $('label').value=sourceName.slice(0,80);$('reference').value=sourceRef.slice(0,220);
+  $('discovery-prefill').textContent='Source reference filled in. Enter the terms you verified and choose a reviewed JSONL file. No permission has been confirmed or files added.';
+ }
+}
+render();
+if(location.hash==='#fictional-practice')loadPractice();
+})();
+</script></body></html>

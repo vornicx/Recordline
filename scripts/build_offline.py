@@ -1,0 +1,49 @@
+"""Generate private offline browser files; no dependencies beyond Python."""
+from pathlib import Path
+import re, sys, zipfile
+
+ROOT=Path(__file__).resolve().parents[1]
+PAGES={
+ '/tools/images/':('tools/images/index.html','images.html'),
+ '/tools/create-data/':('tools/create-data/index.html','create-data.html'),
+ '/crear/':('crear/index.html','guided.html'),
+ '/tools/sources/':('tools/sources/index.html','sources.html'),
+ '/tools/prepare/':('tools/prepare/index.html','prepare.html'),
+ '/tools/model-lab/':('tools/model-lab/index.html','lab.html'),
+ '/tools/model-planner/':('tools/model-planner/index.html','planner.html')
+}
+paths={route:name for route,(_,name) in PAGES.items()}|{'/tools/':'START.html','/':'START.html'}
+START='''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recordline · Offline preview</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#101d35;background:#edf2f9;font:1rem/1.5 system-ui,sans-serif}
+main{width:min(54rem,100%);margin:auto;padding:clamp(1.25rem,6vw,4rem)}h1{font-size:clamp(2.4rem,8vw,5rem);line-height:1;margin:.3rem 0 1rem;letter-spacing:-.06em}kbd,small{font-family:monospace}
+.kicker{color:#0B3FA8;letter-spacing:.13em;text-transform:uppercase}ul{list-style:none;padding:0;border-top:1px solid #9faec7}li{border-bottom:1px solid #9faec7;padding:.75rem 0}li p{margin:0}a{color:#0B3FA8;text-underline-offset:.18em}a:focus-visible{outline:2px solid #0B3FA8;outline-offset:3px}
+</style><main><small class="kicker">Recordline / Offline preview</small><h1>Try it on your device.</h1>
+<p>Open one of these tools in a desktop browser. There’s no server, account, or installation. Use fictional data in this preview.</p>
+<ul>
+<li><a href="guided.html">Start with the guided project</a><p>Try a small Spanish support-ticket classifier. This is not a language model.</p></li>
+<li><a href="prepare.html#app">Prepare a dataset</a><p>Review and export training examples from messy files.</p></li>
+<li><a href="images.html">Prepare an image dataset</a><p>Label fictional images and export separate class folders.</p></li>
+<li><a href="create-data.html">Create a text dataset</a><p>Write examples or start with six editable fictional routing cases.</p></li>
+<li><a href="sources.html">Collect project sources</a><p>Keep material for training and evaluation separate.</p></li>
+<li><a href="lab.html">Open the Local Lab</a><p>Test or reload a classifier from the guided project.</p></li>
+<li><a href="planner.html">Check device requirements</a><p>Explore what your target device might run; no training jobs are started.</p></li>
+</ul><p>Reference links may need internet. The tools do not send your data. Save a draft before closing the original tab.</p></main></html>'''
+
+def build(target):
+    with zipfile.ZipFile(target,'x',compression=zipfile.ZIP_DEFLATED) as z:
+        z.writestr('START.html',START)
+        for src,filename in PAGES.values():
+            html=(ROOT/'public'/src).read_text(encoding='utf-8')
+            def replace(match):
+                route=match[2]
+                if route not in paths:
+                    raise ValueError(f'Offline route missing: {route}')
+                return match[1]+paths[route]+(match[3] or '')+'"'
+            html=re.sub(r'((?:href|src)=")(/[^"#]*)(#[^"]*)?"',replace,html)
+            z.writestr(filename,html)
+        z.writestr('OPEN-ME.txt','Extract all the files together. Open START.html in a desktop browser. Use fictional data only. No account or internet required for the tools.\n')
+
+if __name__=='__main__':
+    build(Path(sys.argv[1]))

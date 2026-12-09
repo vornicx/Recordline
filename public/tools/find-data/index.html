@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://huggingface.co https://zenodo.org; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><title>Find datasets · Recordline</title>
+<style>
+:root{color:#111b2d;background:#f7f6f1;font:16px/1.5 system-ui,sans-serif;--blue:#0b3fa8;--rule:#a2b3cd;--quiet:#445571}*{box-sizing:border-box}body{margin:0}header{border-bottom:1px solid var(--rule);padding:.8rem 0}main{padding:clamp(2rem,7vw,5rem) 0}.wrap{max-width:980px;width:calc(100% - 36px);margin:auto}a{color:var(--blue)}header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px}.mono{font:.76rem ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em}h1{font-size:clamp(2.6rem,8vw,5.6rem);line-height:.95;letter-spacing:-.08em;margin:.4rem 0 1rem}h2{font-size:1.55rem;letter-spacing:-.05em}h3{font-size:1.1rem;margin:0;overflow-wrap:anywhere}p{margin:.5rem 0 .9rem}.lead{max-width:58ch}.muted{color:var(--quiet)}form{background:#fff;border:1px solid var(--rule);padding:clamp(.85rem,3vw,1.35rem)}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem}.span{grid-column:1/-1}.rail{display:flex;gap:.45rem 1rem;flex-wrap:wrap;align-items:center;margin-top:.7rem}label{display:block;font-weight:650}input,select{width:100%;margin-top:.2rem;border:1px solid var(--rule);background:#fff;font:inherit;color:inherit;padding:.45rem;min-height:44px}button{border:1px solid var(--blue);background:var(--blue);color:#fff;font:inherit;font-weight:700;min-height:44px;padding:.55rem .85rem;cursor:pointer}button:disabled{opacity:.55}.results{list-style:none;padding:0}.results li{border-top:1px solid var(--rule);padding:1rem 0}.results a{display:inline-flex;align-items:center;min-height:44px}.note{border-left:3px solid #9a5a18;background:#fff2dc;padding:.65rem .8rem}.step{margin-top:1.5rem;padding-top:.5rem;border-top:1px solid var(--rule)}:focus-visible{outline:2px solid var(--blue);outline-offset:3px}@media(max-width:600px){.grid{grid-template-columns:1fr}}
+.goal-picker{margin:1.75rem 0 1.15rem;border-top:1px solid #9dafc8;padding:1rem 0 .1rem}.goal-picker h2{margin:.25rem 0}.goal-picker .quiet{color:#0b3fa8;background:#fff}.goal-picker .quiet:hover,.goal-picker .quiet:focus-visible{background:#eaf1ff}.goal-picker .mono{margin:0}.goal-picker #goal-note{border-left:3px solid #0b3fa8;padding:.35rem .65rem}
+.record-link{margin:.8rem 0 0}.record-link summary{cursor:pointer;min-height:44px;padding:.62rem .15rem;color:var(--blue);font-weight:680}.record-link form{margin-top:.25rem}.record-link #record-link-status{color:#8e4214}
+</style></head><body>
+<header><div class="wrap"><a href="/">Recordline</a><a href="/tools/">Tools →</a></div></header>
+<main class="wrap"><p class="mono">00 / Source discovery</p><h1>Find a dataset.</h1><p class="lead">Search Hugging Face for dataset cards or Zenodo for research datasets. Review the source and check its terms before using any files.</p>
+<section class="goal-picker" aria-labelledby="goal-title"><p class="mono">START WITH A GOAL</p><h2 id="goal-title">What should your model do?</h2>
+<p class="muted">Pick an example to set up a search. You can edit the filters before sending them.</p>
+<div class="rail" id="goal-options"><button type="button" class="quiet" data-goal="route">Sort support tickets</button><button type="button" class="quiet" data-goal="answer">Answer questions</button><button type="button" class="quiet" data-goal="summarize">Summarize articles</button></div>
+<p id="goal-note" class="muted" role="status" hidden></p></section>
+<form id="search-form"><div class="grid">
+<div class="span"><label for="provider">Where to search</label><select id="provider"><option value="hf">Hugging Face · dataset hub</option><option value="zenodo">Zenodo · research archive</option></select></div>
+<div class="span"><label for="keyword">What data do you need?</label><input id="keyword" type="search" maxlength="64" autocomplete="off" placeholder="e.g. support, product reviews, invoices" aria-describedby="connection"></div>
+<div data-hub-filter><label for="language">Language</label><select id="language"><option value="">Any language</option><option value="es">Spanish</option><option value="en">English</option><option value="pt">Portuguese</option><option value="fr">French</option><option value="de">German</option></select></div>
+<div data-hub-filter><label for="task">Task</label><select id="task"><option value="">Any task</option><option value="text-classification">Classify text</option><option value="question-answering">Answer questions</option><option value="text-generation">Generate text</option><option value="summarization">Summarize text</option><option value="translation">Translate text</option></select></div>
+<div data-hub-filter><label for="license">Declared license</label><select id="license"><option value="">Any tag, including missing</option><option value="cc0-1.0">CC0 1.0</option><option value="cc-by-4.0">CC BY 4.0</option><option value="apache-2.0">Apache 2.0</option><option value="mit">MIT</option></select></div>
+</div><div class="rail"><button id="submit" type="submit">Search datasets</button><button id="support-example" type="button">Search Spanish support example</button></div>
+<p class="muted" id="connection">Requires internet. Only search terms and filters go from your browser to Hugging Face. Do not enter private names, contact details or sample records. No files are sent or downloaded by the search.</p>
+</form>
+<details class="record-link" id="known-record"><summary>Already have a Zenodo link?</summary>
+<form id="record-link-form"><label for="record-url">Public Zenodo record link</label><input id="record-url" type="text" inputmode="url" autocomplete="off" spellcheck="false" maxlength="160" placeholder="https://zenodo.org/records/123456" aria-describedby="record-link-help record-link-status" required>
+<p class="muted" id="record-link-help">Adds the reference only. Review the license and choose your file in Project Sources.</p>
+<div class="rail"><button type="submit">Use this reference</button></div><p id="record-link-status" role="status" hidden></p></form></details>
+<section class="step" aria-labelledby="results-title"><h2 id="results-title">Dataset candidates</h2><p id="status" role="status">Search to see results. No request has been sent yet.</p><a href="#candidate-shortlist">View shortlist ↓</a><ol class="results" id="results"></ol></section>
+<section class="step" id="candidate-shortlist" aria-labelledby="shortlist-title"><p class="mono">LOCAL SHORTLIST</p><h2 id="shortlist-title" tabindex="-1">Shortlisted datasets</h2><p class="muted">Keep up to 20 public dataset references for comparison in this browser. A saved reference is not an approved source. No dataset rows, search terms or files are stored here.</p><p id="shortlist-status" role="status"></p><ol class="results" id="shortlist"></ol></section>
+<section class="step" id="routing-starter" aria-labelledby="starter-title"><p class="mono">STARTER / SPANISH TEXT ROUTING</p><h2 id="starter-title">Get a small, ready-to-review dataset.</h2><p>Use fictional e-commerce tickets to test which queue a message belongs in. This starter is for routing, not writing support replies or measuring production quality.</p><p>Source: <a href="https://huggingface.co/datasets/neurocheckout-ai/synthetic-ecommerce-support-intents/blob/9348de8280f3dc75537cdd1e9fb61e23a6efec0a/README.md" target="_blank" rel="noopener noreferrer">NeuroCheckout’s synthetic support dataset, pinned card</a>. The author declares <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Keep attribution if reusing the files.</p><label><input id="starter-rights" type="checkbox" style="width:auto;min-height:auto"> I checked the terms and can use this sample for my task.</label><div class="rail"><button id="starter-load" type="button">Prepare the sample</button></div><p id="starter-status" role="status">No sample has been downloaded.</p><div id="starter-downloads" hidden><div class="rail"><button id="starter-train" type="button">Training JSONL</button><button id="starter-test" type="button">Evaluation JSONL</button><button id="starter-credit" type="button">Attribution and source record</button><button id="starter-handoff" type="button">Download project handoff</button></div><p>The publisher’s train and test splits stay separate. Review each before using it. <a id="starter-next" href="/tools/sources/">Record this source in Project Sources</a>.</p></div></section>
+<section class="step" aria-labelledby="no-match-title"><h2 id="no-match-title">No dataset fits your task?</h2><p>Write examples from scratch or start with editable fictional support templates. Review each example before exporting separate training and evaluation files.</p><div class="rail"><a href="/tools/create-data/">Create a text dataset →</a><a href="/tools/images/">Prepare an image dataset →</a></div></section><section class="step" aria-labelledby="next-title"><h2 id="next-title">From a result to your project</h2><ol><li>Read the dataset card and license. A public result or a license tag is not proof of permission, privacy or fit.</li><li>Open the files and download the subset you need, if you have permission. This preview is for fictional examples only.</li><li>Use <a href="/tools/prepare/#app">Dataset Prep</a> for CSV, TSV, text or messages, then go to <a href="/tools/sources/">Project Sources</a> for reviewed chat JSONL. A dataset can have a different schema or may need preparation outside Recordline.</li></ol></section>
+</main><script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const datasetId=/^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}(?:\/[A-Za-z0-9][A-Za-z0-9_.-]{0,95})?$/u;
+const pin=/^[a-f0-9]{40}$/u;
+const publicTag=/^[a-z0-9][a-z0-9_.-]{0,45}$/u;
+const tagValues=(tags,prefix)=>[...new Set(tags.filter(x=>typeof x==='string'&&x.startsWith(prefix+':')).map(x=>x.slice(prefix.length+1)).filter(x=>publicTag.test(x)))];
+const hf='https://huggingface.co',zenodo='https://zenodo.org';
+const zenodoId=/^[1-9][0-9]{0,15}$/u;
+const recordInput=$('record-url'),recordLinkStatus=$('record-link-status');
+recordInput.addEventListener('input',()=>{
+ recordInput.removeAttribute('aria-invalid');recordLinkStatus.hidden=true;recordLinkStatus.textContent='';
+});
+$('record-link-form').addEventListener('submit',event=>{
+ event.preventDefault();
+ const match=/^https:\/\/zenodo\.org\/records\/([1-9][0-9]{0,15})\/?$/u.exec(recordInput.value.trim());
+ if(!match){
+  recordInput.setAttribute('aria-invalid','true');
+  recordLinkStatus.hidden=false;recordLinkStatus.textContent='Paste a link like https://zenodo.org/records/123456, without extra text.';
+  recordInput.focus();return;
+ }
+ window.location.assign('/tools/sources/#zenodo='+match[1]);
+});
+
+let pending=null,run=0;
+function element(tag,value,cls){const node=document.createElement(tag);node.textContent=value;if(cls)node.className=cls;return node;}
+function link(text,href,external){const a=element('a',text);a.href=href;if(external){a.target='_blank';a.rel='noopener noreferrer';}return a;}
+const shortlistKey='recordline.public-dataset-shortlist.v1',shortlistLimit=20;
+const shortlistId=d=>d.provider==='zenodo'?'zenodo:'+d.id:d.id+'@'+(d.sha||'unversioned');
+const keepTags=(value,max)=>Array.isArray(value)?[...new Set(value.filter(x=>typeof x==='string'&&publicTag.test(x)))].slice(0,max):[];
+function safeCandidate(value){
+ if(value?.provider==='zenodo'){
+  if(typeof value.id!=='string'||!zenodoId.test(value.id))return null;
+  const title=typeof value.title==='string'?value.title.replace(/[\p{Cc}\p{Cf}]/gu,' ').trim().slice(0,200):'';
+  return {provider:'zenodo',id:value.id,title,licenses:keepTags(value.licenses,1)};
+ }
+ if(!value||typeof value.id!=='string'||!datasetId.test(value.id)||/(^|\/)\.{1,2}($|\/)/u.test(value.id))return null;
+ return {id:value.id,sha:typeof value.sha==='string'&&pin.test(value.sha)?value.sha:'',licenses:keepTags(value.licenses,4),languages:keepTags(value.languages,6),tasks:keepTags(value.tasks,4)};
+}
+let storageOK=true,shortlisted=[];
+try{
+ const raw=localStorage.getItem(shortlistKey);
+ if(raw&&raw.length<=50000){
+  let decoded;
+  try{decoded=JSON.parse(raw);}catch{}
+  if(Array.isArray(decoded)){
+   const seen=new Set();
+   for(const entry of decoded.slice(0,shortlistLimit)){
+    const candidate=safeCandidate(entry);
+    if(candidate&&!seen.has(shortlistId(candidate))){seen.add(shortlistId(candidate));shortlisted.push(candidate);}
+   }
+  }
+ }
+}catch{storageOK=false;}
+function writeShortlist(){
+ try{localStorage.setItem(shortlistKey,JSON.stringify(shortlisted));storageOK=true;}
+ catch{storageOK=false;}
+}
+const hasCandidate=d=>shortlisted.some(x=>shortlistId(x)===shortlistId(d));
+function renderShortlist(extra=''){
+ const list=$('shortlist');list.replaceChildren(...shortlisted.map(d=>showDataset(d,true)));
+ const count=shortlisted.length?shortlisted.length+' of '+shortlistLimit+' references saved.':'No datasets shortlisted yet.';
+ $('shortlist-status').textContent=[extra,count,storageOK?'':'This browser could not save the shortlist. Changes last only until you leave the page.'].filter(Boolean).join(' ');
+ for(const button of $('results').querySelectorAll('[data-candidate-key]'))button.setAttribute('aria-pressed',String(shortlisted.some(d=>shortlistId(d)===button.dataset.candidateKey)));
+}
+function shortlistButton(d,inShortlist){
+ const button=element('button',inShortlist?'Remove from shortlist':'Shortlist');
+ button.type='button';
+ const label=d.provider==='zenodo'?'Zenodo record '+d.id:d.id+(d.sha?' at revision '+d.sha.slice(0,8):'');
+ button.setAttribute('aria-label',(inShortlist?'Remove ':'Shortlist ')+label);
+ if(!inShortlist){
+  button.dataset.candidateKey=shortlistId(d);
+  button.setAttribute('aria-pressed',String(hasCandidate(d)));
+ }
+ button.onclick=()=>{
+  const existing=hasCandidate(d);
+  if(!existing&&shortlisted.length===shortlistLimit){renderShortlist('Remove a reference before shortlisting another.');return;}
+  if(existing)shortlisted=shortlisted.filter(x=>shortlistId(x)!==shortlistId(d));
+  else shortlisted=[d,...shortlisted];
+  writeShortlist();
+  renderShortlist(existing?'Reference removed.':'Reference added.');
+  if(inShortlist)$('shortlist-title').focus();
+ };
+ return button;
+}
+function showDataset(d,inShortlist=false){
+ const row=document.createElement('li');
+ if(d.provider==='zenodo'){
+  row.append(element('h3',d.title||'Zenodo record '+d.id));
+  row.append(element('p','Zenodo · record '+d.id,'muted mono'));
+  row.append(element('p','Declared license: '+(d.licenses[0]||'not listed')+' · Use permission: not verified.',d.licenses.length?'muted':'note'));
+  const actions=document.createElement('div');actions.className='rail';
+  actions.append(link('Read Zenodo record',zenodo+'/records/'+d.id,true),link('Record this source','/tools/sources/#zenodo='+d.id,false),shortlistButton(d,inShortlist));
+  row.append(actions);return row;
+ }
+ row.append(element('h3',d.id));
+ const known=d.licenses.length>0;
+ row.append(element('p','Declared license: '+(known?d.licenses.join(', '):'not listed')+' · Use permission: not verified.',known?'muted':'note'));
+ row.append(element('p','Language: '+(d.languages.join(', ')||'not listed')+' · Task: '+(d.tasks.join(', ')||'not listed'),'muted mono'));
+ const registry=hf+'/datasets/'+d.id.split('/').map(encodeURIComponent).join('/');
+ const ref=d.sha?registry+'/tree/'+d.sha:registry+'/tree/main';
+ const links=document.createElement('div');links.className='rail';
+ links.append(link('Read dataset card',registry,true),link(d.sha?'Browse files at this revision':'Browse available files',ref,true));
+ const next=new URLSearchParams({hf:d.id});if(d.sha)next.set('rev',d.sha);
+ links.append(link('Record this source', '/tools/sources/#'+next.toString(),false));
+ links.append(shortlistButton(d,inShortlist));
+ if(inShortlist)row.append(element('p',d.sha?'Saved file revision: '+d.sha.slice(0,12):'No fixed revision was supplied by the registry.','muted'));
+ row.append(links);return row;
+}
+renderShortlist();
+const goals={
+ route:{topic:'support',task:'text-classification',guide:'Look for a support message paired with a label such as billing or shipping. Review who assigned the labels.'},
+ answer:{topic:'squad',task:'question-answering',guide:'SQuAD is an example search term. Look for a question paired with a verified answer and, where needed, a source passage. Change the topic to search for your own subject.'},
+ summarize:{topic:'news',task:'summarization',guide:'Look for each original article paired with a summary. Check the rights to both, not just the dataset card’s license tag.'}
+};
+$('goal-options').addEventListener('click',event=>{
+ const button=event.target.closest('button[data-goal]');
+ if(!button||!Object.hasOwn(goals,button.dataset.goal))return;
+ const goal=goals[button.dataset.goal];
+ if($('provider').value!=='hf'){$('provider').value='hf';$('provider').dispatchEvent(new Event('change'));}
+ $('keyword').value=goal.topic;
+ $('task').value=goal.task;
+ $('goal-note').textContent=goal.guide+' Language and license filters are unchanged. Search when ready.';
+ $('goal-note').hidden=false;
+});
+const hfDisclosure=$('connection').textContent;
+function syncProvider(){
+ const archive=$('provider').value==='zenodo';
+ for(const field of document.querySelectorAll('[data-hub-filter]')){
+  field.hidden=archive;field.querySelector('select').disabled=archive;
+ }
+ $('support-example').hidden=archive;
+ $('connection').textContent=archive?'Requires internet. Only the topic goes from your browser to Zenodo. Do not enter private names, contact details or sample records. Search shows open dataset descriptions; no files are sent or downloaded.':hfDisclosure;
+}
+$('provider').addEventListener('change',()=>{
+ ++run;if(pending)pending.abort();pending=null;$('submit').disabled=false;
+ $('results').replaceChildren();$('status').textContent='Ready to search '+($('provider').value==='zenodo'?'Zenodo':'Hugging Face')+'.';
+ $('goal-note').hidden=true;syncProvider();
+});
+syncProvider();
+$('support-example').onclick=()=>{$('keyword').value='support';$('language').value='es';$('task').value='text-classification';$('license').value='';$('search-form').requestSubmit();};
+$('search-form').onsubmit=async event=>{
+ event.preventDefault();
+ const q=$('keyword').value.trim(),language=$('language').value,task=$('task').value,license=$('license').value,list=$('results'),status=$('status');
+ const archive=$('provider').value==='zenodo',provider=archive?'Zenodo':'Hugging Face';
+ const job=++run;
+ if(pending)pending.abort();pending=null;list.replaceChildren();$('submit').disabled=false;
+ if(archive&&!q){status.textContent='Enter a research topic first.';return;}
+ if(!archive&&!q&&!language&&!task&&!license){status.textContent='Enter a topic or choose a filter first.';return;}
+ if(q.length>64||q&&!/^[\p{L}\p{N} _.-]+$/u.test(q)||/\d{6}/u.test(q)){status.textContent='Try a short topic such as support. Do not enter contact details, links or records.';return;}
+ const url=new URL(archive?'/api/records':'/api/datasets',archive?zenodo:hf);
+ if(archive){url.searchParams.set('q',q);url.searchParams.set('type','dataset');url.searchParams.set('size','8');}
+ else{url.searchParams.set('full','true');url.searchParams.set('limit','16');if(q)url.searchParams.set('search',q);}
+ const filters=[['language',language],['task_categories',task],['license',license]].filter(([,v])=>v);
+ if(!archive)for(const [k,v] of filters)url.searchParams.append('filter',k+':'+v);
+ pending=new AbortController();const signal=pending.signal;
+ const timer=setTimeout(()=>{if(job===run&&pending)pending.abort();},12000);
+ $('submit').disabled=true;status.textContent='Searching '+provider+'…';
+ try{
+  const response=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal});
+  if(job!==run)return;
+  if(response.status===429){status.textContent=provider+' is limiting requests. Wait a little and try again.';return;}
+  if(!response.ok)throw Error('hub');
+  const payload=await response.json();
+  const data=archive?payload?.hits?.hits:payload;
+  if(!Array.isArray(data))throw Error('unexpected search response');
+  if(job!==run)return;
+  const seen=new Set(),shown=[];
+  for(const item of data.slice(0,archive?8:16)){
+   if(archive){
+    const meta=item?.metadata;
+    if(meta?.resource_type?.type!=='dataset'||meta.access_right!=='open'||!Number.isSafeInteger(item.id)||seen.has(item.id))continue;
+    const candidate=safeCandidate({provider:'zenodo',id:String(item.id),title:meta.title,licenses:[meta.license?.id]});
+    if(candidate){seen.add(item.id);shown.push(candidate);}
+    continue;
+   }
+   if(!item||item.gated!==false||item.private!==false||item.disabled===true||typeof item.id!=='string'||!datasetId.test(item.id)||seen.has(item.id)||/(^|\/)\.{1,2}($|\/)/u.test(item.id))continue;
+   const tags=Array.isArray(item.tags)?item.tags:[];
+   if(filters.some(([k,v])=>!tagValues(tags,k).includes(v)))continue;
+   seen.add(item.id);shown.push({id:item.id,sha:typeof item.sha==='string'&&pin.test(item.sha)?item.sha:'',licenses:tagValues(tags,'license').slice(0,4),languages:tagValues(tags,'language').slice(0,6),tasks:tagValues(tags,'task_categories').slice(0,4)});
+  }
+  for(const row of shown)list.append(showDataset(row));
+  status.textContent=shown.length?shown.length+' public candidate'+(shown.length===1?'':'s')+' shown. Review the '+(archive?'record':'card')+' before choosing a file.':archive?'No open datasets in this result page. Try a different topic.':'No public matches in this search. Try a broader topic or remove a filter.';
+ }catch(error){if(job===run)status.textContent='Could not reach '+provider+'. Check your connection and try again.';}
+ finally{clearTimeout(timer);if(job===run){pending=null;$('submit').disabled=false;}}
+};
+const starter={
+ id:'neurocheckout-ai/synthetic-ecommerce-support-intents',
+ revision:'9348de8280f3dc75537cdd1e9fb61e23a6efec0a',
+ license:'CC BY 4.0',
+ sha:{train:'a9c130e85720ddaef978cdeae1990d2a96e3d60054f4840b57614cf6d9b41728',test:'748510f8176c7d4e50cad851d439302c161eb98a8d83b2ec7c25f2c4b247bceb'}
+};
+const routeLabels=new Set(['product_support','priority_escalation','sales_assistance','billing_returns','logistics']);
+const sourceURL=hf+'/datasets/'+starter.id;
+$('starter-next').href='/tools/sources/#add-batch';$('starter-next').textContent='Combine this starter with your other sources';
+const stamp=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+const key=t=>t.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}_]+/gu)?.join(' ')||'';
+let starterPair=null,starterBusy=false;
+function starterRows(bytes,split){
+ const body=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+ const seen=new Set(),counts=new Map(),output=[];
+ for(const raw of body.split(/\r?\n/u).filter(Boolean)){
+  const r=JSON.parse(raw);
+  if(r.synthetic!==true)throw Error('Sample structure did not match.');
+  if(r.language!=='es')continue;
+  const text=typeof r.text==='string'?r.text.trim():'',norm=key(text);
+  if(!norm||text.length>360||/[＠@]|(?:\p{Nd}[ .()+\s-]*){8}/u.test(text.normalize('NFKC'))||seen.has(norm)||!routeLabels.has(r.expected_route))throw Error('A row did not pass the sample checks.');
+  seen.add(norm);counts.set(r.expected_route,(counts.get(r.expected_route)||0)+1);
+  output.push({messages:[{role:'user',content:text},{role:'assistant',content:r.expected_route}]});
+ }
+ const perLabel=split==='train'?6:2;
+ if(output.length!==5*perLabel||[...routeLabels].some(x=>counts.get(x)!==perLabel))throw Error('The sample size differs from the checked source.');
+ return {output,seen};
+}
+$('starter-rights').onchange=()=>{
+ if(!$('starter-rights').checked){starterPair=null;$('starter-downloads').hidden=true;$('starter-status').textContent='Sample downloads disabled until you confirm permission.';}
+};
+$('starter-load').onclick=async()=>{
+ if(starterBusy)return;
+ const status=$('starter-status');
+ if(!$('starter-rights').checked){status.textContent='Confirm you checked the terms before getting the sample.';return;}
+ if(!globalThis.crypto?.subtle){status.textContent='File verification requires a compatible browser on HTTPS.';return;}
+ starterPair=null;$('starter-downloads').hidden=true;starterBusy=true;$('starter-load').disabled=true;
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
+ status.textContent='Fetching the two pinned source files directly from Hugging Face…';
+ try{
+  const parts=await Promise.all(['train','test'].map(async split=>{
+   const url=sourceURL+'/raw/'+starter.revision+'/data/'+split+'.jsonl';
+   const response=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:controller.signal});
+   if(!response.ok)throw Error('The source could not be reached. Try again or open its dataset card.');
+   const bytes=await response.arrayBuffer();
+   if(bytes.byteLength>150000||await stamp(bytes)!==starter.sha[split])throw Error('The downloaded file did not match the pinned source. Nothing was prepared.');
+   return starterRows(bytes,split);
+  }));
+  if(!$('starter-rights').checked){status.textContent='Permission confirmation was removed. Nothing was prepared.';return;}
+  if([...parts[0].seen].some(q=>parts[1].seen.has(q)))throw Error('The source splits contain the same question.');
+  starterPair={train:parts[0].output,test:parts[1].output};$('starter-downloads').hidden=false;
+  status.textContent='30 training examples and 10 separate evaluation examples ready. The original source files and their checksums matched.';
+ }catch(error){status.textContent=error.name==='AbortError'?'The source did not respond in time. Try again or open the dataset card.':error.message;}
+ finally{clearTimeout(timer);controller.abort();starterBusy=false;$('starter-load').disabled=false;}
+};
+function saveStarter(name,body,type){
+ const url=URL.createObjectURL(new Blob([body],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+for(const split of ['train','test'])$('starter-'+split).onclick=()=>{
+ if(starterPair&&$('starter-rights').checked)saveStarter('neurocheckout-routing-es-'+(split==='train'?'train':'eval')+'.jsonl',starterPair[split].map(x=>JSON.stringify(x)).join('\n')+'\n','application/x-ndjson');
+};
+$('starter-handoff').onclick=()=>{
+ if(!starterPair||!$('starter-rights').checked)return;
+ const sources=['train','test'].map(split=>({
+  kind:'public',label:'NeuroCheckout Spanish starter ('+split+')',
+  group:'NeuroCheckout '+starter.revision.slice(0,7)+' '+split,
+  purpose:split==='train'?'train':'eval',reference:sourceURL+'/tree/'+starter.revision,
+  license:'CC BY 4.0 declared by NeuroCheckout; selected Spanish rows and reformatted as chat pairs.',
+  rows:starterPair[split]
+ }));
+ saveStarter('neurocheckout-routing-handoff.json',JSON.stringify({schema:'recordline.source-handoff.v1',sources},null,2)+'\n','application/json');
+};
+$('starter-credit').onclick=()=>{
+ if(!starterPair||!$('starter-rights').checked)return;
+ const credit={title:'Synthetic E-commerce Support Intents',author:'NeuroCheckout',source:sourceURL,revision:starter.revision,declared_license:starter.license,license_url:'https://creativecommons.org/licenses/by/4.0/',original_sha256:starter.sha,changes:'Selected Spanish rows; converted text and expected_route to user and assistant messages. Supplier train and test kept separate; validation not used. Fictional educational data; not a production assessment.'};
+ saveStarter('neurocheckout-routing-attribution.json',JSON.stringify(credit,null,2)+'\n','application/json');
+};
+})();
+</script></body></html>

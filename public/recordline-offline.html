@@ -1,0 +1,1255 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="referrer" content="no-referrer"><meta name="description" content="Prepare messy training records for fine-tuning, entirely in your browser."><title>Recordline · Dataset preparation</title>
+<style>
+:root{--ink:#131f35;--muted:#4e5e75;--blue:#0b3fa8;--line:#c8d2e0;--paper:#f8fafc;--white:#fff;--ice:#ecf2fc;--amber:#754007;--warn:#fff2da;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;color:var(--ink);background:var(--paper);font-family:Inter,Arial,Helvetica,sans-serif;line-height:1.55}button,input,textarea,select{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed}a{color:inherit}:focus-visible{outline:2px solid #0b3fa8;outline-offset:3px}.sr-only{position:absolute;height:1px;width:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+#workbench{min-height:100vh;background:radial-gradient(#bcc9dd80 .7px, transparent .7px) 0 0/15px 15px var(--paper)}#workbench h1,#workbench h2,#workbench p,#workbench h3{margin:0}#workbench h1,#workbench h2,#workbench h3{line-height:1.1;letter-spacing:-.04em}#workbench .frame{width:min(1200px,100% - 64px);margin-inline:auto}#workbench .bar{border-bottom:1px solid var(--line);background:var(--white)}#workbench .barin{min-height:62px;display:flex;align-items:center;justify-content:space-between;gap:12px}#workbench .brand{display:flex;align-items:center;gap:9px;font-weight:800;text-decoration:none;letter-spacing:-.035em;font-size:23px}#workbench .glyph{background:var(--blue);color:white;display:inline-grid;place-items:center;width:25px;height:25px;font:700 14px var(--mono)}#workbench .session{display:flex;gap:16px;align-items:center}#workbench .mono{font:600 .72rem/1.45 var(--mono);letter-spacing:.045em}#workbench .local{color:var(--blue);display:flex;align-items:center;gap:7px}#workbench .local:before{content:'';width:6px;height:6px;background:var(--blue)}#workbench .intro{padding:42px 0 25px;display:flex;justify-content:space-between;align-items:end;gap:12px}#workbench .intro h1{font-size:clamp(2.4rem,5vw,4.2rem);margin-top:5px}#workbench .overline{color:var(--blue);text-transform:uppercase}#workbench .muted{color:var(--muted)}#workbench .steps{display:grid;grid-template-columns:repeat(4,1fr);background:var(--white);border:1px solid var(--line)}#workbench .steps button{display:flex;align-items:center;gap:11px;min-width:0;text-align:left;background:none;border:0;border-bottom:3px solid transparent;padding:15px 12px;color:var(--ink);font-weight:700}#workbench .steps button+button{border-left:1px solid var(--line)}#workbench .steps button[aria-current=step]{background:var(--ice);border-bottom-color:var(--blue);color:var(--blue)}#workbench .steps button:disabled{color:#626e80}#workbench .steps .count{margin-left:auto}#workbench .panel{border:1px solid var(--line);background:var(--white);margin-top:18px;margin-bottom:26px;padding:27px 30px}#workbench .panel h2{font-size:clamp(1.65rem,3vw,2.4rem);margin:.35rem 0 .45rem}#workbench .panel h3{font-size:1.2rem;margin:.25rem 0 .55rem}#workbench .button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;background:white;border:1px solid #768aa9;color:var(--blue);font-weight:700;text-decoration:none;line-height:1.2;padding:8px 14px}#workbench .button:hover{background:var(--ice)}#workbench .primary{background:var(--blue);color:white;border-color:var(--blue)}#workbench .primary:hover{background:#072d81}#workbench .button:disabled{background:#eff2f7;color:#526278;border-color:#c3cedd}#workbench .subtle{background:none;border:0;color:var(--blue);text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:6px 0;font-weight:700}#workbench .drop{margin-top:22px;border:1px dashed #8299c2;background:#f3f7fe;padding:31px 18px;text-align:center}#workbench .drop[data-over=true]{outline:2px solid var(--blue);outline-offset:-3px;background:#dfeafa}#workbench .drop .button{margin:12px 0 7px}#workbench .meta{margin-top:22px;display:flex;align-items:center;justify-content:space-between;gap:10px}#workbench .files-table{width:100%;border-collapse:collapse;table-layout:fixed;margin:9px 0 16px;text-align:left}#workbench .files-table td,#workbench .files-table th{border-block:1px solid var(--line);padding:10px 8px;overflow-wrap:anywhere}#workbench .files-table th{color:var(--muted);background:#f2f5f9}#workbench .files-table th:first-child{width:43%}#workbench .files-table th:last-child{width:24%;text-align:right}#workbench .files-table td:last-child{text-align:right}#workbench .files-table td:first-child .subtle{min-height:32px;font-size:.73rem;margin-left:8px}#workbench .rail{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:18px}#workbench .rail.end{justify-content:space-between;border-top:1px solid var(--line);padding-top:16px}#workbench .diff{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin:17px 0}#workbench .diff article{min-width:0;border:1px solid var(--line)}#workbench .diff header{padding:10px 12px;background:#f1f5fb;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}#workbench .diff pre,#workbench .preview{margin:0;padding:13px;font:500 .78rem/1.58 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto}#workbench .preview{border:1px solid var(--line);background:#f1f5fb;margin:12px 0 16px}#workbench .pager{display:flex;gap:7px;align-items:center;flex-wrap:wrap}#workbench .pager input{width:65px}#workbench input[type=number],#workbench textarea,#workbench select{border:1px solid #8393a9;background:#fff;color:var(--ink);padding:8px;border-radius:0}#workbench textarea{width:100%;resize:vertical;min-height:90px}#workbench label{display:block;font-weight:700;margin-bottom:4px}#workbench .flag{display:inline-block;background:var(--warn);color:var(--amber);border:1px solid #dbb26c;padding:4px 8px}#workbench .notice{border-left:3px solid var(--blue);padding:11px 13px;background:var(--ice);margin-top:13px}#workbench .notice.flagged{border-left-color:#b36519;background:var(--warn);color:var(--amber)}#workbench .edit{border:1px solid var(--line);padding:15px;margin-top:12px;background:#f5f8fc}#workbench .edit div+div{margin-top:10px}#workbench .reviewcols{display:grid;grid-template-columns:1fr 1fr;gap:14px}#workbench .metrics{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);margin:17px 0}#workbench .metric{padding:12px}#workbench .metric+.metric{border-left:1px solid var(--line)}#workbench .metric b{font:700 clamp(1.35rem,3vw,2rem) var(--mono);display:block;color:var(--blue)}#workbench .foot{padding-bottom:26px;color:var(--muted)}#workbench .support{max-width:67ch;margin-top:12px}#workbench .edit-hint{margin-bottom:10px!important}
+@media(max-width:680px){#workbench .frame{width:calc(100% - 28px)}#workbench .barin{min-height:55px}#workbench .session{gap:7px}#workbench .panel{padding:17px 14px;margin-top:12px}#workbench .intro{padding:25px 0 14px;align-items:start}#workbench .intro h1{font-size:2.55rem}#workbench .steps button{display:block;font-size:.79rem;padding:9px 5px}#workbench .steps .num{display:block;margin-bottom:2px}#workbench .steps .count{display:none}#workbench .drop{padding:22px 12px}#workbench .diff,#workbench .reviewcols{grid-template-columns:1fr}#workbench .files-table td,#workbench .files-table th{padding:9px 3px;font-size:.75rem}#workbench .files-table th:last-child{width:15%}#workbench .meta{align-items:flex-start}#workbench .diff pre{max-height:210px}#workbench .rail.end{align-items:flex-start}#workbench .rail .button{padding-inline:10px}}
+#workbench .bar{background:#f7f6f1}#workbench .panel[data-mode=guided][data-has-files=false] .files-table,#workbench .panel[data-mode=guided][data-has-files=false] .meta{display:none}#workbench .r-mode{font-size:.77rem;min-height:44px;padding-inline:9px;white-space:nowrap}#workbench .r-start{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}#workbench .r-start article{display:flex;flex-direction:column;align-items:flex-start;border:1px solid var(--line);padding:13px;gap:7px;min-width:0}#workbench .r-start article .button{margin-top:auto}#workbench .r-start article h3{margin:0}#workbench .r-start article p:nth-of-type(2){font-size:.94rem}#workbench .r-human{border:1px solid var(--line);margin-block:14px;background:#fff}#workbench .r-human header{display:flex;justify-content:space-between;gap:10px;padding:8px 11px;background:var(--ice);color:var(--blue)}#workbench .r-human dl{margin:0;padding:0 12px}#workbench .r-human dl div{border-top:1px solid var(--line);padding:9px 0}#workbench .r-human dt{font-weight:bold}#workbench .r-human dd{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:170px;overflow:auto}#workbench .r-technical{padding:4px 12px;font-size:.86rem}#workbench .r-technical summary{min-height:42px;padding:10px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}#workbench .r-technical pre{max-height:210px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}#workbench .notice .r-technical{padding-left:0}
+@media(max-width:680px){#workbench .panel[data-mode=guided] .drop{display:none}#workbench .r-start{grid-template-columns:1fr}#workbench .r-start article{display:grid;grid-template-columns:30px 1fr;gap:5px 8px}#workbench .r-start article p:nth-of-type(2),#workbench .r-start article .button{grid-column:2}#workbench .r-start article .button{justify-self:start}#workbench .r-mode{font-size:.70rem}#workbench .bar .local{display:none}#workbench .session button#rl-reset{font-size:.62rem}#workbench .steps button{font-size:.74rem}}
+#workbench .r-start{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+#workbench .r-start button{min-height:48px;line-height:1.2;padding:.45rem .55rem}
+#workbench .panel[data-mode=guided] .drop{padding:10px 12px;min-height:0}
+#workbench .panel[data-mode=guided] .drop h3,#workbench .panel[data-mode=guided] .drop p{margin:3px 0}
+@media(max-width:450px){#workbench .r-start button{font-size:.84rem}}
+@media(max-width:420px){#workbench .barin{flex-wrap:wrap;gap:4px;padding-block:6px}#workbench .session{flex-wrap:wrap;min-width:0}}
+</style></head><body><aside lang="en" style="padding:10px 20px;border-bottom:1px solid #c8d3e2;background:#f2f6fc;color:#102144;font:600 13px system-ui">Preview · Use fictional data only. Masking does not guarantee anonymity.</aside>
+
+<style>
+#landing-view{--r-ink:#111b2d;--r-paper:#f7f6f1;--r-blue:#0B3FA8;--r-rule:#c9cbd0;--r-sub:#4d5769;--r-mono:ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--r-paper);color:var(--r-ink);font-family:Arial,Helvetica,sans-serif}
+#landing-view *{box-sizing:border-box}#landing-view h1,#landing-view h2,#landing-view h3,#landing-view p,#landing-view figure{margin:0}#landing-view h1,#landing-view h2,#landing-view h3{line-height:.96;letter-spacing:-.077em}#landing-view .r-wrap{width:min(1360px,100% - 104px);margin:auto}#landing-view .r-m{font:600 .69rem/1.45 var(--r-mono);text-transform:uppercase;letter-spacing:.085em}#landing-view .r-muted{color:var(--r-sub)}#landing-view .r-bar{border-bottom:1px solid var(--r-rule)}#landing-view .r-nav{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:71px}#landing-view .r-brand{display:inline-flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.052em;font-size:1.55rem;text-decoration:none;min-height:44px}#landing-view .r-brand svg{width:26px;height:26px;color:var(--r-blue);flex:none}#landing-view .r-links{display:flex;align-items:center;gap:27px;font-size:.88rem}#landing-view .r-links a{text-decoration:none;padding-block:12px}#landing-view .r-links a:hover{text-decoration:underline}#landing-view .r-links a:last-child{border-bottom:1px solid var(--r-blue);color:var(--r-blue);font-weight:bold}#landing-view .r-hero{position:relative;padding:65px 0 0;background-image:radial-gradient(#1b49a725 .8px,transparent .8px);background-size:18px 18px}#landing-view .r-herohead{display:grid;grid-template-columns:1fr .40fr;gap:46px;align-items:end;padding-bottom:38px}#landing-view .r-kicker{display:flex;align-items:center;gap:11px;color:var(--r-blue);margin-bottom:20px}#landing-view .r-kicker:before{content:'';width:26px;height:1px;background:currentColor}#landing-view h1{font-size:clamp(4.5rem,9.3vw,9rem);line-height:.83}#landing-view h1 span{display:block;color:var(--r-blue);padding-bottom:.07em}#landing-view .r-heroaside{padding-bottom:6px;max-width:330px}#landing-view .r-heroaside p{font-size:clamp(1rem,1.45vw,1.24rem);line-height:1.4;margin-bottom:20px;color:var(--r-sub)}#landing-view .r-actions{display:flex;align-items:center;gap:11px 20px;flex-wrap:wrap}#landing-view .r-button,#landing-view .r-link{display:inline-flex;align-items:center;gap:15px;min-height:48px;font-weight:bold;text-decoration:none;line-height:1.15}#landing-view .r-button{padding:10px 15px;background:var(--r-blue);color:white;border:1px solid var(--r-blue)}#landing-view .r-button:hover{background:#072e83}#landing-view .r-link{color:var(--r-blue);text-decoration:underline;text-underline-offset:5px;font-size:.92rem}#landing-view .r-plate{position:relative;overflow:hidden;background:#0b3fa8;color:white;border:1px solid #082c76}#landing-view .r-platehead,#landing-view .r-platefoot{display:flex;justify-content:space-between;align-items:center;gap:13px;padding:12px 19px;border-bottom:1px solid #94b5ff63;min-height:46px}#landing-view .r-platefoot{border:0;border-top:1px solid #94b5ff63;background:#0a3998}#landing-view .r-platehead .r-m:last-child{color:#dbe8ff}#landing-view .r-plot{position:relative;background:radial-gradient(#99baff65 .7px,transparent .7px) 5px 5px/14px 14px;padding:25px 22px 22px;overflow:hidden}#landing-view .r-plot svg{display:block;width:100%;height:auto}#landing-view .r-trace{fill:none;stroke:#77a6ff;stroke-width:1.25}#landing-view .r-tick{stroke:#b2ccff;stroke-width:1}#landing-view .r-trace-hot{stroke:#e4edff;stroke-width:2;fill:none;stroke-dasharray:3 10;animation:r-flow 5s linear infinite}#landing-view .r-node{fill:#fff;stroke:#fff;stroke-width:1}#landing-view .r-cursor{fill:#ffcc77}#landing-view svg text{font-family:var(--r-mono);font-size:14px;letter-spacing:.035em}#landing-view .r-token{animation:r-align 4.7s ease-in-out infinite;transform-box:fill-box;transform-origin:center}#landing-view .r-token.two{animation-delay:.45s}#landing-view .r-token.three{animation-delay:1s}#landing-view .r-vplot{display:none}#landing-view .r-platefoot a{color:white;text-underline-offset:3px;min-height:32px;display:inline-flex;align-items:center}#landing-view .r-formats{padding:17px 0;display:flex;gap:12px 29px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--r-rule);color:var(--r-sub)}#landing-view .r-formats strong{color:var(--r-blue)}#landing-view .r-formats span{word-spacing:.8rem}#landing-view .r-section{padding:83px 0;border-bottom:1px solid var(--r-rule)}#landing-view .r-section h2{font-size:clamp(3.1rem,7vw,7.2rem);max-width:15ch}#landing-view .r-section p{color:var(--r-sub)}#landing-view .r-section .r-m{color:var(--r-blue)}#landing-view .r-split{display:grid;grid-template-columns:.75fr 1.25fr;align-items:start;gap:65px}#landing-view .r-split h2{margin:10px 0 16px}#landing-view .r-split p{max-width:36ch}#landing-view .r-proof{border:1px solid var(--r-rule);align-self:center;background:#fff}#landing-view .r-proof article+article{border-top:1px solid var(--r-rule)}#landing-view .r-proof header{display:flex;justify-content:space-between;gap:10px;padding:9px 13px;border-bottom:1px solid var(--r-rule)}#landing-view .r-proof pre{margin:0;padding:16px;font:500 .84rem/1.55 var(--r-mono);white-space:pre-wrap;overflow-wrap:anywhere}#landing-view .r-proof .r-after{background:#edf3ff}#landing-view mark{background:#dce8ff;color:#113e99;padding:2px}#landing-view .r-process{background:#e8eefb}#landing-view .r-process-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:75px}#landing-view .r-process-grid h2{margin:10px 0}#landing-view .r-steps{margin:0;padding:0;list-style:none;border-top:1px solid #9aaccd}#landing-view .r-steps li{display:grid;grid-template-columns:36px 1fr;gap:10px;border-bottom:1px solid #9aaccd;padding:15px 3px}#landing-view .r-steps h3{font-size:1.55rem;margin:0 0 6px;letter-spacing:-.035em}#landing-view .r-trust{display:grid;grid-template-columns:1fr 1fr;gap:65px}#landing-view .r-trust h2{font-size:clamp(2.6rem,4.2vw,4.9rem);margin:10px 0 14px}#landing-view .r-trust article+article{border-left:1px solid var(--r-rule);padding-left:50px}#landing-view .r-trust article p{max-width:46ch}#landing-view .r-faq{display:grid;grid-template-columns:.7fr 1.3fr;gap:45px}#landing-view details{border-top:1px solid var(--r-rule)}#landing-view details:last-child{border-bottom:1px solid var(--r-rule)}#landing-view summary{cursor:pointer;padding:13px 0;min-height:44px;font-weight:bold}#landing-view details p{padding:0 5px 15px 0;max-width:65ch}#landing-view .r-footer{background:#111b2d;color:white;padding:25px 0 14px}#landing-view .r-footer .r-footgrid{display:grid;grid-template-columns:1fr 1fr;gap:45px}#landing-view .r-footer .r-m,#landing-view .r-footer details p{color:#d5def0}#landing-view .r-footer details{border-color:#65738a}#landing-view .r-footer svg{color:#99baff}#landing-view .r-footnote{margin-top:24px;padding-top:13px;border-top:1px solid #65738a}#landing-view .r-plot .r-signal{fill:#ffd58b}#landing-view .r-tool{display:inline-flex;gap:6px;align-items:center}#landing-view .r-tool:before{content:'';width:6px;height:6px;background:#d3e2ff}
+@keyframes r-flow{to{stroke-dashoffset:-130}}@keyframes r-align{0%,12%{transform:translate(-12px,-7px) rotate(-5deg);opacity:.55}27%,100%{transform:translate(0,0);opacity:1}}
+@media(max-width:1030px){#landing-view .r-wrap{width:calc(100% - 64px)}#landing-view .r-herohead{gap:20px;grid-template-columns:1fr .45fr}#landing-view .r-section{padding:64px 0}#landing-view .r-split,#landing-view .r-process-grid{gap:32px}}
+@media(max-width:720px){#landing-view .r-wrap{width:calc(100% - 36px)}#landing-view .r-nav{min-height:61px}#landing-view .r-links a:not(:last-child){display:none}#landing-view .r-links{font-size:.77rem}#landing-view .r-links a:last-child{border-bottom:0}#landing-view .r-brand{font-size:1.4rem}#landing-view .r-hero{padding-top:35px}#landing-view .r-herohead{display:block;padding-bottom:21px}#landing-view .r-kicker{margin-bottom:15px}#landing-view h1{font-size:clamp(2.65rem,12.15vw,5.25rem);line-height:.88}#landing-view .r-heroaside{padding:15px 0 0;max-width:370px}#landing-view .r-heroaside p{margin-bottom:12px}#landing-view .r-platehead,#landing-view .r-platefoot{padding:8px 10px;gap:7px;min-height:39px}#landing-view .r-platehead .r-m,#landing-view .r-platefoot .r-m{font-size:.61rem}#landing-view .r-plot{padding:8px 7px}#landing-view .r-hplot{display:none!important}#landing-view .r-vplot{display:block}#landing-view .r-formats{gap:4px 13px;padding:11px 0}#landing-view .r-formats span{word-spacing:.36rem}#landing-view .r-section{padding:52px 0}#landing-view .r-section h2{font-size:clamp(2.85rem,10vw,5rem)}#landing-view .r-split,#landing-view .r-process-grid,#landing-view .r-trust,#landing-view .r-faq,#landing-view .r-footer .r-footgrid{grid-template-columns:1fr;gap:19px}#landing-view .r-trust article+article{border-left:0;border-top:1px solid var(--r-rule);padding:19px 0 0}#landing-view .r-proof pre{font-size:.72rem;padding:11px}}
+@media(prefers-reduced-motion:reduce){#landing-view .r-trace-hot,#landing-view .r-token{animation:none}}
+</style>
+<div id="landing-view">
+<header class="r-bar"><div class="r-wrap r-nav"><a class="r-brand" href="#home" aria-label="Recordline home"><svg aria-hidden="true" viewBox="0 0 28 28" fill="none"><path d="M1 6h7l5 8h14M1 14h26M1 22h7l5-8" stroke="currentColor" stroke-width="2.1"/><path d="M20 6h7M20 22h7" stroke="currentColor" stroke-width="2.1"/></svg>Recordline</a><nav class="r-links" aria-label="Main"><a href="#example-run">Example</a><a href="#how-it-works">Workflow</a><a href="#privacy">Privacy</a><a href="#app">Open workspace →</a></nav></div></header>
+<main>
+<section class="r-hero" aria-labelledby="r-title"><div class="r-wrap">
+<div class="r-herohead"><div><p class="r-m r-kicker">00 / Dataset preparation</p><h1 id="r-title">Messy records.<span>Clean JSONL.</span></h1></div>
+<div class="r-heroaside"><p>Turn messy exports into chat JSONL for fine-tuning, without sending your files anywhere.</p><div class="r-actions"><a class="r-button" href="#app">Import files <span aria-hidden="true">→</span></a><a class="r-link" href="#example">Inspect an example</a></div></div></div>
+<figure class="r-plate" aria-label="Three sample fragments pass through a register. The email is masked and the uncertain number stops for review.">
+<div class="r-platehead"><span class="r-m">Fig. 01 / The record register</span><span class="r-m r-tool">Live illustration</span></div>
+<div class="r-plot" aria-hidden="true">
+<svg class="r-hplot" viewBox="0 0 1120 296" fill="none">
+<defs><pattern id="r-cut" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M-1 1L1-1M0 7l7-7m-1 8 2-2" stroke="#aac7ff" opacity=".3"/></pattern></defs>
+<path d="M24 33H1096M24 264H1096" class="r-tick" stroke-dasharray="1 9" opacity=".6"/>
+<path d="M533 38h112v215H533z" fill="url(#r-cut)" stroke="#bed4ff"/><path d="M549 44v201m80-201v201" class="r-tick" opacity=".55"/>
+<path class="r-trace" d="M33 105H280l63 36h171l40-46h142l31 14h336M33 161h293l55 8h145l28-12h173l45 2h291M33 218h302l46-22h147l27 21h182l42-4h284"/>
+<path class="r-trace" opacity=".45" d="M228 183h87l44 46h122l43-42m-263-66h68l47-49h106l37 55m148 47 35 64h129m-156-105 50-59h135"/>
+<path class="r-trace-hot" d="M33 105H280l63 36h171l40-46h142l31 14h336M33 161h293l55 8h145l28-12h173l45 2h291M33 218h302l46-22h147l27 21h182l42-4h284"/>
+<g fill="#e1ebff"><text x="24" y="21">01 / FRAGMENTS</text><text x="535" y="21">02 / ALIGN</text><text x="832" y="21">03 / OUTPUT</text></g>
+<g class="r-token"><rect x="34" y="87" width="200" height="34" fill="#163a86" stroke="#a8c6ff"/><text x="48" y="109" fill="white">tickets_q4.csv</text></g>
+<g class="r-token two"><rect x="76" y="144" width="212" height="34" fill="#163a86" stroke="#a8c6ff"/><text x="91" y="166" fill="white">sam@example.test</text></g>
+<g class="r-token three"><rect x="52" y="201" width="173" height="34" fill="#4a3e34" stroke="#ffd58b"/><text x="66" y="223" fill="#ffd58b">609.711.206?</text></g>
+<path class="r-node" d="M584 91h9v8h-9zM584 153h9v8h-9z"/><path class="r-cursor" d="M584 213h9v8h-9z"/>
+<g><rect x="823" y="92" width="244" height="34" fill="#ecf2ff"/><text x="839" y="114" fill="#113370">ROW / 0001</text>
+<rect x="823" y="142" width="244" height="34" fill="#ecf2ff"/><text x="839" y="164" fill="#113370">[EMAIL_1]</text>
+<rect x="823" y="196" width="244" height="34" fill="#ffdb9a"/><text x="839" y="218" fill="#513100">PHONE OR ID?</text></g>
+<g fill="#dae7ff"><text x="24" y="286">THREE SAMPLE FRAGMENTS</text><text x="832" y="286">ONE HUMAN DECISION</text></g></svg>
+<svg class="r-vplot" viewBox="0 0 352 217" fill="none">
+<path d="M13 105H339v32H13z" fill="#527cd438" stroke="#b3cbff" stroke-dasharray="2 3"/>
+<path class="r-trace" d="M62 64v27l35 26v43l-35 22m114-118v118m114-118v27l-32 26v43l32 22"/>
+<path class="r-trace-hot" d="M62 64v27l35 26v43l-35 22m114-118v118m114-118v27l-32 26v43l32 22"/>
+<g fill="#dbe9ff" style="font-size:10px"><text x="13" y="22">01 / INPUT</text><text x="22" y="126">ALIGN / MASK / FLAG</text><text x="13" y="172">03 / OUTPUT</text></g>
+<g class="r-token" style="font-size:10px"><rect x="13" y="41" width="100" height="24" fill="#183d89" stroke="#a8c6ff"/><text x="21" y="57" fill="#fff" style="font-size:9px">tickets_q4.csv</text></g>
+<g class="r-token two"><rect x="121" y="51" width="108" height="24" fill="#183d89" stroke="#a8c6ff"/><text x="127" y="67" fill="#fff" style="font-size:9px">sam@example.test</text></g>
+<g class="r-token three"><rect x="238" y="37" width="101" height="24" fill="#4a3e34" stroke="#ffd58b"/><text x="250" y="53" fill="#ffd58b" style="font-size:9px">609.711.206?</text></g>
+<g style="font-size:10px"><rect x="13" y="181" width="100" height="25" fill="#ecf2ff"/><text x="23" y="197" fill="#113370" style="font-size:9px">ROW / 0001</text><rect x="121" y="181" width="108" height="25" fill="#ecf2ff"/><text x="142" y="197" fill="#113370" style="font-size:9px">[EMAIL_1]</text><rect x="238" y="181" width="101" height="25" fill="#ffdb9a"/><text x="250" y="197" fill="#513100" style="font-size:9px">PHONE OR ID?</text></g></svg>
+</div>
+<figcaption class="r-platefoot"><span class="r-m">Fictional record / TK-018</span><a class="r-m" href="#example">Open this example →</a></figcaption>
+</figure>
+<div class="r-formats r-m"><strong>Input formats</strong><span>CSV TSV JSON JSONL TXT EML MBOX</span></div>
+</div></section>
+<section class="r-section" id="example-run"><div class="r-wrap r-split"><div><p class="r-m">01 / Example run</p><h2>One ticket.<br>Two turns.</h2><p>The email is masked. The customer’s question and the agent’s reply become separate messages.</p><a class="r-link" href="#example">Inspect this record →</a></div>
+<div class="r-proof"><article><header class="r-m"><b>Before</b><span>tickets_q4.csv</span></header><pre>id,mensaje_cliente,respuesta_agente
+TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorrow."</pre></article>
+<article class="r-after"><header class="r-m"><b>After</b><span>train.jsonl</span></header><pre>{"messages":[
+  {"role":"user","content":"Still waiting. Email <mark>[EMAIL_1]</mark>."},
+  {"role":"assistant","content":"Your spare charger ships tomorrow."}
+]}</pre></article></div></div></section>
+<section class="r-section r-process" id="how-it-works"><div class="r-wrap r-process-grid"><div><p class="r-m">02 / Workflow</p><h2>From input<br>to output.</h2><p>Keep a record of what changed, and why.</p></div><ol class="r-steps"><li><span class="r-m">01</span><div><h3>Collect or import</h3><p>Write examples with a source and permission, or detect the format and encoding of existing files.</p></div></li><li><span class="r-m">02</span><div><h3>Organize</h3><p>Compare the original record with its chat-format result.</p></div></li><li><span class="r-m">03</span><div><h3>Review and correct</h3><p>Edit, keep or exclude flagged items, with an optional decision note.</p></div></li><li><span class="r-m">04</span><div><h3>Export</h3><p>Download training JSONL, eval candidates and audit logs after resolving all pending items.</p></div></li></ol></div></section>
+<section class="r-section" id="privacy"><div class="r-wrap r-trust"><article><p class="r-m">03 / Privacy</p><h2>Local by design.</h2><p>No uploads, server-side processing or account. The standalone file works offline. The workspace lives in this tab unless you explicitly save a project file to your device.</p></article><article><p class="r-m">04 / Scope</p><h2>Prep, not training.</h2><p>Recordline doesn’t train or host models. Export chat JSONL for Unsloth or Axolotl, or download candidate cases for your own evaluator. Ollama runs the resulting model or adapter, not the dataset.</p></article></div></section>
+<section class="r-section" id="rl-faq"><div class="r-wrap r-faq"><div><p class="r-m">05 / FAQ</p><h2>Before<br>you import.</h2></div><div><details><summary>Can I use it offline?</summary><p>Yes. Open the saved standalone app. There are no external scripts, fonts or processing services.</p></details><details><summary>What happens to ambiguous values?</summary><p>Review them one at a time. Export stays locked until you edit, keep or exclude each pending item.</p></details><details><summary>Does this guarantee anonymity?</summary><p>No. It masks common patterns, but sensitive information can still slip through. Review your export before sharing or training with it.</p></details><details><summary>What do I get at the end?</summary><p>Chat JSONL, eval candidates, an optional Axolotl config, and JSON/CSV audit logs. The logs keep decisions and notes, not the original message text.</p></details></div></div></section>
+</main>
+<footer class="r-footer"><div class="r-wrap"><div class="r-footgrid"><div><a class="r-brand" href="#home">Recordline</a><p class="r-m">Local-first dataset preparation</p></div><div><details><summary>Legal notice</summary><p>Working preview. Use only material you are authorized to process and verify your output before use.</p></details><details><summary>Privacy policy</summary><p>Files are read into this tab’s memory. Recordline does not send files, analytics or account data to a service. Downloaded exports remain on your device.</p></details></div></div><p class="r-footnote r-m">End of record / All examples fictional</p></div></footer>
+</div>
+
+<section id="workbench" hidden aria-label="Dataset workspace">
+<header class="bar"><div class="frame barin"><a class="brand" href="#home" aria-label="Recordline home"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 28 28" fill="none" style="color:#0B3FA8"><path d="M1 6h7l5 8h14M1 14h26M1 22h7l5-8M20 6h7M20 22h7" stroke="currentColor" stroke-width="2.1"/></svg>Recordline</a><div class="session"><span class="mono local">LOCAL ONLY</span><button type="button" class="button r-mode" id="rl-mode" >Technical view</button><button class="subtle mono" id="rl-save" type="button" hidden>Save project</button><button class="subtle mono" id="rl-reset" type="button" hidden>Clear session</button></div></div></header>
+<main class="frame" id="rl-main"><div class="intro"><div><p class="mono overline">Recordline / Workbench</p><h1 id="rl-workspace-title">Your training examples</h1></div></div>
+<nav class="steps" aria-label="Dataset preparation steps">
+<button type="button" data-step="0"><span class="num mono">01</span> <span data-label="0">Import</span></button>
+<button type="button" data-step="1"><span class="num mono">02</span> <span data-label="1">Organize</span></button>
+<button type="button" data-step="2"><span class="num mono">03</span> <span data-label="2">Review</span> <span id="rl-badge" class="count mono"></span></button>
+<button type="button" data-step="3"><span class="num mono">04</span> <span data-label="3">Export</span></button>
+</nav>
+<div id="rl-panel" class="panel" tabindex="-1"></div>
+<p class="sr-only" id="rl-announce" role="status" aria-live="polite"></p>
+<footer class="mono foot">LOCAL SESSION · Save a project before refreshing or closing. Only completed review decisions are saved.</footer>
+</main></section>
+<input id="rl-files" type="file" accept=".csv,.tsv,.json,.jsonl,.txt,.eml,.mbox" multiple hidden>
+<template id="rl-project-sources">
+ <div class="r-collect-callout"><div><strong>Build separate training and evaluation sets</strong><p class="muted">Download this reviewed batch. Prepare a different batch for evaluation, then add each JSONL file to the right set. Never put the same conversation in both sets. Project Sources opens in a new tab; choose your downloaded files there.</p></div><a href="/tools/sources/" target="_blank" rel="noopener">Open Project Sources</a></div>
+</template>
+
+<input id="rl-restore" type="file" accept=".json,application/json" hidden>
+<dialog id="rl-collect" aria-labelledby="rl-collect-title">
+ <div class="rl-modal">
+  <p class="rl-modal-meta">00 / SOURCE COLLECTION</p>
+  <h2 id="rl-collect-title">Build your dataset</h2>
+  <p>Start with examples of what the model should do. Write one pair or paste several. The text stays on your device.</p>
+  <button type="button" id="rl-collect-faq">Try a fictional FAQ example</button><p class="rl-modal-meta" id="rl-faq-preview" role="status"></p>
+  <div class="rl-collect-choices">
+    <article><b>Your own examples</b><p>Start with an approved FAQ, a procedure, or a situation you handle often. Write what a good answer should say.</p></article>
+    <article><b>Existing records</b><p>For helpdesk data, use an authorized export with both sides of the conversation. Remove internal notes you don’t intend to train on. <a target="_blank" rel="noopener noreferrer" href="https://support.zendesk.com/hc/en-us/articles/4408886165402-Exporting-ticket-user-or-organization-data-from-your-account">Zendesk export guide</a></p></article>
+    <article><b>Open datasets</b><p>Check the dataset card and license for your intended use. A download link alone isn’t permission. <a target="_blank" rel="noopener noreferrer" href="https://huggingface.co/datasets">Browse datasets</a></p></article>
+  </div>
+  <button type="button" id="rl-collect-template">Download CSV template</button>
+  <div class="rl-map-fields rl-collect-fields">
+   <div><label for="rl-source-kind">Type of source</label><select id="rl-source-kind"><option value="">Choose…</option><option value="original">Original examples I wrote</option><option value="authorized">Data I’m authorized to use</option><option value="licensed">Openly licensed dataset</option><option value="synthetic">Synthetic examples</option></select></div>
+   <div><label for="rl-source-ref">Source reference</label><input id="rl-source-ref" maxlength="260" placeholder="E.g. FAQ v1, section 3"></div>
+  </div>
+  <div id="rl-license-row" hidden><label for="rl-license">License / use conditions</label><input id="rl-license" maxlength="260" placeholder="E.g. CC BY 4.0, attribution required"></div>
+  <label for="rl-collect-mode">Add examples as</label><select id="rl-collect-mode"><option value="single">One question and answer</option><option value="bulk">Paste Q:/A: pairs</option></select>
+  <div id="rl-collect-single"><label for="rl-collect-evidence">Source excerpt (optional)</label><textarea id="rl-collect-evidence" rows="3" maxlength="4000" aria-describedby="rl-evidence-help" placeholder="Paste only the part of the FAQ or procedure that supports your answer."></textarea><p class="rl-modal-meta" id="rl-evidence-help">Review this excerpt later under Show original record. It is included only in your private saved project, not the training file or the audit log. Remove personal data before pasting.</p><label for="rl-collect-user">Question or instruction</label><textarea id="rl-collect-user" rows="2" placeholder="What would the user ask?"></textarea><label for="rl-collect-assistant">Ideal answer</label><textarea id="rl-collect-assistant" rows="3" placeholder="What should the model say or do?"></textarea></div>
+  <div id="rl-collect-bulk-view" hidden><label for="rl-collect-bulk">Question and answer pairs</label><textarea id="rl-collect-bulk" rows="7" placeholder="Q: How do I return a charger?&#10;A: Open your order and select Return.&#10;&#10;Q: Can I return a damaged cable?&#10;A: Contact support with the order reference."></textarea><p class="rl-modal-meta">One Q: then one A: per pair. Multiline text is accepted.</p></div>
+  <label class="rl-rights"><input type="checkbox" id="rl-source-rights"> I checked that I can use these examples for this purpose.</label>
+  <p id="rl-collect-alert" role="alert"></p>
+  <div class="rl-modal-actions"><button type="button" id="rl-collect-cancel">Close</button><button type="button" id="rl-collect-submit">Add to workspace</button></div>
+ </div>
+</dialog>
+<style>
+#rl-collect{width:min(750px,100% - 28px);max-height:calc(100% - 28px);border:1px solid #7183a3;padding:0;background:#f7f6f1;color:#111b2d}#rl-collect::backdrop{background:#121d36af}#rl-collect .rl-modal{padding:clamp(16px,5vw,26px)}#rl-collect h2{margin:5px 0;font-size:2rem;letter-spacing:-.05em;line-height:1.04}#rl-collect p{margin:0 0 11px}#rl-collect .rl-modal-meta{font:650 .75rem/1.35 ui-monospace,monospace;color:#0b3fa8}#rl-collect .rl-collect-choices{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0 10px;border:1px solid #aebbd0}#rl-collect article{padding:10px;font-size:.84rem;line-height:1.35}#rl-collect article+article{border-left:1px solid #aebbd0}#rl-collect article p{margin:4px 0 0}#rl-collect article a{color:#0b3fa8}#rl-collect .rl-map-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}#rl-collect label{display:block;font-weight:700;margin:9px 0 3px}#rl-collect input:not([type=checkbox]),#rl-collect select,#rl-collect textarea{display:block;width:100%;padding:8px;min-height:44px;background:white;border:1px solid #7183a3;border-radius:0;color:#111b2d}#rl-collect textarea{resize:vertical}#rl-collect .rl-rights{display:flex;gap:8px;font-size:.89rem;align-items:flex-start;padding:7px 0}#rl-collect .rl-rights input{width:18px;height:18px;margin:2px 0 0;flex:none}#rl-collect .rl-modal-actions{display:flex;justify-content:flex-end;gap:8px}#rl-collect button{min-height:43px;border:1px solid #7183a3;background:white;color:#0b3fa8;padding:8px 12px;font-weight:700}#rl-collect #rl-collect-submit{background:#0b3fa8;color:white;border-color:#0b3fa8}#rl-collect #rl-collect-alert{color:#754007}#workbench .r-collect-callout{display:flex;justify-content:space-between;align-items:center;gap:8px 14px;flex-wrap:wrap;border:1px solid #c8d2e0;padding:13px;margin-top:12px;background:#fff}#workbench .r-collect-callout p{max-width:49ch}
+@media(max-width:560px){#rl-collect .rl-map-fields,#rl-collect .rl-collect-choices{grid-template-columns:1fr}#rl-collect article+article{border-left:0;border-top:1px solid #aebbd0}}
+</style>
+
+<dialog id="rl-mapper" aria-labelledby="rl-map-title">
+ <div class="rl-modal">
+  <p class="rl-modal-meta" id="rl-map-name"></p>
+  <h2 id="rl-map-title">Map columns</h2>
+  <p>Pick the source fields for the two chat messages. Remapping resets decisions for this file.</p>
+  <div class="rl-map-fields">
+    <div><label for="rl-map-user">User message</label><select id="rl-map-user"></select></div>
+    <div><label for="rl-map-assistant">Assistant message</label><select id="rl-map-assistant"></select></div>
+  </div>
+  <pre id="rl-map-example" aria-label="First-row preview"></pre>
+  <p role="alert" id="rl-map-alert"></p>
+  <div class="rl-modal-actions"><button type="button" id="rl-map-cancel">Cancel</button><button type="button" id="rl-map-submit">Apply mapping</button></div>
+ </div>
+</dialog>
+<style>
+#workbench .rl-fold{border-top:1px solid var(--line);margin-top:22px;padding-top:6px}#workbench .rl-fold summary{cursor:pointer;min-height:44px;padding:8px 0;font-weight:700;color:var(--blue)}#workbench .rl-history{padding:0;list-style:none}#workbench .rl-history li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+#rl-mapper{box-sizing:border-box;width:min(620px,100% - 28px);max-height:calc(100% - 28px);border:1px solid #7183a3;padding:0;background:#f7f6f1;color:#111b2d}#rl-mapper::backdrop{background:#121d36af}#rl-mapper .rl-modal{padding:clamp(16px,5vw,27px)}#rl-mapper h2{margin:5px 0;font-size:2rem;letter-spacing:-.05em;line-height:1.04}#rl-mapper p{margin:0 0 11px}#rl-mapper .rl-modal-meta{font:650 .75rem/1.35 ui-monospace,monospace;color:#0b3fa8;overflow-wrap:anywhere}#rl-mapper .rl-map-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}#rl-mapper .rl-map-fields div{min-width:0}#rl-mapper label{display:block;font-weight:700}#rl-mapper select{width:100%;height:44px;border:1px solid #7183a3;border-radius:0;background:#fff;color:#111b2d}#rl-mapper pre{font:.8rem/1.4 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:170px;overflow:auto;background:#e8eefb;padding:12px;border:1px solid #b1c2df}#rl-mapper #rl-map-alert{font-size:.86rem;color:#754007}#rl-mapper .rl-modal-actions{display:flex;justify-content:flex-end;gap:8px}#rl-mapper button{min-height:44px;border:1px solid #7183a3;background:#fff;color:#0b3fa8;padding:8px 12px;font-weight:700}#rl-mapper #rl-map-submit{background:#0b3fa8;color:white;border-color:#0b3fa8}#rl-mapper #rl-map-submit:disabled{background:#e2e8f4;color:#526278;border-color:#c3cedd}@media(max-width:500px){#rl-mapper .rl-map-fields{grid-template-columns:1fr}}
+</style>
+
+<script>
+
+
+(function (root) {
+  'use strict';
+  const text = value => typeof value === 'string' ? value : value == null ? '' : typeof value === 'object' ? JSON.stringify(value) : String(value);
+  const lines = value => text(value).replace(/\r\n?/g, '\n');
+  const clean = value => fix(lines(value)).split('\n').filter(line => !/^(?:\s*sent from my (?:iphone|ipad|android)|\s*enviado desde mi (?:iphone|ipad|android)|enviado desde outlook para (?:android|ios)|sent from outlook for (?:android|ios))\s*$/i.test(line)).join('\n').replace(/[ \t]+$/gm, '').trim();
+  const encoder = new TextEncoder();
+  const winTable = new TextDecoder('windows-1252').decode(Uint8Array.from({length:32},(_,i)=>i+128));
+  function fix(s) {
+    return s.replace(/(?:â[\u0080-\u00bf€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ]{2}|[ÃÂ][\u0080-\u00bf€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ])/g, match => {
+      const bytes=Uint8Array.from(match, c=>{const code=c.charCodeAt(0), idx=winTable.indexOf(c); return code>255 && idx>=0 ? idx+128 : code;});
+      try { return new TextDecoder('utf-8',{fatal:true}).decode(bytes); } catch { return match; }
+    });
+  }
+  function decode(input) {
+    const b = input instanceof Uint8Array ? input : new Uint8Array(input);
+    let encoding='';
+    if (b[0]===255 && b[1]===254) encoding='UTF-16LE';
+    if (b[0]===254 && b[1]===255) encoding='UTF-16BE';
+    if (!encoding && b.length >= 8) {
+      let z0=0,z1=0, len=Math.min(512,b.length)&~1;
+      for(let i=0;i<len;i+=2){if(!b[i])z0++;if(!b[i+1])z1++;}
+      if(z1>len/3 && z0<len/12)encoding='UTF-16LE';
+      if(z0>len/3 && z1<len/12)encoding='UTF-16BE';
+    }
+    if(encoding)return {encoding, value:new TextDecoder(encoding).decode(b)};
+    try {return {encoding:'UTF-8',value:new TextDecoder('utf-8',{fatal:true}).decode(b)};}
+    catch {return {encoding:'Windows-1252',value:new TextDecoder('windows-1252').decode(b)};}
+  }
+  function record(raw, user, assistant, source, issue, extra={}) {
+    return {raw:text(raw),user:text(user),assistant:text(assistant),source:text(source),...(issue?{issue}:{}),...extra};
+  }
+  function normalized(s){return text(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/[\s-]+/g,'_');}
+  const userKeys = ['user','prompt','question','mensaje_cliente','customer_message','message_customer','customer_text','customer','request','pregunta','entrada','instruction','query','body','description','descripcion','message','input','content','text','mensaje'];
+  const assistantKeys = ['assistant','bot','completion','response','output','answer','respuesta_agente','agent_reply','agent_response','agent_message','reply','resolution','solucion','respuesta','target','result'];
+  const subjectKeys = ['subject','title','asunto','titulo'];
+  function get(o, keys) {
+    for(const k of keys)if(o[k] != null && text(o[k]).trim())return o[k];
+    return '';
+  }
+  const trainingKeys=new Set([...userKeys,...assistantKeys,...subjectKeys,'messages','conversations']);
+  function competing(o,keys){
+    return new Set(keys.filter(k=>o[k]!=null&&text(o[k]).trim()).map(k=>text(o[k]).trim())).size>1;
+  }
+  function csvDelimiter(s) {
+    // Count only separators outside quoted cells, across the first complete non-blank logical row.
+    let quoted=false, comma=0, semi=0, found=false;
+    for(let i=0;i<s.length;i++){
+      const c=s[i];
+      if(c==='"'){
+        if(quoted && s[i+1]==='"'){i++;continue;}
+        quoted=!quoted;found=true;
+      }else if(!quoted){
+        if(c==='\n'){if(found)break;continue;}
+        if(c===',')comma++;
+        if(c===';')semi++;
+        if(!/\s/.test(c))found=true;
+      }
+    }
+    return semi>comma?';':',';
+  }
+  function chatFields(object, raw, source) {
+    if(typeof object==='string')return stringRecord(object, source,raw);
+    if(!object || typeof object!=='object' || Array.isArray(object))return record(raw,'','',source,'Unsupported record shape');
+    const o=Object.create(null);
+    for(const [k,v] of Object.entries(object)){
+      const nk=normalized(k);
+      if(trainingKeys.has(nk)&&Object.hasOwn(o,nk)&&text(o[nk]).trim()!==text(v).trim())
+        return record(raw,'','',source,'Conflicting training fields: choose which value to use');
+      o[nk]=v;
+    }
+    const alpaca=!!(o.instruction && o.input);
+    if(competing(o,alpaca?userKeys.filter(k=>k!=='input'):userKeys)||competing(o,assistantKeys)||competing(o,['messages','conversations']))
+      return record(raw,'','',source,'Conflicting training fields: choose which value to use');
+    const chat=o.messages||o.conversations;
+    if(Array.isArray(chat)){
+      // A plain pair cannot preserve calls, tool results, or structured message content.
+      const toolFields=['tool_calls','function_call','tool_call_id','tools','functions','toolCalls','functionCall','toolCallId'];
+      const hasToolFields=x=>!!x&&typeof x==='object'&&toolFields.some(k=>Object.hasOwn(x,k)&&x[k]!=null&&(!Array.isArray(x[k])||x[k].length));
+      const roleOf=m=>normalized(m?.role||m?.from);
+      const rich=hasToolFields(o)||chat.some(m=>hasToolFields(m)||['tool','function','observation','function_call','tool_call'].includes(roleOf(m))||((m?.content??m?.value)!=null&&typeof (m?.content??m?.value)!=='string'));
+      if(rich){
+        const user=chat.find(m=>['user','human'].includes(roleOf(m)));
+        const content=user?.content??user?.value;
+        return record(raw,typeof content==='string'?content:'','',source,'Chat contains tool calls or structured content: write a standalone text pair or leave it out');
+      }
+      const msg=chat.map(m=>({role:({human:'user',gpt:'assistant',bot:'assistant'})[normalized(m?.role||m?.from)]||normalized(m?.role||m?.from),content:text(m?.content??m?.value)}));
+      const u=msg.find(m=>m.role==='user');
+      const a=msg.find(m=>m.role==='assistant');
+      const limited=msg.length!==2||msg[0]?.role!=='user'||msg[1]?.role!=='assistant';
+      return record(raw,u?.content,a?.content,source,limited?'Nonstandard or multi-turn chat: review before selecting a training pair':null);
+    }
+    let u=get(o,userKeys);
+    const a=get(o,assistantKeys), title=get(o,subjectKeys);
+    if(o.instruction && o.input && u === o.instruction)u=[u,o.input].map(text).join('\n\n');
+    if(!u)u=title;
+    return record(raw,u,a,source,!u?'No recognizable customer or user column':null);
+  }
+  const turnColumns=['ticket_id','author_role','body','public'];
+  function groupTurns(head, header, data, source, meta){
+    meta.noMapping=true;
+    const warning='Ticket turns need explicit review: ';
+    if(header.error||turnColumns.some(k=>head.indexOf(k)!==head.lastIndexOf(k)))
+      return [record('','','',source,warning+'ambiguous column header')];
+    const [idCol,roleCol,bodyCol,publicCol]=turnColumns.map(k=>head.indexOf(k));
+    const groups=new Map();
+    const out=[];
+    for(const row of data){
+      const f=row.fields, visible=normalized(f[publicCol]);
+      const id=text(f[idCol]).trim(), role=normalized(f[roleCol]);
+      if(row.error||f.length!==head.length||!id){
+        // Discard raw row: a malformed line cannot prove the disposition of its body.
+        if(id){
+          if(!groups.has(id))groups.set(id,{turns:[],issue:false});
+          groups.get(id).issue=true;
+        }else out.push(record('','','',source,warning+'malformed row or missing ticket ID'));
+        continue;
+      }
+      if(['false','no','0'].includes(visible))continue;
+      if(!groups.has(id))groups.set(id,{turns:[],issue:false});
+      const g=groups.get(id);
+      if(!['true','yes','1'].includes(visible)){g.issue=true;continue;}
+      const side=['customer','user','cliente','usuario'].includes(role)?'user':['agent','assistant','agente','asistente'].includes(role)?'assistant':'';
+      const body=text(f[bodyCol]).trim();
+      if(!side||!body){g.issue=true;continue;}
+      g.turns.push({side,body});
+    }
+    for(const g of groups.values()){
+      const raw=g.turns.map(t=>t.side+': '+t.body).join('\n\n');
+      if(!g.issue&&g.turns.length===2&&g.turns[0].side==='user'&&g.turns[1].side==='assistant')
+        out.push(record(raw,g.turns[0].body,g.turns[1].body,source,null));
+      else out.push(record(raw,'','',source,warning+'unknown visibility, role, order or multiple/missing turns'));
+    }
+    return out;
+  }
+  function table(input, delimiter, source, meta={}) {
+    const s=lines(input), out=[];
+    let fields=[],field='',begin=0,quoted=false,closed=false,error='';
+    function finish(i){if(fields.length||field.trim()||s.slice(begin,i).trim())out.push({fields:fields.concat(field),raw:s.slice(begin,i),error});fields=[];field='';closed=false;error='';begin=i+1;}
+    for(let i=0;i<s.length;i++){
+      const c=s[i];
+      if(quoted){
+        if(c==='"' && s[i+1]==='"'){field+='"';i++;}
+        else if(c==='"'){quoted=false;closed=true;}
+        else field+=c;
+      }else if(c===delimiter){fields.push(field);field='';closed=false;}
+      else if(c==='\n')finish(i);
+      else if(c==='"' && !field.trim() && !closed) {quoted=true;field='';}
+      else {
+        if(c==='"'&&!closed)error='Unexpected quote in an unquoted field';
+        if(closed && !/\s/.test(c))error='Unexpected text after a closing quote';
+        field+=c;
+      }
+    }
+    if (quoted)error='Unclosed quoted field';
+    if(begin<s.length)finish(s.length);
+    if(!out.length)return [];
+    const head=out[0].fields.map(normalized);
+    if(turnColumns.every(k=>head.includes(k))){
+      return groupTurns(head,out[0],out.slice(1),source,meta);
+    }
+    const recognized=[...userKeys,...assistantKeys,...subjectKeys,'id','fecha','status','estado','date','etiquetas','tags','encoding'].some(k=>head.includes(k));
+    const badHeader=recognized&&(out[0].error||head.some((k,i)=>trainingKeys.has(k)&&head.indexOf(k)!==i));
+    const data=recognized?out.slice(1):out;
+    return data.map(r=>{
+      if(!recognized)return record(r.raw,r.fields[0],r.fields[1],source,r.error||(r.fields.length!==2?'No recognizable header: check column mapping':null));
+      if(badHeader)return record(r.raw,'','',source,'Conflicting training columns: choose which column to use');
+      const map=Object.create(null);
+      head.forEach((h,i)=>map[h]=r.fields[i]);
+      const row=chatFields(map,r.raw,source);
+      if(map.source_kind||map.source_ref||map.license)row.provenance={kind:text(map.source_kind).slice(0,40),ref:text(map.source_ref).slice(0,260),license:text(map.license).slice(0,260),declared:false};
+      if(r.fields.length!==head.length || r.error)row.issue=r.error||('Column count mismatch: expected '+head.length+', found '+r.fields.length);
+      return row;
+    });
+  }
+  const textRoleMark=/^[ \t]*(?:(?:\d{1,4}[.)]|[-+*])[ \t]+)?(?:(?:\*\*(user|human|customer|question|pregunta|cliente|usuario|q|p|assistant|agent|answer|respuesta|agente|asistente|a|r)[ \t]*(?::\*\*|\*\*:))|(?:(user|human|customer|question|pregunta|cliente|usuario|q|p|assistant|agent|answer|respuesta|agente|asistente|a|r)[ \t]*:))[ \t]*/i;
+  function textMark(line){
+    const m=line.match(textRoleMark);
+    return m?{role:/^(?:assistant|agent|answer|respuesta|agente|asistente|a|r)$/i.test(m[1]||m[2])?'assistant':'user',content:line.slice(m[0].length)}:null;
+  }
+  function stringRecord(input, source, raw=input){
+    const s=lines(input), l=s.split('\n'), first=textMark(l[0]??'');
+    if(first?.role!=='user')return record(raw,s,'',source);
+    const marks=l.map((line,i)=>i===0?first:textMark(line));
+    const at=marks.findIndex((v,i)=>i>0&&v?.role==='assistant');
+    if(at<0)return record(raw,s,'',source);
+    if(marks.filter(Boolean).length!==2||l.some((line,i)=>i>0&&/^\s*`{3}/.test(line)))
+      return record(raw,s,'',source,'Multiple or quoted text turns: review before selecting a pair');
+    return record(raw,[first.content,...l.slice(1,at)].join('\n'),[marks[at].content,...l.slice(at+1)].join('\n'),source);
+  }
+  function quotedPrintable(s, charset, strict=false) {
+    const src=s.replace(/=\r?\n/g,''), result=[];
+    for(let i=0;i<src.length;i++){
+      if(src[i]==='=' && /^[a-f\d]{2}$/i.test(src.slice(i+1,i+3))){result.push(parseInt(src.slice(i+1,i+3),16));i+=2;}
+      else if(strict&&(src[i]==='='||src.charCodeAt(i)>127))throw new Error('Invalid quoted-printable body');
+      else if(src.charCodeAt(i)<128)result.push(src.charCodeAt(i));
+      else {const code=src.codePointAt(i);result.push(...encoder.encode(String.fromCodePoint(code))); if(code>65535)i++;}
+    }
+    const bytes=new Uint8Array(result);
+    return strict?new TextDecoder(charset,{fatal:true}).decode(bytes):decodeCharset(bytes,charset);
+  }
+  function decodeCharset(b,c){try{return new TextDecoder(c||'utf-8').decode(b);}catch{return new TextDecoder().decode(b);}}
+  function decodeBase64(s,c){try{const str=atob(s.replace(/\s/g,''));return decodeCharset(Uint8Array.from(str,i=>i.charCodeAt(0)),c);}catch{return s;}}
+  function mimeWords(s){return text(s).replace(/(\?=)\s+(?==\?)/g,'$1').replace(/=\?([^?]+)\?([BQ])\?([^?]+)\?=/gi,(_,c,how,word)=>how.toUpperCase()==='B'?decodeBase64(word,c):quotedPrintable(word.replace(/_/g,' '),c));}
+  function stripHTML(s){
+    const f=s.replace(/<!--[\s\S]*?-->/g,'').replace(/<(?:script|style|head)\b[^>]*>[\s\S]*?<\/(?:script|style|head)>/gi,'').replace(/<(?:br\b[^>]*|\/(?:p|li|div|tr|h[1-6]))>/gi,'\n').replace(/<[^>]*>/g,'');
+    const entities={amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' '};
+    return f.replace(/&(#x[a-f\d]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi,(m,k)=>{if(k[0]!=='#')return entities[k.toLowerCase()]??m;const n=k[1].toLowerCase()==='x'?parseInt(k.slice(2),16):+k.slice(1);return Number.isFinite(n)&&n<=0x10ffff?String.fromCodePoint(n):m;});
+  }
+  function mime(raw,depth=0){
+    const s=lines(raw);
+    const sep=s.indexOf('\n\n');
+    const potential=sep<0?s:s.slice(0,sep), hasHeaders=/^(?:from|to|date|subject|message-id|content-type|mime-version|received|return-path|content-transfer-encoding):/im.test(potential);
+    const headers=Object.create(null);
+    if(hasHeaders)potential.replace(/\n[ \t]+/g,' ').split('\n').forEach(l=>{const m=l.match(/^([-\w]+):[ \t]*(.*)$/);if(m)headers[m[1].toLowerCase()]=mimeWords(m[2]);});
+    let body=hasHeaders?(sep<0?'':s.slice(sep+2)):s;
+    const ct=headers['content-type']||'text/plain';
+    const charset=ct.match(/charset\s*=\s*(?:"([^"]+)"|([^;\s]+))/i)?.slice(1).find(Boolean)||'utf-8';
+    const boundary=ct.match(/boundary\s*=\s*(?:"([^"]+)"|([^;\s]+))/i)?.slice(1).find(Boolean);
+    let isHTML=/^text\/html/i.test(ct), disposition=headers['content-disposition']||'';
+    const attachment=/^attachment\b/i.test(disposition)||/(?:^|;)\s*filename(?:\*[^=;]*)?\s*=/i.test(disposition)||/(?:^|;)\s*name(?:\*[^=;]*)?\s*=/i.test(ct);
+    let issue='';
+    if (/^multipart\//i.test(ct) && boundary && depth<12){
+      const parts=[], marker='--'+boundary;let cur;
+      for(const line of body.split('\n')){
+        if(line.trimEnd()===marker||line.trimEnd()===marker+'--'){
+          if(cur)parts.push(mime(cur.join('\n'),depth+1));
+          cur=line.trimEnd()===marker?[]:null;
+          if(!cur)break;
+        }else if(cur)cur.push(line);
+      }
+      if(cur?.length)parts.push(mime(cur.join('\n'),depth+1));
+      const p=parts.find(x=>x.body.trim()&&!x.isHTML&&!x.attachment)||parts.find(x=>x.body.trim()&&!x.attachment);
+      body=p?.body||''; isHTML=!!p?.isHTML;
+      if(!p)issue=parts.find(x=>!x.attachment&&x.issue)?.issue||'';
+    }else{
+      const enc=headers['content-transfer-encoding']||'';
+      if(/^quoted-printable\s*$/i.test(enc)){
+        try{body=quotedPrintable(body,charset,true);}
+        catch{body='';issue='Email body could not be decoded: review original or leave out';}
+      }
+      if(/^base64\s*$/i.test(enc)){
+        try {
+          const value=body.replace(/\s/g,'');
+          if(/[^A-Z0-9+/=]/i.test(value))throw new Error('Bad base64 content');
+          const bytes=Uint8Array.from(atob(value),c=>c.charCodeAt(0));
+          body=new TextDecoder(charset,{fatal:true}).decode(bytes);
+        } catch {body='';issue='Email body could not be decoded: review original or leave out';}
+      }
+      if(isHTML)body=stripHTML(body);
+      if(!/^text\//i.test(ct))body='';
+    }
+    return {headers,body:attachment?'':body,isHTML,attachment,issue};
+  }
+  const nestedMailQuote=body=>/^>[ \t]*>/m.test(body);
+  const mailRepair=(raw,source,detail)=>record(raw,'','',source,'Complex email needs explicit review: '+detail);
+  function quotedMail(body){
+    const l=lines(body).split('\n');
+    const at=l.findIndex(v=>/^>\s*\S/.test(v));
+    if(at<0)return null;
+    let attribution=at-1;
+    while(attribution>=0&&!l[attribution].trim())attribution--;
+    if(attribution<0)return null;
+    const wrote=/^(?:On .+ wrote:|El .+ (?:escribió|escribio):)\s*$/i;
+    if(!wrote.test(l[attribution].trim())){
+      if(attribution<1||!wrote.test((l[attribution-1]+' '+l[attribution].trim()).trim()))return null;
+      attribution--;
+    }
+    const before=l.slice(0,attribution).join('\n').trim();
+    const after=l.slice(at).filter(v=>/^>/.test(v)).map(v=>v.replace(/^>\s?/,'')).join('\n').trim();
+    return before && after ? {before,after} : null;
+  }
+  function mailRecord(raw, source) {
+    const msg=mime(raw);
+    if(nestedMailQuote(msg.body))return mailRepair(raw,source,'nested replies. Write both messages or exclude this record.');
+    const q=quotedMail(msg.body);
+    if(q)return record(raw,q.after,q.before,source,'Quoted reply: confirm which message is the customer and which is the agent');
+    return record(raw,msg.body.trim()||msg.headers.subject||'','',source,msg.issue||(!msg.body.trim()?'No readable email body':null));
+  }
+  function mailbox(input, source){
+    const groups=[];
+    let current=[];
+    const mboxSeparator=/^From \S+ (?:\w{3}\s+)?(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{1,2}\s+\d\d:\d\d(?::\d\d)?\b/i;
+    for(const l of lines(input).split('\n')){
+      if(mboxSeparator.test(l)){if(current.join('').trim())groups.push(current.join('\n'));current=[];}
+      else current.push(l.replace(/^>(?=>*From )/,''));
+    }
+    if(current.join('').trim())groups.push(current.join('\n'));
+    const parsed=groups.map(raw=>({raw,...mime(raw)}));
+    const parentIndex=new Map();
+    const idOf=s=>String(s??'').match(/<[^<>\s]+>/g)??[];
+    const sender=m=>m.headers.from?.match(/[A-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Z0-9.-]+/ig)??[];
+    const messageIDs=parsed.map(m=>idOf(m.headers['message-id']));
+    const replyIDs=parsed.map(m=>idOf(m.headers['in-reply-to']));
+    parsed.forEach((m,i)=>{
+      const ids=messageIDs[i];
+      if(ids.length===1){const id=ids[0];parentIndex.set(id,parentIndex.has(id)?null:i);}
+    });
+    const paired=new Set();
+    const results=[];
+    parsed.forEach((m,i)=>{
+      const parent=replyIDs[i];
+      const p=parent.length===1?parentIndex.get(parent[0]):null;
+      const a=sender(m), b=p!=null?sender(parsed[p]):[];
+      if(p!=null && p!==i && a.length===1 && b.length===1 && a[0].toLowerCase()!==b[0].toLowerCase()
+        && !replyIDs[p].some(id=>messageIDs[i].includes(id)) && parsed[p].body.trim() && m.body.trim()){
+        paired.add(p);paired.add(i);
+        const q=quotedMail(m.body);
+        const raw=parsed[p].raw+'\n\n----- Linked reply -----\n'+m.raw;
+        if(replyIDs[p].length||nestedMailQuote(m.body)||nestedMailQuote(parsed[p].body)){
+          results.push(mailRepair(raw,source,'linked or nested replies. Write both messages or exclude this record.'));
+          return;
+        }
+        results.push(record(raw,parsed[p].body,q?.before||m.body,source,'Thread joined by In-Reply-To: confirm customer and agent roles'));
+      }
+    });
+    parsed.forEach((m,i)=>{if(!paired.has(i))results.push(mailRecord(m.raw,source));});
+    return results;
+  }
+  function parse(name, bytes) {
+    const format=text(name).split('.').pop()?.toLowerCase();
+    if(!['csv','tsv','json','jsonl','txt','eml','mbox'].includes(format))throw new Error('Unsupported file format');
+    let decoded;
+    if(format==='jsonl'){
+      try{decoded={value:new TextDecoder('utf-8',{fatal:true}).decode(bytes),encoding:'UTF-8'};}
+      catch{const error=new Error('This JSONL file is not valid UTF-8. Re-save it as UTF-8 and try again.');error.code='JSONL_ENCODING';throw error;}
+    }else decoded=decode(bytes);
+    const {value,encoding}=decoded;
+    const s=lines(value);let records, meta={};
+    switch(format){
+      case 'csv': {
+        const delim=csvDelimiter(s);
+        records=table(s,delim,name,meta);break;
+      }
+      case 'tsv':records=table(s,'\t',name,meta);break;
+      case 'json': {
+        if(!s.trim()){records=[];break;}
+        try{
+          const obj=JSON.parse(s);
+          const data=Array.isArray(obj)?obj:obj && ['records','tickets','examples','data','items'].map(k=>obj[k]).find(Array.isArray)||[obj];
+          records=data.map(rec=>chatFields(rec,JSON.stringify(rec,null,2),name));
+        }catch{records=[record(s,'','',name,'Invalid JSON: check the file structure')];}
+        break;
+      }
+      case 'jsonl':
+        records=s.split('\n').filter(l=>l.trim()).map(line=>{
+          try{return chatFields(JSON.parse(line),line,name);}
+          catch(e){return record(line,'','',name,'Invalid JSONL line');}
+        });break;
+      case 'eml':records=s.trim()?[mailRecord(s,name)]:[];break;
+      case 'mbox':records=mailbox(s,name);break;
+      default:{
+        const p=s.trim();
+        if(!p){records=[];break;}
+        const sections=p.split(/\n[ \t]*\n+/), grouped=[];
+        const explicit=sections.some(part=>textMark(part.split('\n',1)[0])?.role==='user');
+        for(const part of sections){
+          if(!explicit||!grouped.length||textMark(part.split('\n',1)[0])?.role==='user')grouped.push(part);
+          else grouped[grouped.length-1]+='\n\n'+part;
+        }
+        records=grouped.map(v=>stringRecord(v,name));
+      }
+    }
+    return {format:format.toUpperCase(),encoding,records,...meta};
+  }
+  const email=/[A-Z0-9.!#$%&'*+/=?^_{}|~-]+@[A-Z0-9-]+(?:\.[A-Z0-9-]+)+/gi;
+  const phone=/(?<![\w.])(?:(?:\+|00)\d{1,3}[ .-]*)?(?:\(\d{2,4}\)[ .-]*\d{2,5}[ .-]+\d{2,5}(?:[ .-]+\d{2,5})?|\d(?:[ .\-]?\d){7,13}\d)(?![\w]|\.\d)/g;
+  // Similarity suggestions are intentionally narrow: typed reference + comparable question and reply.
+  const refTypes={order:'order',pedido:'order',invoice:'invoice',factura:'invoice',ticket:'ticket'};
+  const refPattern=/\b(order|pedido|invoice|factura|ticket)\s*(?:(?:number|no\.?|n[úu]m(?:ero)?\.?)\s*)?[:#]?\s*([A-Z]{2,6}-\d{4,12})(?![\w-])/gi;
+  const noise=new Set('a al an and as at con de del el en for from i la las lo los me mi my of para please por que se so su the through to tu un una was we with you your'.split(' '));
+  function comparable(s){
+    const t=s.replace(refPattern,' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+    return new Set((t.match(/[a-z0-9]+/g)||[]).filter(w=>w.length>1&&!noise.has(w)));
+  }
+  function dice(a,b){
+    if(a.size<3||b.size<3)return 0;
+    let shared=0;for(const w of a)if(b.has(w))shared++;
+    return 2*shared/(a.size+b.size);
+  }
+  const extraIntent=/\b(?:also|as well|additionally|adema[sś]|tambi[eé]n|aparte)\b/i;
+  const negative=/(?:\b(?:no|not|never|cannot|nunca|jamas)\b|\b[a-z]+n['’]t\b)/gi;
+  function analyze(records) {
+    const seen=new Map(), refs=new Map(), addresses=new Map(), phones=new Map();
+    function token(map,key,type){if(!map.has(key))map.set(key,'['+type+'_'+(map.size+1)+']');return map.get(key);}
+    return records.map((r,index)=>{
+      const flags=r.issue?[r.issue]:[];
+      const requiresRepair=typeof r.issue==='string' && /(?:column count mismatch|unclosed quoted field|unexpected (?:text after a closing quote|quote in an unquoted field)|no recognizable header|conflicting training (?:fields|columns)|chat contains tool calls or structured content|ticket turns need explicit review|complex email needs explicit review)/i.test(r.issue);
+      const originalUser=clean(r.user), originalAnswer=requiresRepair?'':clean(r.assistant);
+      let redactions=0, ambiguous=false, id=false, uncertain=false;
+      const cleanPII=s=>{
+        const textWithEmails=s.replace(email,m=>{redactions++;return token(addresses,m.toLowerCase(),'EMAIL');});
+        const ss=[];const offsets=[];let i=0;
+        while(i<textWithEmails.length){
+          const c=textWithEmails[i], pos=i++;
+          if(/[\u200B\u200C\u200D\u2060\uFEFF]/.test(c))continue;
+          if(c==='\n'){
+            const trailing=textWithEmails.slice(i).match(/^[ \t\u00A0\u202F]+(?=[0-9０-９])/);
+            if(trailing&&/[0-9０-９-]/.test(textWithEmails[pos-1]??''))i+=trailing[0].length;
+            else{ss.push('|');offsets.push([pos,i]);continue;}
+          }
+          let canon=c==='\n'?' ':c;
+          if(/[\uFF01-\uFF5E]/.test(canon))canon=String.fromCharCode(canon.charCodeAt(0)-0xFEE0);
+          if(/[\u2010-\u2014\u2212]/.test(canon))canon='-';
+          if(/[ \t\u00A0\u202F\u2009]/.test(canon)){
+            if(ss[ss.length-1]===' '){offsets[offsets.length-1][1]=i;continue;}
+            canon=' ';
+          }
+          ss.push(canon);offsets.push([pos,i]);
+        }
+        const scan=ss.join(''); const spans=[];
+        for(const m of scan.matchAll(phone)){
+          const value=m[0], offset=m.index, digits=value.replace(/\D/g,'');
+          const prefix=scan.slice(Math.max(0,offset-72),offset);
+          const identifier=/(?:order|pedido|ticket|invoice|factura|code|c[oó]digo|reference|referencia|id|serial|serie|model|modelo)(?:\s*(?:no\.?|n[úu]m(?:ero)?\.?|number))?\s*[:#-]?\s*(?:[A-Z]{2,6}[-_])?$/i.test(prefix);
+          const labeled=/(?:phone|mobile|telephone|tel[eé]fono|tel\.?|m[oó]vil|whatsapp|sms|contacto?|ll[aá]ma(?:r|me|nos)?(?:\s+(?:at|al|a))?|call(?:\s+me)?(?:\s+at)?|reach\s+me(?:\s+at)?)(?:\s+es)?\s*[:#-]?\s*$/i.test(prefix);
+          const international=value.startsWith('+')||value.startsWith('(')||/^00\d{1,3}[ .-]/.test(value);
+          if(!identifier && digits.length>=9 && digits.length<=(value.startsWith('00')?17:15) && (international||labeled)){
+            const end=offset+value.length;
+            const ext=scan.slice(end).match(/^ *(?:; *ext *=|(?:ext\.?|extensi[oó]n|extension|anexo|x) *[:=]?) *\d{1,8}(?!\w)/i);
+            const last=end+(ext?.[0].length??0)-1;
+            const startAt=offsets[offset]?.[0], endAt=offsets[last]?.[1];
+            if(startAt!==undefined&&endAt!==undefined){redactions++;spans.push([startAt,endAt,token(phones,digits,'PHONE')]);}
+          }else if(identifier)id=true;
+          else ambiguous=true;
+        }
+        let output='',cursor=0;
+        for(const [a,b,replacement] of spans){output+=textWithEmails.slice(cursor,a)+replacement;cursor=b;}
+        return (output+textWithEmails.slice(cursor)).replace(/\uFFFD/g,m=>{uncertain=true;return m;});
+      };
+      const u=cleanPII(originalUser), a=cleanPII(originalAnswer);
+      if(!u.trim())flags.push('Missing user message');
+      if(!a.trim())flags.push('Missing assistant response');
+      if(ambiguous)flags.push('Ambiguous number: phone or ID?');
+      if(id || /(?:[A-Z]{2,6}[-_]\d{5,}|DNI\s*[:#]?\s*\d{8}[A-Z])/i.test(u+'\n'+a))flags.push('Possible reference or personal ID');
+      if(uncertain)flags.push('Unreadable characters: check encoding');
+      if(a && (/(?:\[truncated\]|\[cortado\]|\[(?:respuesta|answer) (?:incompleta|incomplete)\]|(?:\.\.\.|…)\s*)$/i.test(a) ||
+        /(?:\b(?:de|del|para|porque|pueda|puedas|until|because|with|from|into|to|the|of)\b|\b(?:el|un|the)\s+(?:modo|mode|bot[oó]n|button))[,;:]?$/i.test(a)))flags.push('Possible truncated response');
+      const key=(originalUser+'\u001f'+originalAnswer).toLowerCase().replace(/\s+/g,' ').trim();
+      let duplicateOf=null;
+      if(u && a && !r.issue){
+        if(seen.has(key)){
+          duplicateOf=seen.get(key);
+          flags.push('Exact duplicate of an earlier record');
+        }else seen.set(key,index);
+        const found=new Set([...originalUser.matchAll(refPattern)].map(m=>refTypes[m[1].toLowerCase()]+':'+m[2].toUpperCase()));
+        if(found.size===1){
+          const ref=[...found][0], bucket=refs.get(ref)||[];
+          const question=comparable(u), reply=comparable(a), nq=(originalUser.match(negative)||[]).length, na=(originalAnswer.match(negative)||[]).length, extra=extraIntent.test(originalUser)||extraIntent.test(originalAnswer);
+          if(duplicateOf===null){
+            let best=0;
+            for(const p of bucket){
+              if(p.na!==na||(p.nq&&nq&&p.nq!==nq)||p.extra!==extra)continue;
+              const qScore=dice(p.question,question), aScore=dice(p.reply,reply);
+              if(Math.min(p.question.size,question.size)*1.8<Math.max(p.question.size,question.size))continue;
+              if(qScore<(p.nq===nq?.60:.68)||aScore<.62||qScore+aScore<1.38)continue;
+              if(qScore+aScore>best){duplicateOf=p.index;best=qScore+aScore;}
+            }
+            if(duplicateOf!==null)flags.push('Possible duplicate of an earlier record: shared reference and similar messages');
+          }
+          // Bound work for repeated references; no automatic deletion or merging.
+          if(bucket.length<64){bucket.push({index,question,reply,nq,na,extra});refs.set(ref,bucket);}
+        }
+      }
+      return {...r,user:u,assistant:a,requiresRepair,redactions,duplicateOf,flags,flag:flags.join(' · ')};
+    });
+  }
+  function sample() {
+    return table(
+      'id,asunto,mensaje_cliente,respuesta_agente,estado\n'+
+      'T-001,Delivery,"Still waiting. Email sam@example.test.","Your spare charger ships tomorrow.",closed\n'+
+      'T-002,Reference,"The slip says 609.711.206. What does it mean?","Check the reference printed below your order total.",closed\n'+
+      'T-003,Power,"My phone will not switch on.","Hold the power button for ten seconds, then try a compatible charger.",closed\n'+
+      'T-004,Returns,"Could I return an unopened charger?",,open\n'+
+      'T-005,Charging,"The USB port shows dust.\nHow should I clean it?","Turn the phone off and consult the manufacturer care guide.",closed\n'+
+      'T-006,Malformed,"Where is the receipt?",shifted,"Open your purchase history.",closed\n'+
+      'T-007,Power,"My phone will not switch on.","Hold the power button for ten seconds, then try a compatible charger.",closed\n'+
+      'T-008,Address,"Is my updated delivery email verified?","Open the confirmation link in the verification email.",closed',
+      ',', 'tickets_q4.csv');
+  }
+  root.RecordlineEngine={parse,analyze,sample};
+})(typeof window==='undefined'?globalThis:window);
+
+
+
+</script>
+<script>
+
+/* Offline flat-field mapping: CSV, TSV and simple JSONL. No DOM, storage or network dependencies. */
+(function(root){
+  'use strict';
+  function decode(input) {
+    const bytes=typeof input==='string'?new TextEncoder().encode(input):input instanceof Uint8Array?input:new Uint8Array(input);
+    if(bytes[0]===255&&bytes[1]===254)return {text:new TextDecoder('utf-16le').decode(bytes),encoding:'UTF-16LE'};
+    if(bytes[0]===254&&bytes[1]===255)return {text:new TextDecoder('utf-16be').decode(bytes),encoding:'UTF-16BE'};
+    try{return {text:new TextDecoder('utf-8',{fatal:true}).decode(bytes),encoding:'UTF-8'};}
+    catch{return {text:new TextDecoder('windows-1252').decode(bytes),encoding:'Windows-1252'};}
+  }
+  function scan(text, delimiter, limit=Infinity) {
+    const rows=[];
+    let cells=[], field='', fieldMode=0, start=0, issue='';
+    // 0: empty, 1: unquoted, 2: in quotes, 3: closed, 4: after closing whitespace.
+    function pushField(){cells.push(field);field='';fieldMode=0;}
+    function pushRow(end){
+      const raw=text.slice(start,end);
+      pushField();
+      if(raw.trim()||cells.length>1)rows.push({cells,raw,issue});
+      cells=[];issue='';
+    }
+    for(let i=0;i<text.length;i++){
+      const c=text[i];
+      if(fieldMode===2){
+        if(c==='"'&&text[i+1]==='"'){field+='"';i++;}
+        else if(c==='"'){fieldMode=3;}
+        else field+=c;
+      }else if(c===delimiter){
+        pushField();
+      }else if(c==='\n'||c==='\r'){
+        pushRow(i);
+        if(c==='\r'&&text[i+1]==='\n')i++;
+        start=i+1;
+        if(rows.length>=limit)return rows;
+      }else if(c==='"'&&fieldMode===0){
+        fieldMode=2;
+      }else if((c===' '||c==='\t')&&(fieldMode===3||fieldMode===4)){
+        fieldMode=4;
+      }else{
+        if(fieldMode===3||fieldMode===4)issue='Unexpected text after a closing quote';
+        else if(c==='"')issue='Unexpected quote in an unquoted field';
+        field+=c;fieldMode=1;
+      }
+    }
+    if(fieldMode===2)issue='Unclosed quoted field';
+    if(start<text.length||cells.length)pushRow(text.length);
+    return rows;
+  }
+  const reservedFields=new Set(['messages','conversations','role','from','toolcalls','functioncall','toolcallid','tools','functions','observation','toolrole','prototype','constructor','proto']);
+  function flatJSONL(bytes){
+    let text;
+    try{text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);}catch{return null;}
+    const fieldInfo=new Map(),rows=[];
+    for(const raw of text.replace(/\r\n?/g,'\n').split('\n')){
+      if(!raw.trim())continue;
+      let object;
+      try{object=JSON.parse(raw);}catch{return null;}
+      if(!object||typeof object!=='object'||Array.isArray(object))return null;
+      const keys=Object.keys(object);
+      if(!keys.length||keys.length>128||keys.some(k=>k!==k.trim()||!k.length||k.length>80||/[\u0000-\u001f\u007f]/u.test(k)||reservedFields.has(k.normalize('NFKC').toLowerCase().replace(/[^a-z0-9]/g,''))))return null;
+      for(const actual of keys){
+        const value=object[actual];
+        if(value!==null&&typeof value==='object')return null;
+        const field=fieldInfo.get(actual)||{hasText:false,other:false};
+        if(typeof value==='string')field.hasText=true;
+        else if(value!==null)field.other=true;
+        fieldInfo.set(actual,field);
+        if(fieldInfo.size>128)return null;
+      }
+      rows.push({object,raw});
+      if(rows.length>100000)return null;
+    }
+    const headers=[...fieldInfo].filter(([,v])=>v.hasText&&!v.other).map(([k])=>k);
+    if(headers.length<2||!rows.length)return null;
+    return {encoding:'UTF-8',format:'JSONL',headers,data:rows.map(({object,raw})=>({raw,issue:'',cells:headers.map(k=>Object.hasOwn(object,k)?object[k]??'':'')}))};
+  }
+  function getTable(name,bytes){
+    const suffix=String(name).toLowerCase().split('.').pop();
+    if(suffix==='jsonl')return flatJSONL(bytes);
+    if(suffix!=='csv'&&suffix!=='tsv')return null;
+    const {text,encoding}=decode(bytes);
+    const candidates=suffix==='tsv'?['\t']:[',',';','\t'];
+    let choice=null;
+    for(const d of candidates){
+      const probe=scan(text,d,21);
+      const h=probe[0];
+      if(!h||h.issue||h.cells.length<2||!h.cells.some(x=>x.trim()))continue;
+      // Column-width agreement beats delimiter count. Exact ties keep extension default.
+      const rate=probe.length===1?1:probe.slice(1).filter(r=>r.cells.length===h.cells.length&&!r.issue).length/(probe.length-1);
+      const score=rate*10+(d===candidates[0]?0.05:0);
+      if(!choice||score>choice.score)choice={d,score};
+    }
+    if(!choice)return null;
+    const [header,...data]=scan(text,choice.d);
+    return {encoding,format:suffix.toUpperCase(),data,headers:header.cells.map((c,i)=>c.trim()||'Column '+(i+1))};
+  }
+  function preview(name,bytes){
+    const table=getTable(name,bytes);
+    if(!table)return null;
+    const {headers,data,encoding,format}=table;
+    return {headers,total:data.length,first:headers.map((_,i)=>data[0]?.cells[i]??''),encoding,format};
+  }
+  function map(name,bytes,userIndex,assistantIndex){
+    const table=getTable(name,bytes);
+    if(!table)throw new Error('Could not find at least two mappable text fields in this file.');
+    const {headers,encoding,format,data}=table;
+    if(!Number.isInteger(userIndex)||!Number.isInteger(assistantIndex)||userIndex<0||assistantIndex<0||userIndex>=headers.length||assistantIndex>=headers.length||userIndex===assistantIndex){
+      throw new Error('Choose two different existing columns.');
+    }
+    const records=data.map(row=>{
+      const notes=[row.issue];
+      if(row.cells.length!==headers.length)notes.push('Column count mismatch: expected '+headers.length+', found '+row.cells.length);
+      const issue=notes.filter(Boolean).join(' · ');
+      const record={raw:row.raw,user:row.cells[userIndex]??'',assistant:row.cells[assistantIndex]??'',source:String(name)};
+      if(issue)record.issue=issue;
+      return record;
+    });
+    return {format,encoding,records};
+  }
+  root.RecordlineMapping={preview,map};
+})(typeof window==='undefined'?globalThis:window);
+
+
+</script>
+<script>
+
+(() => {
+'use strict';
+const $=id=>document.getElementById(id);
+const app=$('workbench'), panel=$('rl-panel'), picker=$('rl-files');
+const engine=window.RecordlineEngine;
+const mappingApi=window.RecordlineMapping;
+const restore=$('rl-restore');
+const names=['Import','Organize','Review','Export'];
+const state={view:'guided',files:[],records:[],step:0,index:0,busy:false,edit:false,manual:false,error:'',note:'',serial:0};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const x=esc;
+const number=n=>new Intl.NumberFormat('en').format(n);
+const counts=()=>({pending:state.records.filter(r=>r.flag&&!r.decision).length,excluded:state.records.filter(r=>r.decision==='exclude').length,invalidFiles:state.files.filter(f=>f.error).length});
+const keepable=r=>Boolean(!r.requiresRepair&&String(r.user??'').trim()&&String(r.assistant??'').trim());
+const trainable=()=>state.records.filter(r=>r.decision!=='exclude'&&(!r.flag||r.decision)&&(!r.requiresRepair||r.decision==='edit')&&String(r.user??'').trim()&&String(r.assistant??'').trim());
+const message=(user,assistant)=>({messages:[{role:'user',content:String(user??'')},{role:'assistant',content:String(assistant??'')}]});
+const two=r=>message(r.user,r.assistant);
+const compact=r=>JSON.stringify(two(r));
+function speak(s){$('rl-announce').textContent=s;}
+function header(n,title,desc){return '<p class="mono overline">'+n+'</p><h2>'+title+'</h2>'+(desc?'<p class="muted support">'+desc+'</p>':'');}
+function btn(text,action,cl='',disabled=false,extra=''){return '<button type="button" class="button '+cl+'" data-action="'+action+'"'+(disabled?' disabled':'')+(extra?' '+extra:'')+'>'+text+'</button>';}
+function pagerHtml(i,count,kind){return '<div class="pager">'+btn('← Previous','prev-'+kind,'',!i)+btn('Next →','next-'+kind,'',i>=count-1)+(kind==='row'?'<label class="sr-only" for="rl-jump">Jump to row</label><input id="rl-jump" type="number" min="1" max="'+count+'" value="'+(i+1)+'">'+btn('Go','jump'):'<span class="mono">'+number(i+1)+' / '+number(count)+'</span>')+'</div>';}
+const guided=()=>state.view==='guided';
+function starts(){
+ if(!guided())return '';
+ return '<div class="r-start" aria-label="Ways to start">'+[
+ ['Choose files','choose','primary'],['Add examples','collect',''],['Try an example','demo','']
+ ].map(([label,action,style])=>btn(label,action,style,state.busy)).join('')+'</div>';
+}
+function plainIssue(r){
+ const issues=r.flags??[r.flag];
+ let lead='';
+ if(issues.some(s=>s.startsWith('Previous edit not restored:')))lead='A saved edit still had an unresolved number or unreadable text. Review the original and apply a corrected edit, or leave this record out.';
+ else if(/^Complex email needs explicit review/.test(r.issue??''))lead='This email contains replies that cannot be paired safely. Open the original, then write both messages or leave it out.';
+ else if(r.requiresRepair)lead=/^Chat contains tool calls/.test(r.issue??'')?'This export only supports plain text pairs. Write a standalone question and answer that do not depend on a tool, or leave this example out.':'Part of this row ended up in the wrong field. Check the original and write the correct reply, or leave this record out.';
+ else if(issues.some(s=>/quoted reply|in-reply-to/i.test(s)))lead='These messages may be a request and its reply. Check who is asking and who is answering before using the pair.';
+ else if(issues.some(s=>/email body could not be decoded/i.test(s)))lead='This email could not be read reliably. Use a corrected copy or leave it out.';
+ else if(issues.some(s=>/missing assistant/i.test(s)))lead='There is no answer in this record. Add the answer you want the model to learn or leave the record out.';
+ else if(issues.some(s=>/missing user/i.test(s)))lead='The original question is missing. Add it or leave this record out.';
+ else if(issues.some(s=>/ambiguous number|possible reference/i.test(s)))lead='This number might identify a person or be a reference. Edit it if it is sensitive, keep it if it is safe, or leave the record out if you are unsure.';
+ else if(issues.some(s=>/duplicate/i.test(s)))lead='This looks like an example already in the dataset. Check it before adding both.';
+ else if(issues.some(s=>/truncated/i.test(s)))lead='This answer may stop before the thought is finished. Compare it with the original before you use it.';
+ else lead='Recordline could not confidently prepare this example. Compare with the original and choose what to do.';
+ return '<div class="notice flagged"><strong>Why this needs a decision</strong><p>'+lead+'</p><details class="r-technical"><summary>See all detected issues</summary><ul>'+issues.map(i=>'<li>'+x(i)+'</li>').join('')+'</ul></details></div>';
+}
+function importView(){
+const rows=state.files.map(f=>'<tr><td><strong class="mono">'+x(f.name)+'</strong>'+btn('Remove','remove','subtle',state.busy,'data-file="'+f.id+'" aria-label="Remove '+x(f.name)+'"')+(f.mapping?btn('Map columns','mapping','subtle',state.busy,'data-file="'+f.id+'" aria-label="Map columns for '+x(f.name)+'"'):'')+(f.error?'<div class="flag">'+x(f.error)+'</div>':'')+'</td><td class="mono">'+x(f.format)+'</td><td class="mono">'+x(f.encoding)+'</td><td class="mono">'+number(f.records.length)+'</td></tr>').join('');
+return (guided()?header('01 / Add data','Import files',''):header('01 / Input','Import files','Choose source files. Recordline detects the format and encoding on this device.'))+starts()
+ +'<div class="drop" id="rl-drop"><h3>'+ (guided()?'Or drop files here':'Drop your files here') +'</h3>'+(!guided()?btn(state.busy?'Reading files…':'Choose files','choose','primary',state.busy):'')+'<p class="mono muted">CSV · TSV · JSON · JSONL · TXT · EML · MBOX</p><p class="mono muted">10 MB per file · no uploads</p></div>'
+ +(!guided()?'<div class="r-collect-callout"><div><strong>No file yet?</strong><p class="muted">Find a source, write examples or paste question-and-answer pairs.</p></div>'+btn('Build a dataset','collect')+'</div>':'')
+ +'<div class="meta"><span class="mono">DETECTED FILES / '+number(state.files.length)+'</span>'+(!guided()?btn('Load example','demo','subtle',state.busy):'')+'</div>'
+ +'<table class="files-table"><thead><tr><th>File</th><th>Format</th><th>Encoding</th><th>Rows</th></tr></thead><tbody>'+(rows||'<tr><td colspan="4" style="text-align:left" class="muted">No files imported yet.</td></tr>')+'</tbody></table>'
+ +'<div class="rail end"><span class="mono muted">'+number(state.records.length)+' records found</span>'+btn(guided()?'Continue to check results':'Organize records →','to-1','primary',!state.records.length||state.busy)+'</div>'
+ +'<details class="rl-fold"><summary>Project files &amp; import guide</summary><p class="muted">Use a project file to resume after closing the browser. It contains original text and decisions. Keep it private.</p><div class="rail">'+btn('Open project','open-project','',state.busy)+btn('Save project','save-project','',!state.files.length||state.busy)+'</div><p class="muted support">For CSV/TSV, use a header and one row per pair, or use ticket_id, author_role, body and public for a conversation by turns. Only explicitly public turns are considered. If automatic detection picks the wrong fields, use Map columns. For TXT use User: and Assistant: labels. EML and MBOX may need manual review to pair messages.</p></details>';
+}
+function diff(r){
+if(guided())return '<div class="r-human"><article><header><span class="mono">Prepared example</span>'+(r.redactions?'<span class="mono">'+number(r.redactions)+' contact '+(r.redactions===1?'detail masked':'details masked')+'</span>':'')+'</header><dl><div><dt>What the person asks</dt><dd>'+x(r.user||'No question found')+'</dd></div><div><dt>What the model should answer</dt><dd>'+x(r.assistant||'No answer found')+'</dd></div></dl><details class="r-technical"><summary>Show original record</summary><pre>'+x(r.raw)+'</pre></details></article></div>';
+return '<div class="diff"><article><header><span class="mono">01 / BEFORE</span><span class="mono muted">SOURCE RECORD</span></header><pre>'+x(r.raw)+'</pre></article>'
+ +'<article><header><span class="mono">02 / AFTER</span><span class="mono muted">CHAT JSONL</span></header><pre>'+x(JSON.stringify(two(r),null,2))+'</pre></article></div>';
+}
+const manualReason='Manual review (no automatic flag)';
+function resetDraft(){state.edit=false;state.manual=false;state.note='';state.error='';}
+function manualReview(r){
+ if(r.flag)return '';
+ if(r.decision==='exclude')return '<div class="rail">'+btn('Restore original','reopen','',false,'data-row="'+x(r._key)+'"')+'</div>';
+ if(!state.manual)return '<div class="rail">'+btn(r.decision?'Review again':'Review this example','manual-open')+'</div>';
+ return '<div class="edit"><div><label for="rl-note">Decision note <span class="mono muted">(optional)</span></label><p class="muted mono edit-hint">Notes appear in audit exports. Detected contacts are masked and unresolved numbers withhold the note. Don’t include personal data.</p><textarea id="rl-note" rows="2" maxlength="500">'+x(state.note)+'</textarea></div>'
+ +(state.edit?'<div><label for="rl-edit-user">User message</label><textarea id="rl-edit-user" rows="3">'+x(state.edit.user)+'</textarea></div><div><label for="rl-edit-assistant">Assistant message</label><textarea id="rl-edit-assistant" rows="3">'+x(state.edit.assistant)+'</textarea></div>':'')
+ +(state.error?'<div class="notice flagged" role="alert">'+x(state.error)+'</div>':'')
+ +'<div class="rail">'+(state.edit?btn('Save edit','save','primary')+btn('Cancel edit','cancel'):btn('Edit','edit','primary')+btn('Keep','keep','',!keepable(r))+btn(guided()?'Leave out':'Exclude','exclude'))+btn('Close review','manual-close')+'</div></div>';
+}
+function organizeView(){
+const r=state.records[state.index];
+if(!r)return header('02 / Normalize','Organize records','Import records before opening this step.');
+return (guided()?header('02 / Check results','Check the prepared examples','Read one example at a time and compare it with the original. Check that the question and answer still mean what you intended.'):header('02 / Normalize','Organize records','Inspect what was extracted and redacted. Step through each record to compare it against the original.'))
+ +'<div class="meta"><span class="mono">'+x(r.source)+(r.provenance?.ref?' · '+x(r.provenance.ref):'')+' · RECORD '+(state.index+1)+'/'+number(state.records.length)+'</span>'+(r.flag&&!r.decision?'<span class="mono flag">NEEDS REVIEW</span>':'<span class="mono muted">'+(r.decision==='exclude'?'EXCLUDED':r.decision?x(r.decision.toUpperCase()):(guided()?'NO ALERT':'NO FLAG'))+'</span>')+'</div>'
+ +(r.flag?'':'<p class="support muted">No automatic alert is not approval. Check that the answer is current and safe to use.</p>')+diff(r)+manualReview(r)+pagerHtml(state.index,state.records.length,'row')+'<div class="rail end"><span class="mono muted">'+number(counts().pending)+' decisions pending</span>'+btn(guided()?'Review items that need you':'Review flags →','to-2','primary')+'</div>';
+}
+const pendingList=()=>state.records.filter(r=>r.flag&&!r.decision);
+let reviewOffset=0;
+function dupComparison(r){
+ const prev=state.records[r.duplicateOf];
+ if(!Number.isInteger(r.duplicateOf)||!prev)return '';
+ return '<details class="rl-fold"><summary>Compare with earlier example #'+number(r.duplicateOf+1)+'</summary><p class="mono muted">'+x(prev.source)+'</p><p><strong>Question</strong></p><pre class="preview">'+x(prev.user)+'</pre><p><strong>Answer</strong></p><pre class="preview">'+x(prev.assistant)+'</pre></details>';
+}
+function reviewView(){
+const list=pendingList();
+if(!list.length)return header('03 / Decisions','Review complete','No flagged records are waiting for a decision. Check that your answers are current, even on examples with no alert.')
+ +'<div class="notice" role="status">No decisions pending.</div><div class="rail end">'+btn('Check any example','to-1')+btn('Open export →','to-3','primary')+'</div>'+ledger();
+reviewOffset=Math.max(0,Math.min(reviewOffset,list.length-1));
+const r=list[reviewOffset];
+return (guided()?header('03 / Make choices','Decide what to use','Review one example at a time. Edit it, keep it as shown, or leave it out. You can’t download the dataset while decisions are pending.'):header('03 / Decisions','Review flagged records','Review one record at a time. Nothing flagged is exported until you make a decision.'))
+ +'<div class="meta"><span class="mono">'+x(r.source)+'</span><span class="mono flag">'+number(list.length)+' PENDING</span></div>'
+ +(guided()?plainIssue(r):'<div class="notice flagged"><strong>'+x(r.flag)+'</strong></div>')+diff(r)+dupComparison(r)
+ +'<div class="edit"><div><label for="rl-note">Decision note <span class="mono muted">(optional)</span></label><p class="muted mono edit-hint">Notes appear in audit exports. Detected contacts are masked and unresolved numbers withhold the note. Don’t include personal data.</p><textarea id="rl-note" rows="2" maxlength="500" placeholder="Why did you make this decision?">'+x(state.note)+'</textarea></div>'
+ +(state.edit?'<div><label for="rl-edit-user">User message</label><textarea id="rl-edit-user" rows="3">'+x(state.edit.user)+'</textarea></div><div><label for="rl-edit-assistant">Assistant message</label><textarea id="rl-edit-assistant" rows="3">'+x(state.edit.assistant)+'</textarea></div>':'')
+ +(state.error?'<div class="notice flagged" role="alert">'+x(state.error)+'</div>':'')
+ +'<div class="rail">'+(state.edit?btn('Save edit','save','primary')+btn('Cancel edit','cancel'):btn('Edit','edit','primary')+btn('Keep','keep','',!keepable(r))+btn(guided()?'Leave out':'Exclude','exclude'))+'</div>'
+ +(!keepable(r)&&!state.edit?'<p class="muted mono">'+(r.requiresRepair?(/^Complex email needs explicit review/.test(r.issue??'')?'Write both messages or exclude this record.':'This row has a structural error. Supply a corrected reply or exclude it.'):'Keep requires both chat messages. Edit or exclude this record.')+'</p>':'')+'</div>'
+ +'<div class="rail end">'+pagerHtml(reviewOffset,list.length,'review')+btn('Go to export →','to-3')+'</div>'+ledger();
+}
+function ledger(){
+const done=state.records.filter(r=>r.decision);
+return done.length?'<details class="rl-fold"><summary>Decision history ('+number(done.length)+')</summary><ul class="rl-history">'+done.slice().reverse().map(r=>'<li><span><strong>'+x(r.decision)+'</strong> <span class="mono">'+x(r.source)+'</span>'+(r.note?'<br><span class="muted">'+x(r.note)+'</span>':'')+'</span>'+btn('Reopen','reopen','','', 'data-row="'+x(r._key)+'" aria-label="Reopen decision for '+x(r.source)+'"')+'</li>').join('')+'</ul></details>':'';
+}
+function projectSourcesNext(){
+ const section=$('rl-project-sources');
+ const href=section.content.querySelector('a').getAttribute('href');
+ return location.protocol==='file:'&&href.startsWith('/')?'':section.innerHTML;
+}
+function exportView(){
+const c=counts(), good=trainable();
+const blocked=c.pending>0||c.invalidFiles>0||state.busy;
+const box=c.pending?'<div class="notice flagged"><strong>Export locked:</strong> '+number(c.pending)+' decisions pending. <button class="subtle" data-action="to-2" type="button">Return to review</button></div>':c.invalidFiles?'<div class="notice flagged"><strong>Export locked:</strong> remove or replace files that could not be read. <button class="subtle" data-action="to-0" type="button">Return to import</button></div>':!good.length?'<div class="notice">No valid pairs are available for training. You can still download the audit logs.</div>':'';
+return (guided()?header('04 / Download','Take your examples with you','Download the prepared examples for a training tool. Recordline organizes the data; it does not train a model.'):header('04 / Output','Export your dataset','Each JSONL line contains one user / assistant pair. Check the destination’s schema or convert to its format before training.'))
+ +'<div class="metrics"><div class="metric"><b>'+number(good.length)+'</b><span class="mono">TRAINING ROWS</span></div><div class="metric"><b>'+number(c.pending)+'</b><span class="mono">PENDING</span></div><div class="metric"><b>'+number(c.excluded)+'</b><span class="mono">EXCLUDED</span></div></div>'+box
+ +(!guided()&&good.length?'<h3>Training preview</h3><pre class="preview">'+x(good.slice(0,3).map(compact).join('\n'))+'</pre>':'')
+ +(!blocked&&good.length?'<p class="muted support">No pending alerts is not a quality check. <button class="subtle" data-action="to-1" type="button">Check any example</button> before downloading if you have not reviewed the answers.</p>':'')+'<div class="rail">'+btn(guided()?'Download training file':'Train JSONL ↓','train','primary',blocked||!good.length)+btn(guided()?'Download decision log':'Audit CSV ↓','audit-csv','',blocked)+'</div>'
+ +(guided()?'<details class="rl-fold"><summary>More formats and technical options</summary>':'<div>')+'<div class="rail">'+btn('Audit JSON ↓','audit-json','',blocked)+btn('Axolotl config fragment ↓','axolotl','',blocked||!good.length)+btn('Eval candidates ↓','eval','',blocked||!good.length)+'</div>'+(guided()?'</details>':'</div>')
+ +(guided()?'<p class="muted support">Your training file is called <code>train.jsonl</code>. It contains only the prepared conversations. The decision log tells you what was kept, edited or left out.</p>':'')
+ +(!blocked&&good.length?projectSourcesNext():'')
+ +'<p class="support muted">Audit logs record the source and decisions, not the original message text. Source names, license notes and decision notes may still contain sensitive information. Keep the saved project to check the original terms.</p><details class="rl-fold"><summary>Using this dataset</summary><p class="muted">Place the Axolotl dataset config beside train.jsonl and merge its dataset settings into your training configuration. For Unsloth, load the messages column and apply your model’s chat template. This app does not run training or check model-specific requirements. Ollama takes supported model weights, not this JSONL. Eval candidates are not ground truth: verify the suggested replies against your current policy before testing an agent.</p>'+(location.protocol!=='file:'?'<p><a href="'+x('/guides/#after-export')+'">Compare training and local runtime options</a></p>':'')+'</details>';
+}
+function render(focus=false){
+const c=counts();
+const labels=guided()?['Add data','Check results','Make choices','Download']:['Import','Organize','Review','Export'];
+document.querySelectorAll('#workbench [data-label]').forEach((el,i)=>el.textContent=labels[i]);
+$('rl-mode').textContent=guided()?'Technical view':'Guided view';
+$('rl-workspace-title').textContent=guided()?'Your training examples':'Dataset workspace';
+panel.dataset.mode=state.view;panel.dataset.hasFiles=String(state.files.length>0);
+document.querySelectorAll('#workbench [data-step]').forEach((b,i)=>{if(i===state.step)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');b.disabled=i>0&&!state.records.length;});
+$('rl-badge').textContent=c.pending?String(c.pending):'';
+$('rl-badge').classList.toggle('flag',c.pending>0);
+$('rl-save').hidden=!state.files.length;
+$('rl-save').disabled=state.busy;
+$('rl-reset').hidden=!state.files.length;
+$('rl-reset').disabled=state.busy;
+panel.innerHTML=[importView,organizeView,reviewView,exportView][state.step]();
+if(focus)panel.focus();
+}
+function to(i,scroll=true){
+if(i>0&&!state.records.length)return;
+state.step=i;resetDraft();
+render(scroll);
+if(scroll&&window.scrollY>100)window.scrollTo(0,0);
+}
+function rebuild(){
+const source=state.files.flatMap(f=>f.records.map((r,i)=>({...r,_key:f.id+':'+i})));
+const prev=new Map(state.records.filter(r=>r.decision).map(r=>[r._key,r]));
+state.records=engine.analyze(source).map(r=>{const p=prev.get(r._key);if(!p)return r;return {...r,decision:p.decision,note:p.note,reviewFlag:p.reviewFlag,...(p.decision==='edit'?{user:p.user,assistant:p.assistant}:{} )};});
+state.index=Math.max(0,Math.min(state.index,state.records.length-1));
+}
+function loadDemo(){
+if(state.files.some(f=>f.demo)){to(1);return;}
+const records=engine.sample();
+state.files.push({id:++state.serial,name:'tickets_q4.csv',format:'CSV',encoding:'UTF-8',records,demo:true});
+rebuild();
+to(1);
+speak('Example loaded. '+counts().pending+' decisions pending.');
+}
+async function ingest(files){
+if(state.busy||!files.length)return;
+state.busy=true;render();
+for(const f of files){
+const id=++state.serial;
+try{
+if(f.size>10000000)throw new Error('Over the 10 MB per-file limit.');
+const bytes=new Uint8Array(await f.arrayBuffer());
+let mapping=null;
+try{mapping=mappingApi?.preview(f.name,bytes)??null;}catch{}
+let parsed;
+try{
+parsed=engine.parse(f.name,bytes);
+if(parsed.noMapping)mapping=null;
+if(!parsed.records.length)throw new Error('No records found. Check the file contents.');
+if(mapping?.format==='JSONL'&&parsed.records.every(r=>!String(r.user??'').trim()||!String(r.assistant??'').trim())&&parsed.records.every(r=>!r.issue||/^No recognizable customer or user column$/u.test(r.issue))){
+  parsed={...parsed,records:[],error:'Choose the two JSONL fields before reviewing.'};
+}
+}catch(error){if(!mapping)throw error;parsed={records:[],format:/\.tsv$/i.test(f.name)?'TSV':'CSV',encoding:mapping.encoding,error:'Choose columns to continue.'};}
+state.files.push({id,name:f.name,...parsed,mapping,bytes:mapping?bytes:undefined});
+}catch(e){state.files.push({id,name:f.name,format:'—',encoding:'—',records:[],error:e instanceof Error?e.message:'Could not read this file.'});}
+}
+rebuild();state.busy=false;render();
+speak(state.records.length+' records found; '+counts().pending+' need review.');
+}
+function sourceMeta(value){
+ if(!value||typeof value!=='object')return undefined;
+ const clean=(v,n)=>typeof v==='string'?v.replace(/[\x00-\x1f\x7f]/g,' ').slice(0,n).trim():'';
+ const result={kind:clean(value.kind,40),ref:clean(value.ref,260),license:clean(value.license,260),declared:value.declared===true};
+ return result.kind||result.ref||result.license?result:undefined;
+}
+const sourceKinds=['original','authorized','licensed','synthetic'];
+function parseCollected(text){
+ const merged=String(text).replace(/\r\n?/g,'\n').trim().split('\n');
+ let rows=[],u=[],a=[],mode='';
+ const complete=()=>{
+  if(!u.join('\n').trim()||!a.join('\n').trim())throw new Error('Each pair must contain both a question and an answer.');
+  rows.push({user:u.join('\n').trim(),assistant:a.join('\n').trim()});u=[];a=[];
+ };
+ for(const line of merged){
+  const q=line.match(/^\s*(?:Q|P|Question|Pregunta|User)\s*:\s*(.*)$/i);
+  const x=line.match(/^\s*(?:A|R|Answer|Respuesta|Assistant)\s*:\s*(.*)$/i);
+  if(q){if(mode)complete();u.push(q[1]);mode='u';}
+  else if(x){if(mode!=='u')throw new Error('Start each pair with Q: and use one A: answer.');a.push(x[1]);mode='a';}
+  else if(mode==='u')u.push(line);
+  else if(mode==='a')a.push(line);
+  else if(line.trim())throw new Error('Use Q: at the start of the first pair.');
+ }
+ if(mode)complete();
+ if(!rows.length)throw new Error('Paste at least one Q:/A: pair.');
+ if(rows.length>500)throw new Error('Add at most 500 pairs per batch.');
+ return rows;
+}
+function collect(){
+ const box=$('rl-collect'), type=$('rl-source-kind'), mode=$('rl-collect-mode'), alert=$('rl-collect-alert');
+ const refresh=()=>{
+  $('rl-license-row').hidden=type.value!=='licensed';
+  $('rl-collect-single').hidden=mode.value==='bulk';$('rl-collect-bulk-view').hidden=mode.value!=='bulk';
+ };
+ type.addEventListener('change',refresh);mode.addEventListener('change',refresh);
+ const sampleRef='Fictional poster shop FAQ · Receipts';
+ const sampleFields=['rl-source-ref','rl-license','rl-collect-evidence','rl-collect-user','rl-collect-assistant','rl-collect-bulk'];
+ $('rl-collect-faq').addEventListener('click',()=>{
+   if((sampleFields.some(id=>$(id).value.trim())||type.value||$('rl-source-rights').checked)
+      &&!confirm('Replace the current form with the fictional FAQ example? Your workspace will not change.'))return;
+   type.value='synthetic';mode.value='single';
+   $('rl-source-ref').value=sampleRef;
+   $('rl-license').value='';
+   $('rl-collect-bulk').value='';
+   $('rl-collect-evidence').value='Fictional policy: Receipts are available from the order history. Select the matching order and choose Download receipt.';
+   $('rl-collect-user').value='Where can I download the receipt for my poster?';
+   $('rl-collect-assistant').value='Open your order history, select the poster order, and choose Download receipt.';
+   $('rl-source-rights').checked=false;alert.textContent='';refresh();
+   $('rl-faq-preview').textContent='Fictional example filled below. Read the source and check that the answer follows it before adding.';
+ });
+
+ $('rl-collect-cancel').addEventListener('click',()=>box.close());
+ $('rl-collect-template').addEventListener('click',()=>saveFile('recordline-input-template.csv',
+ 'user,assistant,source_kind,source_ref,license\r\n"How do I return the charger?","Open your order and choose Return.","synthetic","Invented example; replace before training",""\r\n','text/csv;charset=utf-8'));
+ $('rl-collect-submit').addEventListener('click',()=>{
+  try{
+   const kind=type.value,ref=$('rl-source-ref').value.trim(),license=$('rl-license').value.trim();
+   if(!sourceKinds.includes(kind)||!ref)throw new Error('Choose a source type and add a reference.');
+   if(kind==='licensed'&&!license)throw new Error('Add the license and any use conditions.');
+   if(!$('rl-source-rights').checked)throw new Error('Confirm that you can use these examples for this purpose.');
+   const user=$('rl-collect-user').value.trim(),assistant=$('rl-collect-assistant').value.trim(),bulk=$('rl-collect-bulk').value;
+   if([user,assistant,bulk].some(t=>t.length>250000))throw new Error('This input is too large. Split it into smaller batches.');
+   const evidence=mode.value==='single'?$('rl-collect-evidence').value.trim().slice(0,4000):'';
+   const rows=mode.value==='bulk'?parseCollected(bulk):[{user,assistant}];
+   if(rows.some(r=>!r.user.trim()||!r.assistant.trim()))throw new Error('Write both a question and an ideal answer.');
+   const id=++state.serial, name='Collected examples · '+id;
+   const provenance=sourceMeta({kind,ref,license:kind==='licensed'?license:'',declared:true});
+   const records=rows.map((r,i)=>({...r,raw:(evidence?'SOURCE EXCERPT (review only)\n'+evidence+'\n\n':'')+'Q: '+r.user+'\nA: '+r.assistant,source:name+' / '+(i+1),provenance}));
+   state.files.push({id,name,format:'Manual',encoding:'UTF-8',records});rebuild();
+   $('rl-collect-evidence').value='';$('rl-collect-user').value='';$('rl-collect-assistant').value='';$('rl-collect-bulk').value='';$('rl-source-rights').checked=false;alert.textContent='';
+   if(kind==='synthetic'&&ref===sampleRef){type.value='';$('rl-source-ref').value='';}
+   $('rl-faq-preview').textContent='';
+   box.close();state.index=Math.max(0,state.records.length-records.length);to(1);speak(records.length+' collected examples added.');
+  }catch(e){alert.textContent=e.message||'Could not add examples.';}
+ });
+ return ()=>{refresh();alert.textContent='';if(!box.open)box.showModal();};
+}
+const openCollector=collect();
+
+function openMapper(id){
+const f=state.files.find(file=>file.id===id);
+if(!f?.mapping||!f.bytes)return;
+const m=f.mapping,d=$('rl-mapper');
+const options=m.headers.map((h,i)=>'<option value="'+i+'">'+x(h)+(m.format==='JSONL'?'':' (column '+(i+1)+')')+'</option>').join('');
+$('rl-map-title').textContent=m.format==='JSONL'?'Map JSONL fields':'Map columns';
+const prev=f.selected||[-1,-1];
+d.dataset.file=String(id);
+$('rl-map-name').textContent=f.name+' · '+number(m.total)+' records';
+for(const [select,i] of [[$('rl-map-user'),prev[0]],[$('rl-map-assistant'),prev[1]]]){select.innerHTML='<option value="">Choose a column</option>'+options;select.value=i>=0?String(i):'';}
+$('rl-map-alert').textContent='';
+updateMap();
+if(!d.open)d.showModal();
+}
+function updateMap(){
+const f=state.files.find(file=>file.id===Number($('rl-mapper').dataset.file));if(!f?.mapping)return;
+const m=f.mapping,u=$('rl-map-user').value,a=$('rl-map-assistant').value;
+$('rl-map-example').textContent='USER: '+(u===''?'—':m.first[Number(u)]||'—')+'\n\nASSISTANT: '+(a===''?'—':m.first[Number(a)]||'—');
+$('rl-map-submit').disabled=u===''||a===''||u===a;
+}
+for(const id of ['rl-map-user','rl-map-assistant'])$(id).addEventListener('change',updateMap);
+$('rl-map-cancel').addEventListener('click',()=>$('rl-mapper').close());
+$('rl-map-submit').addEventListener('click',()=>{
+const f=state.files.find(file=>file.id===Number($('rl-mapper').dataset.file));if(!f?.bytes)return;
+const u=Number($('rl-map-user').value),a=Number($('rl-map-assistant').value);
+try{
+const result=mappingApi.map(f.name,f.bytes,u,a);
+if(!result.records.length)throw new Error('No records could be mapped.');
+state.records=state.records.filter(r=>!String(r._key).startsWith(f.id+':'));
+const mappedMeta=engine.parse(f.name,f.bytes).records;
+if(mappedMeta.length===result.records.length)result.records=result.records.map((r,i)=>({...r,provenance:mappedMeta[i]?.raw===r.raw?mappedMeta[i]?.provenance:undefined}));
+Object.assign(f,result,{selected:[u,a],error:''});
+rebuild();
+$('rl-mapper').close();render(true);speak(f.name+' mapped. '+counts().pending+' decisions pending.');
+}catch(e){$('rl-map-alert').textContent=e.message||'Mapping failed.';}
+});
+function reopen(key){
+const idx=state.records.findIndex(r=>r._key===key);if(idx<0)return;
+state.records[idx].decision=undefined;state.records[idx].note='';
+rebuild();
+if(!state.records[idx].flag){state.index=idx;to(1);speak('Manual decision cleared.');return;}
+reviewOffset=Math.max(0,pendingList().findIndex(r=>r._key===key));to(2);speak('Decision reopened.');
+}
+function recordCopy(r){
+return {raw:String(r.raw??''),user:String(r.user??''),assistant:String(r.assistant??''),source:String(r.source??''),issue:typeof r.issue==='string'?r.issue:undefined,provenance:sourceMeta(r.provenance)};
+}
+function backup(){
+if(unappliedDraft()&&!confirm('This backup includes completed decisions only. Download it without the changes you are editing?'))return;
+const p={schema:'recordline.project.v1',files:state.files.map(({id,name,format,encoding,records,error,demo})=>({id,name,format,encoding,records:records.map(recordCopy),error,demo})),decisions:state.records.filter(r=>r.decision).map(r=>({key:r._key,decision:r.decision,note:r.note||'',flag:r.flag||'',...(r.decision==='edit'?{user:r.user,assistant:r.assistant,redactions:r.redactions}:{} )}))};
+saveFile('recordline-project.json',JSON.stringify(p,null,2)+'\n','application/json');
+}
+function restoreProject(p){
+if(!p||p.schema!=='recordline.project.v1'||!Array.isArray(p.files)||!Array.isArray(p.decisions)||p.files.length>250)throw new Error('Choose a valid Recordline project file.');
+if(p.files.some(f=>!f||!Number.isSafeInteger(f.id)||f.id<=0||typeof f.name!=='string'||!Array.isArray(f.records)||f.records.some(r=>!r||typeof r.raw!=='string'||typeof r.user!=='string'||typeof r.assistant!=='string'||typeof r.source!=='string'))||new Set(p.files.map(f=>f.id)).size!==p.files.length)throw new Error('Project records or file identifiers are invalid.');
+if(p.files.reduce((n,f)=>n+f.records.length,0)>100000)throw new Error('This project has more than 100,000 records.');
+const files=p.files.map(f=>({id:f.id,name:f.name.slice(0,350),format:String(f.format).slice(0,30),encoding:String(f.encoding).slice(0,30),records:f.records.map(recordCopy),error:typeof f.error==='string'?f.error.slice(0,300):'',demo:f.demo===true}));
+const saved=new Map(p.decisions.filter(d=>d&&typeof d.key==='string'&&['keep','edit','exclude'].includes(d.decision)).map(d=>[d.key,d]));
+if(state.files.length&&!confirm('Replace the current workspace and its decisions?'))return;
+state.files=files;state.records=[];state.index=0;reviewOffset=0;state.serial=Math.max(0,...files.map(f=>f.id));
+rebuild();
+for(const r of state.records){const d=saved.get(r._key);if(!d||d.flag!==(r.flag||''))continue;
+if(d.decision==='edit'){
+if(typeof d.user!=='string'||typeof d.assistant!=='string'||!d.user.trim()||!d.assistant.trim())continue;
+const edited=safeEdit(r,d.user,d.assistant);
+if(edited.problem){
+ r.flag=r.flag||'Saved edit needs review';
+ r.flags=[...(r.flags||[]),'Previous edit not restored: '+edited.problem];
+ r.requiresRepair=true;
+ continue;
+}
+r.user=edited.user;r.assistant=edited.assistant;r.redactions=edited.count+(Number(r.redactions)||0);
+}
+if(d.decision==='keep'&&!keepable(r))continue;
+r.decision=d.decision;r.reviewFlag=r.flag||manualReason;r.note=String(d.note??'').slice(0,500);
+}
+to(state.records.length?1:0);speak('Project restored. '+counts().pending+' decisions pending.');
+}
+restore.addEventListener('change',async()=>{
+const f=restore.files[0];restore.value='';
+if(!f)return;
+try{if(f.size>100000000)throw new Error('Project file is above the 100 MB limit.');restoreProject(JSON.parse(await f.text()));}
+catch(e){const n=document.createElement('p');n.className='notice flagged';n.role='alert';n.textContent='Could not open project. '+e.message;panel.prepend(n);speak(n.textContent);}
+});
+function safeEdit(r,user,assistant){
+const c=engine.analyze([{...r,issue:undefined,flag:undefined,user,assistant}])[0];
+const tag=String(r._key??'manual').replace(/[^a-z0-9]/gi,'_');
+const distinct=t=>t.replace(/\[(EMAIL|PHONE)_(\d+)\]/g,(m,type,n)=>user.includes(m)||assistant.includes(m)?m:'['+type+'_EDIT_'+tag+'_'+n+']');
+const problem=c.flags.some(f=>/^Ambiguous number/.test(f))?'A number is still ambiguous. Replace it with a label such as [REFERENCE], or leave the example out.':c.flags.some(f=>/^Unreadable characters/.test(f))?'The edit still contains unreadable characters. Fix the text or leave the example out.':'';
+return {user:distinct(c.user),assistant:distinct(c.assistant),count:Number(c.redactions)||0,problem};
+}
+function exportSourceLabels(records,includeLicense=false){
+ const labels=[...new Set(records.flatMap(r=>[r.source,r.provenance?.ref,includeLicense?r.provenance?.license:undefined]).filter(Boolean))];
+ const screened=engine.analyze(labels.map(assistant=>({user:'Source label',assistant})));
+ const safe=new Map(labels.map((label,i)=>{
+   const n=screened[i];
+   const uncertain=n?.flags?.some(f=>/Ambiguous number|Possible reference or personal ID|Unreadable characters/.test(f));
+   return [label,uncertain?'[SOURCE_WITHHELD_FOR_REVIEW]':(n?.redactions?n.assistant:label)];
+ }));
+ return label=>safe.get(label)||'';
+}
+function audit(){
+const safeSource=exportSourceLabels(state.records,true);
+const notes=engine.analyze(state.records.map(r=>({user:'Review decision',assistant:r.note||''})));
+return state.records.map((r,i)=>{
+ const n=notes[i];
+ const withheld=!!n?.flags?.some(f=>/Ambiguous number|Possible reference or personal ID|Unreadable characters/.test(f));
+ const note=withheld?'[NOTE_WITHHELD_FOR_REVIEW]':(n?.assistant||'');
+ return {record:i+1,source:safeSource(r.source),decision:r.decision||'automatic',reason:r.reviewFlag||r.flag||'',related_record:Number.isInteger(r.duplicateOf)?r.duplicateOf+1:'',redactions:r.redactions??0,note,note_privacy:withheld?'withheld':n?.redactions?'masked':'unchanged',source_kind:r.provenance?.kind||'',source_ref:safeSource(r.provenance?.ref),license:safeSource(r.provenance?.license),permission_declared:r.provenance?.declared===true};
+});
+}
+function saveFile(filename,body,type){
+const url=URL.createObjectURL(new Blob([body],{type})),a=document.createElement('a');
+a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+speak('Download started: '+filename);
+}
+function exportFile(action){
+const c=counts();if(c.pending||c.invalidFiles||state.busy)return;
+if(action==='eval'){
+const usable=trainable(),safeSource=exportSourceLabels(usable);
+const rows=usable.map((r,i)=>({case_id:'case-'+String(i+1).padStart(4,'0'),input:r.user,expected_output_candidate:r.assistant,source:safeSource(r.source),requires_validation:true}));
+if(rows.length)saveFile('eval-candidates.jsonl',rows.map(r=>JSON.stringify(r)).join('\n')+'\n','application/x-ndjson');
+return;
+}
+if(action==='axolotl'){
+if(trainable().length)saveFile('recordline-axolotl.yml','datasets:\n  - path: ./train.jsonl\n    ds_type: json\n    type: chat_template\n    field_messages: messages\n    message_property_mappings:\n      role: role\n      content: content\n','text/yaml');
+return;
+}
+if(action==='train'){
+const eligible=trainable();if(!eligible.length)return;
+saveFile('train.jsonl',eligible.map(compact).join('\n')+'\n','application/x-ndjson');
+}else{
+const items=audit();if(action==='audit-json'){saveFile('audit.json',JSON.stringify(items,null,2)+'\n','application/json');return;}
+const cols=['record','source','decision','reason','related_record','redactions','note','note_privacy','source_kind','source_ref','license','permission_declared'];
+const field=v=>{let s=String(v??'');if(/^[\s\uFEFF]*[=+\-@]|^[\t\r\n]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};
+saveFile('audit.csv',[cols.join(','),...items.map(r=>cols.map(k=>field(r[k])).join(','))].join('\r\n')+'\r\n','text/csv;charset=utf-8');
+}}
+function readReviewDraft(){
+state.note=$('rl-note')?.value??state.note;
+if(state.edit)state.edit={user:$('rl-edit-user')?.value??state.edit.user,assistant:$('rl-edit-assistant')?.value??state.edit.assistant};
+}
+function unappliedDraft(){
+ const manual=state.step===1&&state.manual;
+ const r=manual?state.records[state.index]:state.step===2?pendingList()[reviewOffset]:null;
+ if(!r)return false;
+ const note=$('rl-note')?.value??state.note;
+ if(note.trim()!==String(manual?r.note||'':'').trim())return true;
+ return Boolean(state.edit&&(
+   ($('rl-edit-user')?.value??state.edit.user)!==String(r.user||'')||
+   ($('rl-edit-assistant')?.value??state.edit.assistant)!==String(r.assistant||'')
+ ));
+}
+function mayLeaveReview(){
+ return !unappliedDraft()||confirm('Leave this example without applying your changes?');
+}
+function navigate(i){
+ if(i===state.step)return;
+ if(mayLeaveReview())to(i);
+}
+function reviewAction(action){
+const manual=state.step===1&&state.manual;
+const r=manual?state.records[state.index]:state.step===2?pendingList()[reviewOffset]:null;
+if(!r||(manual&&r.flag))return;
+readReviewDraft();state.error='';
+if(action==='edit'){state.edit={user:r.user||'',assistant:r.assistant||''};render();$('rl-edit-user').focus();return;}
+if(action==='cancel'){state.edit=false;render();return;}
+if(action==='save'){
+if(!state.edit)return;
+const user=state.edit.user.trim(),assistant=state.edit.assistant.trim();
+if(!user||!assistant){state.error='Both messages are required. You can exclude this record instead.';render();return;}
+// Re-run deterministic redaction for newly typed contact details.
+const cleaned=safeEdit(r,user,assistant);
+if(cleaned.problem){state.error=cleaned.problem;render();return;}
+r.user=cleaned.user;r.assistant=cleaned.assistant;r.redactions=(Number(r.redactions)||0)+cleaned.count;r.decision='edit';
+}else if(action==='keep'&&keepable(r)){if(r.decision!=='edit')r.decision='keep';}
+else if(action==='exclude'){r.decision='exclude';}else{return;}
+r.reviewFlag=r.flag||manualReason;r.note=state.note.trim();resetDraft();
+render(true);speak(manual?'Manual decision saved.':counts().pending+' decisions remaining.');
+}
+app.addEventListener('click',e=>{
+const button=e.target.closest('button');
+if(!button||button.disabled)return;
+if(button.dataset.step!==undefined){navigate(Number(button.dataset.step));return;}
+const a=button.dataset.action;
+if(!a)return;
+if(a==='choose')picker.click();
+else if(a==='demo')loadDemo();
+else if(a==='collect')openCollector();
+else if(a==='mapping')openMapper(Number(button.dataset.file));
+else if(a==='reopen')reopen(button.dataset.row);
+else if(a==='open-project')restore.click();
+else if(a==='save-project')backup();
+else if(a==='remove'){state.files=state.files.filter(f=>f.id!==Number(button.dataset.file));rebuild();render();}
+else if(a.startsWith('to-'))navigate(Number(a.slice(3)));
+else if(a==='manual-open'&&state.step===1&&!state.records[state.index]?.flag){state.manual=true;state.note=state.records[state.index]?.note||'';render();$('rl-note')?.focus();}
+else if(a==='manual-close'){if(!mayLeaveReview())return;resetDraft();render();panel.querySelector('[data-action=manual-open]')?.focus();}
+else if(a==='prev-row'||a==='next-row'){if(!mayLeaveReview())return;resetDraft();state.index+=a==='prev-row'?-1:1;render();panel.querySelector('[data-action="jump"]')?.focus();}
+else if(a==='jump'){const dest=Math.max(0,Math.min(state.records.length-1,(Number($('rl-jump')?.value)||1)-1));if(dest===state.index||!mayLeaveReview())return;resetDraft();state.index=dest;render();$('rl-jump')?.focus();}
+else if(a==='prev-review'||a==='next-review'){if(!mayLeaveReview())return;reviewOffset+=a==='prev-review'?-1:1;state.note='';state.error='';state.edit=false;render(true);}
+else if(['edit','cancel','save','keep','exclude'].includes(a))reviewAction(a);
+else if(['train','audit-json','audit-csv','axolotl','eval'].includes(a))exportFile(a);
+});
+$('rl-save').addEventListener('click',()=>{if(!state.busy&&state.files.length)backup();});
+$('rl-reset').addEventListener('click',()=>{if(!confirm('Clear these files and decisions from memory?'))return;state.files=[];state.records=[];state.index=0;reviewOffset=0;to(0);speak('Workspace cleared.');});
+$('rl-mode').addEventListener('click',()=>{
+ if(state.step===2||(state.step===1&&state.manual))readReviewDraft();
+ state.view=guided()?'technical':'guided';render();speak(guided()?'Guided view enabled.':'Technical view enabled.');
+});
+picker.addEventListener('change',()=>{const files=Array.from(picker.files);picker.value='';ingest(files);});
+app.addEventListener('dragover',e=>{const drop=e.target.closest('#rl-drop');if(!drop)return;e.preventDefault();drop.dataset.over='true';});
+app.addEventListener('dragleave',e=>{const drop=e.target.closest('#rl-drop');if(drop&&!drop.contains(e.relatedTarget))delete drop.dataset.over;});
+app.addEventListener('drop',e=>{const drop=e.target.closest('#rl-drop');if(!drop)return;e.preventDefault();delete drop.dataset.over;ingest(Array.from(e.dataTransfer?.files??[]));});
+panel.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='rl-jump'){e.preventDefault();panel.querySelector('[data-action=jump]')?.click();}});
+function route(){
+const hash=location.hash;
+const active=hash==='#app'||hash==='#example';
+const landing=$('landing-view');
+if(!landing)return;
+landing.hidden=active;app.hidden=!active;
+if(active){
+if(hash==='#example')loadDemo();else to(state.step,false);
+window.scrollTo(0,0);
+}else if(hash==='#home'||!hash)window.scrollTo(0,0);
+else requestAnimationFrame(()=>document.getElementById(hash.slice(1))?.scrollIntoView());
+}
+window.addEventListener('hashchange',route);
+route();
+})();
+
+
+</script>
+</body></html>

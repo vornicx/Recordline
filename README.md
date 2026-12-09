@@ -1,1 +1,48 @@
 # Recordline
+
+Recordline helps you find candidate datasets, turn messy records into reviewed
+training examples, and keep training and evaluation data separate. File
+preparation runs on your device. The public preview is for fictional data.
+
+**Baseline: v78.** The classifier and native training setup are experiments,
+not a shipped generative fine-tuning service or a promise of anonymity.
+
+## Run locally
+
+Requires Node.js (v22 or newer recommended). No npm install is needed.
+
+```sh
+node local.mjs
+```
+
+Open the URL printed in your terminal. Start at **Tools** and pick
+**Dataset Prep**, **Find datasets**, or **Project Sources**. See **What's new**
+for the release history. Finder only fetches public dataset metadata on
+request. Source permissions still need review.
+
+## Project map
+
+| Path | Purpose |
+| --- | --- |
+| `src/` | Worker routes and site components |
+| `public/` | Browser tools, styles and offline entry page |
+| `runner/` | Local preflight, dataset export and experimental runner |
+| `qa/` | Scripted browser checks with fictional fixtures |
+| `scripts/` | Offline packaging and Worker release helpers |
+| `docs/engineering-history.md` | Historical engineering notes |
+
+## Test before changing a release
+
+From the repository root, keep `node local.mjs` running. For browser tests,
+install Python Playwright, point `CHROMIUM` to an installed Chromium binary,
+and set `RECORDLINE_QA_URL` to the URL printed by the server.
+Run `python qa/personas.py` and `python -m unittest discover -s runner`.
+For the mail regressions, set `URL` to that same server URL and run
+`python qa/qa_mail.py`.
+
+To build the offline kit: `python scripts/build_offline.py Recordline-Offline.zip`.
+It can be tested with `python qa/offline.py Recordline-Offline.zip`.
+
+Keep credentials, personal records, unrelated files, model weights, and
+customer datasets out of the repo. Review source permissions before using
+external datasets. Creating this repo does not enable automatic deployment.

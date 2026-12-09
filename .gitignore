@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+.dev.vars*
+.venv/
+node_modules/
+.wrangler/
+__pycache__/
+*.py[cod]
+*.zip
+*.gguf
+*.safetensors
+playwright-report/
+test-results/
+.DS_Store

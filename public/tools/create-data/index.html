@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>Create datasets · Recordline</title>
+<style>
+:root{color:#111b2d;background:#f7f6f1;font:16px/1.5 system-ui,sans-serif;--blue:#0b3fa8;--line:#a2b3cd;--quiet:#445571}*{box-sizing:border-box}body{margin:0}header{border-bottom:1px solid var(--line);padding:.8rem 0}main{padding:clamp(2rem,7vw,5rem) 0}.wrap{max-width:980px;width:calc(100% - 36px);margin:auto}header .wrap,.rail{display:flex;align-items:center;gap:.65rem 1rem;flex-wrap:wrap}header .wrap{justify-content:space-between}a{color:var(--blue)}.mono{font:.76rem ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em}h1{font-size:clamp(2.6rem,8vw,5.6rem);line-height:.95;letter-spacing:-.08em;margin:.4rem 0 1rem}h2{font-size:1.55rem;letter-spacing:-.05em;margin:.3rem 0 .65rem}h3{margin:.5rem 0;font-size:1.1rem;overflow-wrap:anywhere}p{margin:.5rem 0 .9rem}.lead{max-width:66ch}.muted{color:var(--quiet)}form{background:#fff;border:1px solid var(--line);padding:clamp(.85rem,3vw,1.35rem)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem}.span{grid-column:1/-1}label{display:block;font-weight:650}input,select,textarea{width:100%;margin-top:.25rem;border:1px solid var(--line);background:#fff;font:inherit;color:inherit;padding:.45rem;min-height:44px}textarea{resize:vertical}button{border:1px solid var(--blue);background:#fff;color:var(--blue);font:inherit;font-weight:650;min-height:44px;padding:.55rem .85rem;cursor:pointer}.primary{color:white;background:var(--blue)}button:disabled{opacity:.55;cursor:not-allowed}ul{list-style:none;padding:0}.row,.step{border-top:1px solid var(--line);padding:1rem 0}.step{margin-top:1.5rem}.note{border-left:3px solid #9a5a18;background:#fff2dc;padding:.65rem .8rem}.answer{white-space:pre-wrap;overflow-wrap:anywhere}.row p{margin:.4rem 0}.row .rail{margin-top:.6rem}#draft-status,#review-status{min-height:1.5em;margin:.6rem 0 0}:focus-visible{outline:2px solid var(--blue);outline-offset:3px}@media(max-width:600px){.grid{grid-template-columns:1fr}}
+</style></head>
+<body><header><div class="wrap"><a href="/">Recordline</a><a href="/tools/">Tools →</a></div></header>
+<main class="wrap"><p class="mono">00 / Dataset creation</p><h1>Create a dataset.</h1><p class="lead">Write the questions and answers you want a model to learn from. Start from scratch or try a small fictional support-routing set. Nothing is uploaded or trained here.</p><p class="muted">Preview: use fictional examples only. This draft lives in this tab, so download your reviewed files before closing it.</p>
+<section class="step"><h2>01 / Add examples</h2><form id="example-form"><div class="grid">
+<div class="span"><label for="question">Question or input message</label><textarea id="question" rows="2" required maxlength="2000" placeholder="Where can I see my order status?"></textarea></div>
+<div class="span"><label for="answer">Expected answer or label</label><textarea id="answer" rows="2" required maxlength="2000" placeholder="shipping"></textarea></div>
+<div><label for="group">Scenario group</label><input id="group" maxlength="64" required aria-describedby="group-help" placeholder="e.g. delivery-tracking"></div>
+<div><label for="split">Use this example for</label><select id="split"><option value="train">Training</option><option value="eval">Evaluation only</option></select></div>
+</div><p class="muted" id="group-help">Give variants of the same situation the same group name. A group can only go into one set.</p>
+<div class="rail"><button id="save" class="primary" type="submit">Add example</button><button id="cancel" type="button" hidden>Cancel edit</button><button id="sample" type="button">Generate fictional routing examples</button></div><p id="draft-status" role="status"></p></form>
+<p class="muted">The sample uses six fixed templates with different training and evaluation scenarios. It does not call an AI or measure real-world quality.</p></section>
+<section class="step"><h2>02 / Review examples</h2><p id="counts" class="mono" aria-live="polite"></p><ul id="rows"></ul><p id="review-status" role="status"></p></section>
+<section class="step"><h2>03 / Download</h2><p id="gate" class="note"></p><div class="rail"><button id="train" class="primary" type="button" disabled>Training JSONL</button><button id="eval" type="button" disabled>Evaluation JSONL</button><button id="project" type="button" disabled>Download project handoff</button></div><p>To combine these reviewed examples with other datasets, open <a href="/tools/sources/#add-batch">Project Sources</a> and add the handoff file. Group names and splits are preserved. Keep the file private.</p><p class="muted">Only the reviewed messages are in these files. Keep the two sets separate. A reviewed fictional example is still fictional, not evidence that your model works in production.</p></section>
+</main><script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id), samples=[
+ ['Where do I find the receipt for the fictional desk?','billing','receipt-download','train'],
+ ['The pretend reading lamp is too large. May I exchange it?','returns','change-size','train'],
+ ['The imaginary scanner stops when I press the green button.','technical','scanner-stop','train'],
+ ['The courier left the practice parcel at the wrong building.','shipping','delivery-address','eval'],
+ ['Someone signed into my sample account on a tablet I do not recognize.','account','unknown-sign-in','eval'],
+ ['What time does the fictional shop open on Saturdays?','unknown','store-hours','eval']
+];
+const limit=120;
+let items=[],serial=0,editing=null,hasSample=false;
+const tokens=s=>s.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}_]+/gu)||[];
+const normalized=s=>tokens(s).join(' ');
+function near(left,right){
+ const a=tokens(left),b=tokens(right);if(a.join(' ')===b.join(' '))return true;
+ if(a.length<5||b.length<5)return false;
+ const x=new Set(a),y=new Set(b),shared=[...x].filter(k=>y.has(k)).length;
+ return shared/(new Set([...x,...y]).size)>=.85;
+}
+const el=(tag,copy,cls)=>{const n=document.createElement(tag);n.textContent=copy;if(cls)n.className=cls;return n;};
+function action(copy,fn,aria){const n=el('button',copy);n.type='button';n.onclick=fn;if(aria)n.setAttribute('aria-label',aria);return n;}
+function issue(row,others){
+ for(const other of others){
+  if(other.split!==row.split&&normalized(row.group)===normalized(other.group))return 'This scenario group is already used in the other set.';
+  if(near(row.q,other.q))return other.split!==row.split?'A very similar question is already in the other set. Keep related examples together.':'A very similar question is already in this set.';
+ }
+ return '';
+}
+function blockedReason(){
+ if(editing!==null)return 'Finish or cancel the open edit before downloading.';
+ if(!items.some(x=>x.split==='train')||!items.some(x=>x.split==='eval'))return 'Add at least one training example and one evaluation example.';
+ if(items.some(x=>!x.reviewed))return 'Review every example before downloading either file.';
+ return '';
+}
+function exportRows(split){
+ if(blockedReason())return;
+ const rows=items.filter(x=>x.split===split).map(x=>JSON.stringify({messages:[{role:'user',content:x.q},{role:'assistant',content:x.a}]}));
+ const url=URL.createObjectURL(new Blob([rows.join('\n')+'\n'],{type:'application/x-ndjson'})), a=document.createElement('a');
+ a.href=url;a.download='recordline-created-'+split+'.jsonl';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+ $('review-status').textContent='Download started.';
+}
+function projectFile(){
+ if(blockedReason())return;
+ const groups=new Map();
+ for(const x of items){
+  const key=JSON.stringify([normalized(x.group),x.split,x.synthetic]);
+  if(!groups.has(key))groups.set(key,{kind:x.synthetic?'synthetic':'own',label:(x.synthetic?'Template: ':'Written: ')+x.group.slice(0,66),group:x.group,purpose:x.split,reference:'Recordline Create datasets',license:'',rows:[]});
+  groups.get(key).rows.push({messages:[{role:'user',content:x.q},{role:'assistant',content:x.a}]});
+ }
+ const body=JSON.stringify({schema:'recordline.source-handoff.v1',sources:[...groups.values()]},null,2)+'\n';
+ const url=URL.createObjectURL(new Blob([body],{type:'application/json'})),a=document.createElement('a');
+ a.href=url;a.download='recordline-created-handoff.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+ $('review-status').textContent='Handoff downloaded. Add it in Project Sources without replacing existing sources.';
+}
+$('project').onclick=projectFile;
+function draw(){
+ const list=$('rows'), pending=items.filter(r=>!r.reviewed).length;list.replaceChildren();
+ $('counts').textContent=items.filter(r=>r.split==='train').length+' training · '+items.filter(r=>r.split==='eval').length+' evaluation · '+pending+' to review';
+ for(const item of items){
+  const n=el('li','','row'), controls=el('div','','rail');
+  n.dataset.id=item.id;
+  n.append(el('p',(item.split==='train'?'Training':'Evaluation')+' · '+item.group+' · '+(item.synthetic?'Synthetic template':'Written in this project'),'mono muted'),el('h3',item.q),el('p',item.a,'answer'));
+  controls.append(action(item.reviewed?'Reopen review':'Mark reviewed',()=>{
+   item.reviewed=!item.reviewed;
+   $('review-status').textContent=item.reviewed?'Example reviewed.':'Example returned to review.';
+   draw();list.querySelector('[data-id="'+item.id+'"] button')?.focus();
+  },(item.reviewed?'Reopen review for example ':'Mark reviewed example ')+item.id),action('Edit',()=>{
+   if(editing!==null&&editing!==item.id){$('review-status').textContent='Finish or cancel the current edit first.';return;}
+   if(editing===item.id){$('question').focus();return;}
+   if(editing===null&&['question','answer','group'].some(id=>$(id).value.trim())){$('review-status').textContent='Add or clear the current draft before editing another example.';return;}
+   editing=item.id;$('question').value=item.q;$('answer').value=item.a;$('group').value=item.group;$('split').value=item.split;$('cancel').hidden=false;$('save').textContent='Save edit';$('draft-status').textContent='Editing example '+item.id+'.';$('question').focus();draw();
+  },'Edit example '+item.id),action('Remove',()=>{
+   if(editing===item.id)clearEdit();
+   items=items.filter(x=>x.id!==item.id);$('review-status').textContent='Example removed.';draw();
+  },'Remove example '+item.id));n.append(controls);list.append(n);
+ }
+ const reason=blockedReason();
+ $('gate').textContent=reason||'Both reviewed sets are ready to download.';
+ $('gate').className=reason?'note':'muted';
+ for(const key of ['train','eval','project'])$(key).disabled=!!reason;
+}
+function clearEdit(){editing=null;$('example-form').reset();$('save').textContent='Add example';$('cancel').hidden=true;}
+$('cancel').onclick=()=>{clearEdit();$('draft-status').textContent='Edit cancelled.';draw();};
+$('example-form').onsubmit=e=>{
+ e.preventDefault();
+ const existing=items.find(r=>r.id===editing), r={q:$('question').value.trim(),a:$('answer').value.trim(),group:$('group').value.trim(),split:$('split').value,synthetic:existing?.synthetic??false,reviewed:false};
+ if(!normalized(r.q)||!r.a||!normalized(r.group)){$('draft-status').textContent='Enter a question, answer and identifiable scenario group.';return;}
+ if(!existing&&items.length>=limit){$('draft-status').textContent='Limit: 120 examples in this workspace.';return;}
+ const warning=issue(r,items.filter(x=>x.id!==editing));
+ if(warning){$('draft-status').textContent=warning;return;}
+ if(existing)Object.assign(existing,r);else items.push({id:++serial,...r});
+ clearEdit();$('draft-status').textContent=existing?'Edit saved. Review this example again.':'Example added. Review it before export.';draw();$('question').focus();
+};
+$('sample').onclick=()=>{
+ if(hasSample){$('draft-status').textContent='The fictional set has already been generated in this tab.';return;}
+ if(editing!==null){$('draft-status').textContent='Finish or cancel the open edit first.';return;}
+ if(items.length+samples.length>limit){$('draft-status').textContent='Remove some examples to make room for the fictional set.';return;}
+ const next=samples.map(([q,a,group,split])=>({q,a,group:'fictional '+group,split,synthetic:true,reviewed:false}));
+ if(next.some(row=>issue(row,items))){$('draft-status').textContent='The fictional set overlaps with your examples. Resolve the overlap before adding it.';return;}
+ next.forEach(row=>items.push({id:++serial,...row}));hasSample=true;
+ $('draft-status').textContent='Six fictional examples generated. Review each one before export.';draw();
+};
+for(const split of ['train','eval'])$(split).onclick=()=>exportRows(split);
+draw();
+})();
+</script></body></html>

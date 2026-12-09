@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><title>Image Dataset Prep · Recordline</title>
+<style>
+:root{color:#111b2d;background:#f7f6f1;font:16px/1.53 system-ui,sans-serif;--blue:#0b3fa8;--rule:#a2b3cd;--quiet:#445571}*{box-sizing:border-box}body{margin:0}.wrap{max-width:980px;width:calc(100% - 36px);margin:auto}header{border-bottom:1px solid var(--rule);padding:.8rem 0}main{padding:clamp(2rem,7vw,5rem) 0}.mono{font:.77rem ui-monospace,monospace;text-transform:uppercase;letter-spacing:.085em}.muted{color:var(--quiet)}header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px}a{color:var(--blue)}h1{font-size:clamp(2.6rem,8vw,5.6rem);line-height:.95;letter-spacing:-.08em;margin:.4rem 0 1.15rem}h2{font-size:1.55rem;letter-spacing:-.05em;margin:.3rem 0 .45rem}p{margin:.5rem 0 .8rem}.lead{max-width:62ch}.banner{border-left:3px solid var(--blue);background:#eaf1ff;padding:.65rem .85rem}.step{margin-top:1.6rem;padding-top:.7rem;border-top:1px solid var(--rule)}.panel{background:#fff;border:1px solid var(--rule);padding:clamp(.85rem,3vw,1.35rem)}label{display:block;font-weight:650}input,select{width:100%;margin-top:.25rem;border:1px solid var(--rule);background:#fff;font:inherit;color:inherit;padding:.45rem;min-height:44px}button{border:1px solid var(--blue);background:var(--blue);color:#fff;font:inherit;font-weight:700;min-height:44px;padding:.55rem .85rem;cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}.secondary{background:white;color:var(--blue)}:focus-visible{outline:2px solid var(--blue);outline-offset:3px}.rows{list-style:none;padding:0}.row{display:grid;grid-template-columns:78px minmax(0,1.1fr) minmax(100px,.8fr) minmax(100px,.75fr) auto;gap:.7rem;align-items:end;border-top:1px solid var(--rule);padding:.7rem 0}.thumb{width:78px;height:62px;background:#dce7f7;border:1px solid var(--rule);object-fit:contain;align-self:start}.name{overflow-wrap:anywhere;align-self:center}.name strong{display:block}.name p{margin:0;font-size:.85rem}.warn{border-left:3px solid #995a0d;background:#fff2dc;padding:.65rem .85rem}.hint{min-height:1.6em}.row label{min-width:0}[hidden]{display:none!important}@media(max-width:630px){.row{grid-template-columns:78px minmax(0,1fr) minmax(0,1fr)}.name{grid-column:span 2}.row .class-label{grid-column:1/3}.row button{grid-column:1/3;justify-self:start}}
+.batch-panel{margin:.5rem 0}.batch-panel summary{cursor:pointer;min-height:44px;font-weight:680;display:list-item;padding:.45rem 0}.batch-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:.6rem}#batch-invalid{color:#8e4214}#batch-status:empty{display:none}@media(max-width:500px){.batch-grid{grid-template-columns:1fr}}
+</style></head><body>
+<header><div class="wrap"><a id="home-link" href="/">Recordline</a><a id="tools-link" href="/tools/">Tools →</a></div></header>
+<main class="wrap"><p class="mono">01 / Image Dataset Prep</p><h1>Prepare an image dataset.</h1><p class="lead">Label images and keep a separate set for evaluation. This tool prepares a dataset for image classification; it does not train a model or draw detection boxes.</p><p class="banner">Preview · Use fictional images only. Files are processed in this tab, not uploaded.</p>
+<section class="step"><h2>1. Add images</h2><div class="panel"><label for="images">PNG, JPEG or WebP files</label><input id="images" type="file" accept=".png,.jpeg,.jpg,.webp,image/png,image/jpeg,image/webp" multiple aria-describedby="file-help"><p id="file-help" class="muted">Up to 40 images, 8 MB each. We convert the decoded picture to PNG, downsize images with a long edge over 1,600 pixels and omit the original metadata and filenames from the ZIP. Visible content is not anonymized.</p><p id="import-status" class="hint muted" role="status">No images added.</p></div></section>
+<section class="step"><h2>2. Label and split</h2><p class="muted">Use one class name per image, such as <code>red</code> or <code>blue_box</code>. Train and evaluation should be different pictures. Exact copies are blocked, but check for resized, cropped or similar shots yourself.</p><p id="counts" class="mono" role="status">0 training · 0 evaluation · 0 unlabeled</p><details class="panel batch-panel" id="image-batch" hidden><summary>Label the last import together</summary>
+<p class="muted" id="batch-scope">Only new, unedited images from the last successful import.</p>
+<div class="batch-grid"><label for="batch-label">Class for this batch<input id="batch-label" maxlength="32" placeholder="e.g. blue_box" autocomplete="off"></label>
+<label for="batch-set">Set for this batch<select id="batch-set"><option value="">Choose one</option><option value="train">Training</option><option value="eval">Evaluation</option></select></label></div>
+<p class="muted" id="batch-invalid" hidden>Use lowercase letters, digits, hyphens or underscores.</p>
+<div><button id="batch-apply" type="button" disabled>Apply labels</button></div>
+</details><p id="batch-status" class="muted" role="status"></p><ul class="rows" id="rows"></ul></section>
+<section class="step"><h2>3. Download the dataset</h2><p id="blockers" class="warn">Add training and evaluation images first.</p><button id="export" type="button" disabled>Download dataset ZIP</button><p class="muted">Includes PNGs in <code>train/</code> and <code>eval/</code>, and a manifest with classes and SHA-256 checksums. Recheck the images and labels before using them.</p><p id="export-status" class="hint muted" role="status"></p></section>
+</main><script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const cap=40, perFile=8*1024*1024, exportCap=40*1024*1024, maxPixels=20_000_000, maxEdge=1600;
+const items=[];let serial=0,busy=false,exporting=false,lastImport=new Set();
+const validClass=/^[a-z0-9][a-z0-9_-]{0,31}$/;
+const enc=new TextEncoder();
+const hash=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),x=>x.toString(16).padStart(2,'0')).join('');
+const ascii=(b,i,s)=>[...s].every((c,j)=>b[i+j]===c.charCodeAt(0));
+function imageHeader(b){
+ if(b.length>=33&&b[0]===137&&ascii(b,1,'PNG')&&b[4]===13&&b[5]===10&&b[6]===26&&b[7]===10&&ascii(b,12,'IHDR')){
+  const d=new DataView(b.buffer,b.byteOffset,b.byteLength);
+  for(let i=8;i+12<=b.length;){if(ascii(b,i+4,'acTL'))throw Error('Animated PNG is not supported.');const n=d.getUint32(i);if(n>b.length-i-12)break;i+=n+12;}
+  return ['image/png',d.getUint32(16),d.getUint32(20)];
+ }
+ if(b.length>=12&&ascii(b,0,'RIFF')&&ascii(b,8,'WEBP')){
+  let i=12;const d=new DataView(b.buffer,b.byteOffset,b.byteLength);
+  for(;i+8<=b.length;){
+   const n=d.getUint32(i+4,true);if(n>b.length-i-8)break;const start=i+8;
+   if(ascii(b,i,'VP8X')&&n>=10){
+    if(b[start]&2)throw Error('Animated WebP is not supported.');
+    return ['image/webp',1+b[start+4]+(b[start+5]<<8)+(b[start+6]<<16),1+b[start+7]+(b[start+8]<<8)+(b[start+9]<<16)];
+   }
+   if(ascii(b,i,'VP8L')&&n>=5&&b[start]===47){
+    const bits=d.getUint32(start+1,true);return ['image/webp',1+(bits&16383),1+((bits>>>14)&16383)];
+   }
+   if(ascii(b,i,'VP8 ')&&n>=10&&b[start+3]===157&&b[start+4]===1&&b[start+5]===42)return ['image/webp',d.getUint16(start+6,true)&16383,d.getUint16(start+8,true)&16383];
+   i+=8+n+(n%2);
+  }
+ }
+ if(b.length>=4&&b[0]===255&&b[1]===216){
+  const d=new DataView(b.buffer,b.byteOffset,b.byteLength);
+  for(let i=2;i+4<b.length;){
+   if(b[i++]!==255)break;
+   while(b[i]===255)i++;
+   const marker=b[i++];if(marker===218||marker===217||i+1>=b.length)break;
+   const n=d.getUint16(i);if(n<2||n>b.length-i)break;
+   if([192,193,194,195,197,198,199,201,202,203,205,206,207].includes(marker)&&n>=7)return ['image/jpeg',d.getUint16(i+5),d.getUint16(i+3)];
+   i+=n;
+  }
+ }
+ throw Error('Not a readable PNG, JPEG or WebP.');
+}
+async function normalize(file){
+ if(!file.size||file.size>perFile)throw Error('File is empty or over 8 MB.');
+ if(!globalThis.crypto?.subtle||!window.createImageBitmap)throw Error('Use an up-to-date browser on HTTPS or a local copy.');
+ const source=await file.arrayBuffer(),[mime,w,h]=imageHeader(new Uint8Array(source));
+ if(!w||!h||w*h>maxPixels)throw Error('Images must be at most 20 megapixels.');
+ let image;
+ try{image=await createImageBitmap(new Blob([source],{type:mime}));}catch{throw Error('The image could not be decoded.');}
+ const canvas=document.createElement('canvas'),scale=Math.min(1,maxEdge/Math.max(image.width,image.height));
+ try{
+  canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));
+  const ctx=canvas.getContext('2d',{alpha:true});ctx.drawImage(image,0,0,canvas.width,canvas.height);
+  const bytes=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('PNG conversion failed.')),'image/png'));
+  const [srcHash,pngHash]=await Promise.all([hash(source),hash(await bytes.arrayBuffer())]);
+  return {bytes,srcHash,pngHash,w:canvas.width,h:canvas.height};
+ }finally{image.close();canvas.width=1;canvas.height=1;}
+}
+function stats(){
+ const train=items.filter(x=>x.split==='train'),ev=items.filter(x=>x.split==='eval'),unlabeled=items.filter(x=>!validClass.test(x.label));
+ const seen=new Set(),duplicates=new Set();
+ for(const x of items){if(seen.has(x.srcHash)||seen.has(x.pngHash)){duplicates.add(x.id);for(const first of items){if(first.srcHash===x.srcHash||first.pngHash===x.pngHash)duplicates.add(first.id);}}seen.add(x.srcHash);seen.add(x.pngHash);}
+ const totals=items.reduce((n,x)=>n+x.bytes.size,0);
+ const missing=new Set(ev.filter(x=>validClass.test(x.label)&&!train.some(y=>y.label===x.label)).map(x=>x.label));
+ return {train,ev,unlabeled,duplicates,missing,totals};
+}
+const batchCandidates=()=>items.filter(x=>lastImport.has(x.id)&&!x.touched&&!x.label&&x.split==='train');
+function refreshBatch(){
+ const candidates=batchCandidates(),n=candidates.length;
+ $('image-batch').hidden=n<2;
+ const label=$('batch-label'),set=$('batch-set'),name=label.value.trim();
+ const valid=validClass.test(name);
+ const locked=busy||exporting;
+ $('batch-invalid').hidden=!name||valid;
+ $('batch-scope').textContent=n+' unedited images from the last successful import. Other images stay unchanged.';
+ $('batch-apply').textContent=n>1?'Apply to '+n+' images':'Apply labels';
+ label.disabled=set.disabled=locked;
+ $('batch-apply').disabled=locked||!valid||!['train','eval'].includes(set.value)||n<2;
+}
+$('batch-label').oninput=refreshBatch;
+$('batch-set').onchange=refreshBatch;
+$('batch-apply').onclick=()=>{
+ if($('batch-apply').disabled)return;
+ const candidates=batchCandidates(),label=$('batch-label').value.trim(),split=$('batch-set').value;
+ if(candidates.length<2||!validClass.test(label)||!['train','eval'].includes(split)||busy||exporting)return;
+ for(const x of candidates){
+  x.label=label;x.split=split;x.touched=true;
+  const row=$('image-'+x.id);row.querySelector('input').value=label;row.querySelector('select').value=split;
+ }
+ $('batch-status').textContent='Assigned '+label+' to '+candidates.length+' '+(split==='train'?'training':'evaluation')+' images. You can still edit each image.';
+ $('batch-label').value='';$('batch-set').value='';$('export-status').textContent='';
+ refresh();
+ $('image-'+candidates[0].id).querySelector('input').focus();
+};
+function refresh(){
+ refreshBatch();const s=stats();
+ $('counts').textContent=s.train.length+' training · '+s.ev.length+' evaluation · '+s.unlabeled.length+' unlabeled';
+ const reasons=[];
+ if(busy)reasons.push('Wait until files finish processing.');
+ if(!s.train.length||!s.ev.length)reasons.push('Add at least one image to each set.');
+ if(s.unlabeled.length)reasons.push('Enter valid class names for all images (lowercase letters, digits, hyphens or underscores).');
+ if(s.duplicates.size)reasons.push('Remove duplicate copies before exporting.');
+ if(s.missing.size)reasons.push('Every evaluation class needs a training image in the same class.');
+ if(s.totals>exportCap)reasons.push('The exported images exceed 40 MB. Remove some files.');
+ $('blockers').textContent=reasons.join(' ');$('blockers').hidden=!reasons.length;
+ $('export').disabled=!!reasons.length||exporting;
+ for(const x of items){const note=$('duplicate-'+x.id);if(note){note.hidden=!s.duplicates.has(x.id);}}
+}
+function node(tag,text){const out=document.createElement(tag);out.textContent=text;return out;}
+function addRow(x){
+ const row=node('li','');row.className='row';row.id='image-'+x.id;
+ const thumb=node('img','');thumb.className='thumb';thumb.alt='Thumbnail for image '+x.id;thumb.src=x.preview;
+ const name=node('div','');name.className='name';name.append(node('strong',x.name),node('p',x.w+' × '+x.h+' px'));
+ const dup=node('p','Duplicate copy');dup.id='duplicate-'+x.id;dup.hidden=true;name.append(dup);
+ const label=node('label','Class');label.className='class-label';const field=node('input','');field.setAttribute('aria-label','Class for image '+x.id);field.maxLength=32;field.placeholder='e.g. blue_box';field.oninput=()=>{x.touched=true;x.label=field.value.trim();$('export-status').textContent='';refresh();};label.append(field);
+ const splitLabel=node('label','Set'),split=node('select','');split.setAttribute('aria-label','Set for image '+x.id);
+ split.append(new Option('Training','train'),new Option('Evaluation','eval'));split.onchange=()=>{x.touched=true;x.split=split.value;$('export-status').textContent='';refresh();};splitLabel.append(split);
+ const remove=node('button','Remove');remove.type='button';remove.className='secondary';remove.setAttribute('aria-label','Remove image '+x.id);remove.onclick=()=>{const i=items.indexOf(x);if(i<0||exporting)return;URL.revokeObjectURL(x.preview);items.splice(i,1);row.remove();$('export-status').textContent='';$('images').focus();refresh();};
+ row.append(thumb,name,label,splitLabel,remove);$('rows').append(row);
+}
+$('images').onchange=async e=>{
+ const input=e.currentTarget,files=[...input.files];input.value='';if(!files.length||busy||exporting)return;
+ busy=true;input.disabled=true;$('export-status').textContent='';refresh();
+ const status=$('import-status');let added=0,atLimit=0,failed=0;const issues=[],addedIds=[];
+ for(const file of files){
+  if(items.length>=cap){atLimit++;continue;}
+  try{const x=await normalize(file);Object.assign(x,{id:++serial,name:file.name,label:'',split:'train',preview:URL.createObjectURL(x.bytes)});items.push(x);addedIds.push(x.id);addRow(x);added++;}
+  catch(err){if(issues.length<3)issues.push(file.name+': '+err.message);failed++;}
+ }
+ const skipped=failed+atLimit;
+ const summary=[added+' added'+(skipped?' · '+skipped+' not added.':'.'),...issues];
+ if(failed>issues.length)summary.push((failed-issues.length)+' more unreadable.');
+ if(atLimit)summary.push(atLimit+' over the '+cap+'-image limit. Remove an image to make space.');
+ status.textContent=summary.join(' ');
+ if(addedIds.length){
+  lastImport=new Set(addedIds);
+  $('batch-status').textContent='';$('batch-label').value='';$('batch-set').value='';$('image-batch').open=false;
+ }
+ input.disabled=false;busy=false;refresh();
+};
+const crcTable=Uint32Array.from({length:256},(_,i)=>{let n=i;for(let j=0;j<8;j++)n=(n>>>1)^((n&1)?0xedb88320:0);return n>>>0;});
+function zipStore(files){
+ const local=[],central=[];let offset=0,centralSize=0;
+ const bytes=(length,fields)=>{const a=new Uint8Array(length),d=new DataView(a.buffer);for(const [size,i,n] of fields)size===2?d.setUint16(i,n,true):d.setUint32(i,n,true);return a;};
+ for(const [name,data] of files){
+  const filename=enc.encode(name);let crc=0xffffffff;
+  for(const b of data)crc=(crc>>>8)^crcTable[(crc^b)&255];crc=(crc^0xffffffff)>>>0;
+  const n=filename.length,len=data.length;
+  local.push(bytes(30,[[4,0,0x04034b50],[2,4,20],[2,12,33],[4,14,crc],[4,18,len],[4,22,len],[2,26,n]]),filename,data);
+  central.push(bytes(46,[[4,0,0x02014b50],[2,4,20],[2,6,20],[2,14,33],[4,16,crc],[4,20,len],[4,24,len],[2,28,n],[4,42,offset]]),filename);
+  offset+=30+n+len;centralSize+=46+n;
+ }
+ return new Blob([...local,...central,bytes(22,[[4,0,0x06054b50],[2,8,files.length],[2,10,files.length],[4,12,centralSize],[4,16,offset]])],{type:'application/zip'});
+}
+$('export').onclick=async()=>{
+ if($('export').disabled||exporting)return;
+ exporting=true;const controls=[$('images'),...$('rows').querySelectorAll('input,select,button')];controls.forEach(x=>x.disabled=true);refresh();
+ $('export-status').textContent='Packing the images on this device…';
+ try{
+  const {train,ev}=stats(),files=[],rows=[];
+  for(const x of items){
+   const path=x.split+'/'+x.label+'/image-'+String(x.id).padStart(3,'0')+'.png';
+   const data=new Uint8Array(await x.bytes.arrayBuffer());files.push([path,data]);
+   rows.push({path,split:x.split,label:x.label,width:x.w,height:x.h,sha256:x.pngHash});
+  }
+  const manifest={schema:'recordline.image-classification.v1',conversion:{format:'PNG',max_long_edge:1600,original_metadata:'not copied'},counts:{train:train.length,eval:ev.length},classes:[...new Set(rows.map(r=>r.label))].sort(),images:rows};
+  files.push(['manifest.json',enc.encode(JSON.stringify(manifest,null,2)+'\n')]);
+  const url=URL.createObjectURL(zipStore(files)),a=document.createElement('a');a.href=url;a.download='recordline-image-dataset.zip';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  $('export-status').textContent='Dataset ZIP download started.';
+ }catch{$('export-status').textContent='Could not create the ZIP on this device. Try a smaller set.';}
+ finally{exporting=false;controls.forEach(x=>x.disabled=false);refresh();}
+};
+if(location.protocol==='file:'){$('home-link').hidden=true;$('tools-link').hidden=true;}
+refresh();
+})();
+</script></body></html>
