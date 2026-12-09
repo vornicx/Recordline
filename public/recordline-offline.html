@@ -1086,6 +1086,12 @@ function journeyNav(){
  return steps.map(([label,action,off],i)=>btn('<span class="mono">0'+(i+1)+'</span>'+label,action,'',off,(at===i?'aria-current="step"':''))).join('');
 }
 
+const auditSchema='recordline.audit.v2';
+function validDecisionTime(value){
+ if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value))return '';
+ const ms=Date.parse(value);
+ return Number.isFinite(ms)&&new Date(ms).toISOString()===value?value:'';
+}
 const state={view:'guided',files:[],records:[],step:0,index:0,busy:false,edit:false,manual:false,error:'',note:'',serial:0};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const x=esc;
@@ -1230,7 +1236,7 @@ return (guided()?header('04 / Download',handoff?'Your training file is ready.':'
  +(guided()?'<details class="rl-fold"><summary>More formats and technical options</summary>':'<div>')+'<div class="rail">'+btn('Audit JSON ↓','audit-json','',blocked)+btn('Axolotl config fragment ↓','axolotl','',blocked||!good.length)+'</div>'+(guided()?'</details>':'</div>')
  +(guided()?'<p class="muted support">Your training file is called <code>train.jsonl</code>. It contains only the prepared conversations. The decision log tells you what was kept, edited or left out.</p>':'')
  +(!blocked&&good.length?projectSourcesNext():'')
- +'<p class="support muted">Audit logs record the source and decisions, not the original message text. Source names, license notes and decision notes may still contain sensitive information. Keep the saved project to check the original terms.</p><details class="rl-fold"><summary>Using this dataset</summary><p class="muted">Place the Axolotl dataset config beside train.jsonl and merge its dataset settings into your training configuration. For Unsloth, load the messages column and apply your model’s chat template. This app does not run training or check model-specific requirements. Ollama takes supported model weights, not this JSONL. Prepare a different batch for evaluation. Never reuse this training file as the evaluation set.</p>'+(location.protocol!=='file:'?'<p><a href="'+x('/guides/#after-export')+'">Compare training and local runtime options</a></p>':'')+'</details>';
+ +'<p class="support muted">Audit logs record sources and decisions, not original messages. Decision times come from this device and are not independently verified. Source names, license notes and decision notes may still contain sensitive information. Keep the saved project to check the original terms.</p><details class="rl-fold"><summary>Using this dataset</summary><p class="muted">Place the Axolotl dataset config beside train.jsonl and merge its dataset settings into your training configuration. For Unsloth, load the messages column and apply your model’s chat template. This app does not run training or check model-specific requirements. Ollama takes supported model weights, not this JSONL. Prepare a different batch for evaluation. Never reuse this training file as the evaluation set.</p>'+(location.protocol!=='file:'?'<p><a href="'+x('/guides/#after-export')+'">Compare training and local runtime options</a></p>':'')+'</details>';
 }
 function render(focus=false){
 const c=counts();
@@ -1265,7 +1271,7 @@ function rebuild(){
 projectDirty=state.files.length>0;
 const source=state.files.flatMap(f=>f.records.map((r,i)=>({...r,_key:f.id+':'+i})));
 const prev=new Map(state.records.filter(r=>r.decision).map(r=>[r._key,r]));
-state.records=engine.analyze(source).map(r=>{const p=prev.get(r._key);if(!p||p.decision==='keep'&&!keepable(r))return r;return {...r,decision:p.decision,note:p.note,reviewFlag:p.reviewFlag,...(p.decision==='edit'?{user:p.user,assistant:p.assistant}:{} )};});
+state.records=engine.analyze(source).map(r=>{const p=prev.get(r._key);if(!p||p.decision==='keep'&&!keepable(r))return r;return {...r,decision:p.decision,note:p.note,reviewFlag:p.reviewFlag,decisionAt:p.decisionAt,...(p.decision==='edit'?{user:p.user,assistant:p.assistant}:{} )};});
 state.index=Math.max(0,Math.min(state.index,state.records.length-1));
 }
 const practiceBatch=()=>state.files.some(f=>f.practice);
@@ -1541,7 +1547,7 @@ $('rl-mapper').close();render(true);speak(f.name+' mapped. '+counts().pending+' 
 });
 function reopen(key){
 const idx=state.records.findIndex(r=>r._key===key);if(idx<0)return;
-state.records[idx].decision=undefined;state.records[idx].note='';
+state.records[idx].decision=undefined;state.records[idx].decisionAt=undefined;state.records[idx].note='';
 rebuild();
 if(!state.records[idx].flag){state.index=idx;to(1);speak('Manual decision cleared.');return;}
 reviewOffset=Math.max(0,pendingList().findIndex(r=>r._key===key));to(2);speak('Decision reopened.');
@@ -1559,7 +1565,7 @@ const warning=[
  'Download the project file?'
 ].filter(Boolean).join('\n\n');
 if(!confirm(warning))return;
-const p={schema:'recordline.project.v1',files:state.files.map(({id,name,format,encoding,records,error,demo,practice})=>({id,name,format,encoding,records:records.map(recordCopy),error,demo,practice})),decisions:state.records.filter(r=>r.decision).map(r=>({key:r._key,decision:r.decision,note:r.note||'',flag:r.flag||'',...(r.decision==='edit'?{user:r.user,assistant:r.assistant,redactions:r.redactions}:{} )}))};
+const p={schema:'recordline.project.v1',files:state.files.map(({id,name,format,encoding,records,error,demo,practice})=>({id,name,format,encoding,records:records.map(recordCopy),error,demo,practice})),decisions:state.records.filter(r=>r.decision).map(r=>({key:r._key,decision:r.decision,note:r.note||'',flag:r.flag||'',...(r.decisionAt?{decision_at_utc:r.decisionAt}:{}),...(r.decision==='edit'?{user:r.user,assistant:r.assistant,redactions:r.redactions}:{} )}))};
 saveFile('recordline-project.json',JSON.stringify(p,null,2)+'\n','application/json');
 projectDirty=Boolean(unmapped);syncUnloadGuard();
 }
@@ -1585,7 +1591,7 @@ if(edited.problem){
 r.user=edited.user;r.assistant=edited.assistant;r.redactions=edited.count+(Number(r.redactions)||0);
 }
 if(d.decision==='keep'&&!keepable(r))continue;
-r.decision=d.decision;r.reviewFlag=r.flag||manualReason;r.note=String(d.note??'').slice(0,500);
+r.decision=d.decision;r.decisionAt=validDecisionTime(d.decision_at_utc);r.reviewFlag=r.flag||manualReason;r.note=String(d.note??'').slice(0,500);
 }
 projectDirty=false;
 evaluation=practiceBatch()?practiceEvaluation():null;evaluationError='';trainView=false;
@@ -1623,7 +1629,7 @@ return state.records.map((r,i)=>{
  const n=notes[i];
  const withheld=Boolean(n?.privacyBlocking||n?.flags?.some(f=>/Ambiguous number|Possible reference or personal ID|Unreadable characters/.test(f)));
  const note=withheld?'[NOTE_WITHHELD_FOR_REVIEW]':(n?.assistant||'');
- return {record:i+1,source:safeSource(r.source),decision:r.decision||'automatic',reason:r.reviewFlag||r.flag||'',related_record:Number.isInteger(r.duplicateOf)?r.duplicateOf+1:'',redactions:r.redactions??0,note,note_privacy:withheld?'withheld':n?.redactions?'masked':'unchanged',source_kind:r.provenance?.kind||'',source_ref:safeSource(r.provenance?.ref),license:safeSource(r.provenance?.license),permission_declared:r.provenance?.declared===true};
+ return {record:i+1,source:safeSource(r.source),decision:r.decision||'automatic',reason:r.reviewFlag||r.flag||'',related_record:Number.isInteger(r.duplicateOf)?r.duplicateOf+1:'',redactions:r.redactions??0,note,note_privacy:withheld?'withheld':n?.redactions?'masked':'unchanged',source_kind:r.provenance?.kind||'',source_ref:safeSource(r.provenance?.ref),license:safeSource(r.provenance?.license),permission_declared:r.provenance?.declared===true,decision_at_utc:r.decision?r.decisionAt||'':'',audit_schema:auditSchema};
 });
 }
 function saveFile(filename,body,type){
@@ -1650,7 +1656,7 @@ if(next){
 }
 }else{
 const items=audit();if(action==='audit-json'){saveFile('audit.json',JSON.stringify(items,null,2)+'\n','application/json');return;}
-const cols=['record','source','decision','reason','related_record','redactions','note','note_privacy','source_kind','source_ref','license','permission_declared'];
+const cols=['record','source','decision','reason','related_record','redactions','note','note_privacy','source_kind','source_ref','license','permission_declared','decision_at_utc','audit_schema'];
 const field=v=>{let s=String(v??'');if(/^[\s\uFEFF]*[=+\-@]|^[\t\r\n]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};
 saveFile('audit.csv',[cols.join(','),...items.map(r=>cols.map(k=>field(r[k])).join(','))].join('\r\n')+'\r\n','text/csv;charset=utf-8');
 }}
@@ -1702,7 +1708,7 @@ if(cleaned.problem){state.error=cleaned.problem;render();return;}
 r.user=cleaned.user;r.assistant=cleaned.assistant;r.redactions=(Number(r.redactions)||0)+cleaned.count;r.decision='edit';
 }else if(action==='keep'&&keepable(r)){if(r.decision!=='edit')r.decision='keep';}
 else if(action==='exclude'){r.decision='exclude';}else{return;}
-r.reviewFlag=r.flag||manualReason;r.note=state.note.trim();projectDirty=true;resetDraft();
+r.reviewFlag=r.flag||manualReason;r.decisionAt=new Date().toISOString();r.note=state.note.trim();projectDirty=true;resetDraft();
 render(true);speak(manual?'Manual decision saved.':remaining(counts().pending)+'.');
 }
 const recordIndex=$('rl-index');
