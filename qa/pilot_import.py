@@ -1,5 +1,6 @@
 """Public fictional sample: real download → local import → map → review → export."""
 import csv, io, json, os
+from urllib.parse import parse_qs, urlparse
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
 BASE=os.environ['RECORDLINE_QA_URL']
@@ -9,13 +10,19 @@ with sync_playwright() as pw:
  for width in (320,412,1440):
   page=br.new_page(viewport={'width':width,'height':920},is_mobile=width<500,has_touch=width<500,accept_downloads=True)
   page.set_default_timeout(5000);page.goto(BASE+'/pilot/')
-  expect(page.get_by_role('link',name='Request a pilot')).to_have_attribute('href','mailto:vornicx@gmail.com?subject=Recordline%20pilot%20request')
+  address=urlparse(page.get_by_role('link',name='Request a pilot').get_attribute('href'))
+  fields=parse_qs(address.query,strict_parsing=True)
+  assert address.scheme=='mailto' and address.path=='vornicx@gmail.com'
+  assert fields=={'subject':['Recordline pilot request'],'body':[
+   'Hi Recordline team,\r\n\r\nI’d like to try the free team pilot.\r\n\r\nTeam and role: \r\nWhat we’re preparing: \r\nTimes that work for me (with time zone): \r\n\r\nThanks!'
+  ]}
+  page.screenshot(path='/tmp/recordline-pilot-v88-'+str(width)+'.png')
   expect(page.get_by_text('please don’t attach files',exact=False)).to_be_visible()
   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
   with page.expect_download() as e:page.get_by_role('link',name='Download the fictional CSV').click()
   name=e.value.suggested_filename;data=Path(e.value.path()).read_bytes()
   assert name=='recordline-pilot-library.csv' and len(list(csv.DictReader(io.StringIO(data.decode()))))==6
-  page.get_by_role('link',name='open Dataset Prep',exact=True).click()
+  page.get_by_role('link',name='Open Dataset Prep',exact=True).click()
   net=[];errors=[];page.on('request',lambda r:net.append(r.url));page.on('pageerror',lambda e:errors.append(str(e)))
   page.context.set_offline(True)
   page.locator('#rl-files').set_input_files({'name':name,'mimeType':'text/csv','buffer':data})

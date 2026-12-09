@@ -14,13 +14,13 @@ PAGES={
 }
 paths={route:name for route,(_,name) in PAGES.items()}|{'/tools/':'START.html','/':'START.html'}
 START='''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Recordline · Offline preview</title>
+<title>Recordline · Offline edition</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#101d35;background:#edf2f9;font:1rem/1.5 system-ui,sans-serif}
 main{width:min(54rem,100%);margin:auto;padding:clamp(1.25rem,6vw,4rem)}h1{font-size:clamp(2.4rem,8vw,5rem);line-height:1;margin:.3rem 0 1rem;letter-spacing:-.06em}kbd,small{font-family:monospace}
 .kicker{color:#0B3FA8;letter-spacing:.13em;text-transform:uppercase}ul{list-style:none;padding:0;border-top:1px solid #9faec7}li{border-bottom:1px solid #9faec7;padding:.75rem 0}li p{margin:0}a{color:#0B3FA8;text-underline-offset:.18em}a:focus-visible{outline:2px solid #0B3FA8;outline-offset:3px}
-</style><main><small class="kicker">Recordline / Offline preview</small><h1>Try it on your device.</h1>
-<p>Open one of these tools in a desktop browser. There’s no server, account, or installation. Use fictional data in this preview.</p>
+</style><main><small class="kicker">Recordline / Offline edition</small><h1>Try it on your device.</h1>
+<p>Open one of these tools in a desktop browser. There’s no server, account, or installation. Use fictional data for practice.</p>
 <ul>
 <li><a href="guided.html">Start with the guided project</a><p>Try a small Spanish support-ticket classifier. This is not a language model.</p></li>
 <li><a href="prepare.html#app">Prepare a dataset</a><p>Review and export training examples from messy files.</p></li>

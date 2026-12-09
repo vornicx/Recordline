@@ -93,11 +93,31 @@
 .hl-teamprice{display:flex;align-items:flex-end;gap:9px;flex-wrap:wrap;margin:0 0 12px;color:#0b3fa8}
 .hl-teamprice strong{font:700 clamp(2rem,4vw,3.5rem)/1 ui-monospace,monospace;letter-spacing:-.085em}
 .hl-teamprice span{font:650 .7rem/1.1 ui-monospace,monospace;padding-bottom:.3rem}
-.rl-pilot-brief{display:grid;grid-template-columns:1fr 1fr;gap:1px;border:1px solid #afbfdb;background:#afbfdb}
-.rl-pilot-brief article{min-width:0;background:#f7f9ff;padding:clamp(14px,4vw,42px)}
-.rl-pilot-brief article h2{line-height:1.1}.rl-pilot-brief article p{max-width:48ch}
-@media(max-width:680px){.hl-teamrow,.rl-pilot-brief{grid-template-columns:1fr}.hl-teamrow>div+div{border-left:0;border-top:1px solid #aebfe2;padding:14px 0 0}}
 
-.rl-pilot-steps{padding-left:1.25rem}.rl-pilot-steps li{margin:.5rem 0}.rl-pilot-steps code{overflow-wrap:anywhere}
-.rl-pilot-brief .rl-pilot-contact{font-size:.875rem;overflow-wrap:anywhere;margin-top:.85rem}
-.rl-pilot-brief .rl-pilot-alt{display:inline-block;font-size:.875rem;margin-top:.4rem}
+@media(max-width:680px){.hl-teamrow{grid-template-columns:1fr}.hl-teamrow>div+div{border-left:0;border-top:1px solid #aebfe2;padding:14px 0 0}}
+.rl-pilot-cover{background:#e8efff;border-bottom:1px solid #a8bbdf;padding:clamp(34px,6.6vw,102px) 0}
+.rl-pilot-hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr);gap:clamp(24px,6vw,85px);align-items:center}
+#landing-view .rl-pilot-lead h1{font-size:clamp(2.35rem,5.2vw,5.25rem);line-height:1.02;letter-spacing:-.065em;margin:.22em 0 .30em;max-width:none}
+.rl-pilot-lead h1 em{font-style:normal;color:#0b3fa8}
+.rl-pilot-lead>p:not(.co-label){max-width:47ch}.rl-pilot-actions{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;margin-top:1.35rem}
+#landing-view .rl-pilot-lead .rl-pilot-mail{font-size:.875rem;overflow-wrap:anywhere;margin:.85rem 0 0}
+.rl-pilot-ledger{min-width:0;margin:0;padding:clamp(16px,3vw,32px);background:#102e71;color:#f0f5ff;border:1px solid #0a235c;box-shadow:8px 8px 0 #b9c9e8}
+.rl-pilot-ledger figcaption,.rl-pilot-ledger footer{display:flex;justify-content:space-between;align-items:center;gap:8px;letter-spacing:.1em;font:650 .7rem/1.35 ui-monospace,monospace}
+.rl-pilot-ledger figcaption{color:#bfd2fc;padding-bottom:.85rem;border-bottom:1px solid #7595d2}
+.rl-pilot-ledger footer{color:#bfd2fc;border-top:1px solid #7595d2;padding-top:.7rem}
+.rl-pilot-ledger footer strong{font:650 1.65rem/1 ui-monospace,monospace;color:#fff}
+.rl-pilot-trace>div{display:grid;grid-template-columns:30px minmax(0,1fr) minmax(0,.85fr);gap:8px;align-items:center;padding:clamp(11px,3vw,21px) 0}
+.rl-pilot-trace>div+div{border-top:1px dotted #6389d3}.rl-pilot-trace b{font-size:clamp(.98rem,2.4vw,1.45rem)}
+.rl-pilot-trace i,.rl-pilot-trace span{font:650 clamp(.66rem,1.3vw,.78rem)/1.25 ui-monospace,monospace;overflow-wrap:anywhere}
+.rl-pilot-trace i{background:#bdd3ff;color:#12294f;width:26px;height:26px;display:grid;place-items:center}
+.rl-pilot-trace span{text-align:right;color:#c5d6ff}
+.rl-pilot-run{padding:clamp(29px,5vw,70px) 0}
+.rl-pilot-runhead,.rl-pilot-tail{display:flex;justify-content:space-between;gap:12px 20px;align-items:end;flex-wrap:wrap}
+#landing-view .rl-pilot-runhead h2{margin:.2em 0 0;letter-spacing:-.055em;font-size:clamp(1.7rem,4vw,3rem)}
+.rl-pilot-runhead p{margin:0}
+.rl-pilot-runsteps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid #afbfdb;margin:1.2rem 0;background:#f9fbff}
+.rl-pilot-runsteps li{padding:clamp(14px,2.4vw,32px);min-width:0}.rl-pilot-runsteps li+li{border-left:1px solid #afbfdb}
+.rl-pilot-runsteps span{font:650 .8rem/1 ui-monospace,monospace;color:#0B3FA8}#landing-view .rl-pilot-runsteps h3{margin:.4rem 0}
+.rl-pilot-runsteps p{margin:0}.rl-pilot-runsteps code{overflow-wrap:anywhere}
+.rl-pilot-tail{font-size:.875rem}
+@media(max-width:720px){.rl-pilot-hero,.rl-pilot-runsteps{grid-template-columns:1fr}.rl-pilot-runsteps li+li{border-left:0;border-top:1px solid #afbfdb}#landing-view .rl-pilot-lead h1{max-width:16ch}.rl-pilot-ledger{max-width:500px}}
