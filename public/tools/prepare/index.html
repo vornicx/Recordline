@@ -5,7 +5,8 @@
 @media(max-width:680px){#workbench .frame{width:calc(100% - 28px)}#workbench .barin{min-height:55px}#workbench .session{gap:7px}#workbench .panel{padding:17px 14px;margin-top:12px}#workbench .intro{padding:25px 0 14px;align-items:start}#workbench .intro h1{font-size:2.55rem}#workbench .steps button{display:block;font-size:.79rem;padding:9px 5px}#workbench .steps .num{display:block;margin-bottom:2px}#workbench .steps .count{display:none}#workbench .drop{padding:22px 12px}#workbench .diff,#workbench .reviewcols{grid-template-columns:1fr}#workbench .files-table td,#workbench .files-table th{padding:9px 3px;font-size:.75rem}#workbench .files-table th:last-child{width:15%}#workbench .meta{align-items:flex-start}#workbench .diff pre{max-height:210px}#workbench .rail.end{align-items:flex-start}#workbench .rail .button{padding-inline:10px}}
 #workbench .bar{background:#f7f6f1}#workbench .panel[data-mode=guided][data-has-files=false] .files-table,#workbench .panel[data-mode=guided][data-has-files=false] .meta{display:none}#workbench .r-mode{font-size:.77rem;min-height:44px;padding-inline:9px;white-space:nowrap}#workbench .r-start{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}#workbench .r-start article{display:flex;flex-direction:column;align-items:flex-start;border:1px solid var(--line);padding:13px;gap:7px;min-width:0}#workbench .r-start article .button{margin-top:auto}#workbench .r-start article h3{margin:0}#workbench .r-start article p:nth-of-type(2){font-size:.94rem}#workbench .r-human{border:1px solid var(--line);margin-block:14px;background:#fff}#workbench .r-human header{display:flex;justify-content:space-between;gap:10px;padding:8px 11px;background:var(--ice);color:var(--blue)}#workbench .r-human dl{margin:0;padding:0 12px}#workbench .r-human dl div{border-top:1px solid var(--line);padding:9px 0}#workbench .r-human dt{font-weight:bold}#workbench .r-human dd{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:170px;overflow:auto}#workbench .r-technical{padding:4px 12px;font-size:.86rem}#workbench .r-technical summary{min-height:42px;padding:10px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}#workbench .r-technical pre{max-height:210px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}#workbench .notice .r-technical{padding-left:0}
 @media(max-width:680px){#workbench .panel[data-mode=guided] .drop{display:none}#workbench .r-start{grid-template-columns:1fr}#workbench .r-start article{display:grid;grid-template-columns:30px 1fr;gap:5px 8px}#workbench .r-start article p:nth-of-type(2),#workbench .r-start article .button{grid-column:2}#workbench .r-start article .button{justify-self:start}#workbench .r-mode{font-size:.70rem}#workbench .bar .local{display:none}#workbench .session button#rl-reset{font-size:.62rem}#workbench .steps button{font-size:.74rem}}
-#workbench .r-start{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+#workbench .r-start{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+@media(max-width:620px){#workbench .r-start{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #workbench .r-start button{min-height:48px;line-height:1.2;padding:.45rem .55rem}
 #workbench .panel[data-mode=guided] .drop{padding:10px 12px;min-height:0}
 #workbench .panel[data-mode=guided] .drop h3,#workbench .panel[data-mode=guided] .drop p{margin:3px 0}
@@ -112,9 +113,10 @@ TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorr
    <div><label for="rl-source-ref">Source reference</label><input id="rl-source-ref" maxlength="260" placeholder="E.g. FAQ v1, section 3"></div>
   </div>
   <div id="rl-license-row" hidden><label for="rl-license">License / use conditions</label><input id="rl-license" maxlength="260" placeholder="E.g. CC BY 4.0, attribution required"></div>
-  <label for="rl-collect-mode">Add examples as</label><select id="rl-collect-mode"><option value="single">One question and answer</option><option value="bulk">Paste Q:/A: pairs</option></select>
+  <label for="rl-collect-mode">Add examples as</label><select id="rl-collect-mode"><option value="single">One question and answer</option><option value="bulk">Paste Q:/A: pairs</option><option value="raw">Paste unformatted text</option></select>
   <div id="rl-collect-single"><label for="rl-collect-evidence">Source excerpt (optional)</label><textarea id="rl-collect-evidence" rows="3" maxlength="4000" aria-describedby="rl-evidence-help" placeholder="Paste only the part of the FAQ or procedure that supports your answer."></textarea><p class="rl-modal-meta" id="rl-evidence-help">Review this excerpt later under Show original record. It is included only in your private saved project, not the training file or the audit log. Remove personal data before pasting.</p><label for="rl-collect-user">Question or instruction</label><textarea id="rl-collect-user" rows="2" placeholder="What would the user ask?"></textarea><label for="rl-collect-assistant">Ideal answer</label><textarea id="rl-collect-assistant" rows="3" placeholder="What should the model say or do?"></textarea></div>
   <div id="rl-collect-bulk-view" hidden><label for="rl-collect-bulk">Question and answer pairs</label><textarea id="rl-collect-bulk" rows="7" placeholder="Q: How do I return a charger?&#10;A: Open your order and select Return.&#10;&#10;Q: Can I return a damaged cable?&#10;A: Contact support with the order reference."></textarea><p class="rl-modal-meta">One Q: then one A: per pair. Multiline text is accepted.</p></div>
+  <div id="rl-collect-raw-view" hidden><label for="rl-collect-raw">Source text</label><textarea id="rl-collect-raw" rows="8" aria-describedby="rl-raw-help" placeholder="Paste an FAQ, question-and-answer text or notes."></textarea><p class="rl-modal-meta" id="rl-raw-help">Clear pairs become drafts. Notes stay as source excerpts until you write both messages. Nothing from this paste is exported without review.</p></div>
   <label class="rl-rights"><input type="checkbox" id="rl-source-rights"> I checked that I can use these examples for this purpose.</label>
   <p id="rl-collect-alert" role="alert"></p>
   <div class="rl-modal-actions"><button type="button" id="rl-collect-cancel">Close</button><button type="button" id="rl-collect-submit">Add to workspace</button></div>
@@ -840,13 +842,15 @@ const guided=()=>state.view==='guided';
 function starts(){
  if(!guided())return '';
  return '<div class="r-start" aria-label="Ways to start">'+[
- ['Choose files','choose','primary'],['Add examples','collect',''],['Try an example','demo','']
+ ['Choose files','choose','primary'],['Paste raw text','collect-raw',''],['Add examples','collect',''],['Try an example','demo','']
  ].map(([label,action,style])=>btn(label,action,style,state.busy)).join('')+'</div>';
 }
 function plainIssue(r){
  const issues=r.flags??[r.flag];
  let lead='';
  if(issues.some(s=>s.startsWith('Previous edit not restored:')))lead='A saved edit still had an unresolved number or unreadable text. Review the original and apply a corrected edit, or leave this record out.';
+ else if(r.issue==='Unstructured text needs a question and answer')lead='This is source material, not a training pair yet. Open the original, then write a question and answer or leave it out.';
+ else if(r.issue==='Pasted pair needs review')lead='This pair was extracted from your paste. Check it against the original before keeping it.';
  else if(/^Complex email needs explicit review/.test(r.issue??''))lead='This email contains replies that cannot be paired safely. Open the original, then write both messages or leave it out.';
  else if(r.requiresRepair)lead=/^Chat contains tool calls/.test(r.issue??'')?'This export only supports plain text pairs. Write a standalone question and answer that do not depend on a tool, or leave this example out.':'Part of this row ended up in the wrong field. Check the original and write the correct reply, or leave this record out.';
  else if(issues.some(s=>/quoted reply|in-reply-to/i.test(s)))lead='These messages may be a request and its reply. Check who is asking and who is answering before using the pair.';
@@ -867,7 +871,7 @@ const rows=state.files.map(f=>'<tr><td><strong class="mono">'+x(f.name)+'</stron
 return (guided()?header('01 / Add data','Import files',''):header('01 / Input','Import files','Choose source files. Recordline detects the format and encoding on this device.'))+starts()
  +'<div class="drop" id="rl-drop"><h3>'+ (guided()?'Or drop files here':'Drop your files here') +'</h3>'+(!guided()?btn(state.busy?'Reading files…':'Choose files','choose','primary',state.busy):'')+'<p class="mono muted">CSV · TSV · JSON · JSONL · TXT · EML · MBOX</p><p class="mono muted">10 MB per file · no uploads</p></div>'
  +'<aside class="rl-data-note" id="rl-import-privacy" aria-label="File privacy"><strong>Processed in your browser</strong><span>Nothing is uploaded. For this pilot, use sample or other fictional records.</span></aside>'
- +(!guided()?'<div class="r-collect-callout"><div><strong>No file yet?</strong><p class="muted">Find a source, write examples or paste question-and-answer pairs.</p></div>'+btn('Build a dataset','collect')+'</div>':'')
+ +(!guided()?'<div class="r-collect-callout"><div><strong>No file yet?</strong><p class="muted">Find a source, write examples or paste question-and-answer pairs.</p></div>'+btn('Paste raw text','collect-raw')+btn('Build a dataset','collect')+'</div>':'')
  +'<div class="meta"><span class="mono">DETECTED FILES / '+number(state.files.length)+'</span>'+(!guided()?btn('Load example','demo','subtle',state.busy):'')+'</div>'
  +'<table class="files-table"><thead><tr><th>File</th><th>Format</th><th>Encoding</th><th>Rows</th></tr></thead><tbody>'+(rows||'<tr><td colspan="4" style="text-align:left" class="muted">No files imported yet.</td></tr>')+'</tbody></table>'
  +'<div class="rail end"><span class="mono muted">'+number(state.records.length)+' records found</span>'+btn(guided()?'Continue to check results':'Organize records →','to-1','primary',!state.records.length||state.busy)+'</div>'
@@ -1033,22 +1037,64 @@ function parseCollected(text){
  if(rows.length>500)throw new Error('Add at most 500 pairs per batch.');
  return rows;
 }
+function parseLooseMaterial(input){
+ const text=String(input).replace(/\r\n?/g,'\n').trim();
+ if(!text)throw new Error('Paste some source text first.');
+ const parts=text.split(/\n[ \t]*\n+/).filter(p=>p.trim());
+ const max=1000;
+ if(parts.length>max)throw new Error('Use up to 1,000 text blocks per paste. Split this into multiple batches.');
+ const head=b=>b.split('\n')[0].trim();
+ const heading=/^#{1,6}\s+/;
+ const role=/^(?:Q|P|Question|Pregunta|User|A|R|Answer|Respuesta|Assistant)\s*:/i;
+ const question=b=>{
+  const line=head(b).replace(heading,'');
+  if(role.test(line)||line.length>500||!/[?？]$/.test(line)||/^(?:>|[-*+]\s|```)/.test(line))return '';
+  return line;
+ };
+ const review='Pasted pair needs review',missing='Unstructured text needs a question and answer';
+ const rows=[];
+ for(let i=0;i<parts.length;i++){
+  const block=parts[i], first=head(block), q=question(block);
+  const known=role.test(first)?engine.parse('paste.txt',new TextEncoder().encode(block)).records:[];
+  if(known.length===1&&!known[0].issue&&known[0].user.trim()&&known[0].assistant.trim()){
+   rows.push({raw:block,user:known[0].user,assistant:known[0].assistant,issue:review}); continue;
+  }
+  if(q){
+   const lines=block.split('\n').slice(1);
+   // No implicit joining across another question, role, heading or quote.
+   if(lines.some(l=>role.test(l.trim())||heading.test(l.trim())||question(l)||/^\s*(?:>|```)/.test(l))){
+    rows.push({raw:block,user:'',assistant:'',issue:missing});continue;
+   }
+   let raw=block,a=lines.join('\n').trim();
+   if(!a&&i+1<parts.length){
+    const next=parts[i+1];
+    if(!next.split('\n').some(l=>role.test(l.trim())||heading.test(l.trim())||question(l)||/^\s*(?:>|```)/.test(l))){
+     a=next.trim();raw=block+'\n\n'+next;i++;
+    }
+   }
+   rows.push({raw,user:q,assistant:a,issue:a?review:missing});continue;
+  }
+  rows.push({raw:block,user:'',assistant:'',issue:missing});
+ }
+ return rows;
+}
 function collect(){
  const box=$('rl-collect'), type=$('rl-source-kind'), mode=$('rl-collect-mode'), alert=$('rl-collect-alert');
  const refresh=()=>{
   $('rl-license-row').hidden=type.value!=='licensed';
-  $('rl-collect-single').hidden=mode.value==='bulk';$('rl-collect-bulk-view').hidden=mode.value!=='bulk';
+  $('rl-collect-single').hidden=mode.value!=='single';$('rl-collect-bulk-view').hidden=mode.value!=='bulk';
+  $('rl-collect-raw-view').hidden=mode.value!=='raw';
  };
  type.addEventListener('change',refresh);mode.addEventListener('change',refresh);
  const sampleRef='Fictional poster shop FAQ · Receipts';
- const sampleFields=['rl-source-ref','rl-license','rl-collect-evidence','rl-collect-user','rl-collect-assistant','rl-collect-bulk'];
+ const sampleFields=['rl-source-ref','rl-license','rl-collect-evidence','rl-collect-user','rl-collect-assistant','rl-collect-bulk','rl-collect-raw'];
  $('rl-collect-faq').addEventListener('click',()=>{
    if((sampleFields.some(id=>$(id).value.trim())||type.value||$('rl-source-rights').checked)
       &&!confirm('Replace the current form with the fictional FAQ example? Your workspace will not change.'))return;
    type.value='synthetic';mode.value='single';
    $('rl-source-ref').value=sampleRef;
    $('rl-license').value='';
-   $('rl-collect-bulk').value='';
+   $('rl-collect-bulk').value='';$('rl-collect-raw').value='';
    $('rl-collect-evidence').value='Fictional policy: Receipts are available from the order history. Select the matching order and choose Download receipt.';
    $('rl-collect-user').value='Where can I download the receipt for my poster?';
    $('rl-collect-assistant').value='Open your order history, select the poster order, and choose Download receipt.';
@@ -1065,22 +1111,23 @@ function collect(){
    if(!sourceKinds.includes(kind)||!ref)throw new Error('Choose a source type and add a reference.');
    if(kind==='licensed'&&!license)throw new Error('Add the license and any use conditions.');
    if(!$('rl-source-rights').checked)throw new Error('Confirm that you can use these examples for this purpose.');
-   const user=$('rl-collect-user').value.trim(),assistant=$('rl-collect-assistant').value.trim(),bulk=$('rl-collect-bulk').value;
-   if([user,assistant,bulk].some(t=>t.length>250000))throw new Error('This input is too large. Split it into smaller batches.');
+   const user=$('rl-collect-user').value.trim(),assistant=$('rl-collect-assistant').value.trim(),bulk=$('rl-collect-bulk').value,rawText=$('rl-collect-raw').value;
+   if([user,assistant,bulk,rawText].some(t=>t.length>250000))throw new Error('This input is too large. Split it into smaller batches.');
    const evidence=mode.value==='single'?$('rl-collect-evidence').value.trim().slice(0,4000):'';
-   const rows=mode.value==='bulk'?parseCollected(bulk):[{user,assistant}];
-   if(rows.some(r=>!r.user.trim()||!r.assistant.trim()))throw new Error('Write both a question and an ideal answer.');
-   const id=++state.serial, name='Collected examples · '+id;
+   const isRaw=mode.value==='raw';
+   const rows=isRaw?parseLooseMaterial(rawText):mode.value==='bulk'?parseCollected(bulk):[{user,assistant}];
+   if(!isRaw&&rows.some(r=>!r.user.trim()||!r.assistant.trim()))throw new Error('Write both a question and an ideal answer.');
+   const id=++state.serial, name=(isRaw?'Pasted text':'Collected examples')+' · '+id;
    const provenance=sourceMeta({kind,ref,license:kind==='licensed'?license:'',declared:true});
-   const records=rows.map((r,i)=>({...r,raw:(evidence?'SOURCE EXCERPT (review only)\n'+evidence+'\n\n':'')+'Q: '+r.user+'\nA: '+r.assistant,source:name+' / '+(i+1),provenance}));
-   state.files.push({id,name,format:'Manual',encoding:'UTF-8',records});rebuild();
-   $('rl-collect-evidence').value='';$('rl-collect-user').value='';$('rl-collect-assistant').value='';$('rl-collect-bulk').value='';$('rl-source-rights').checked=false;alert.textContent='';
+   const records=rows.map((r,i)=>({...r,raw:r.raw??((evidence?'SOURCE EXCERPT (review only)\n'+evidence+'\n\n':'')+'Q: '+r.user+'\nA: '+r.assistant),source:name+' / '+(i+1),provenance}));
+   state.files.push({id,name,format:isRaw?'Pasted text':'Manual',encoding:'UTF-8',records});rebuild();
+   $('rl-collect-evidence').value='';$('rl-collect-user').value='';$('rl-collect-assistant').value='';$('rl-collect-bulk').value='';$('rl-collect-raw').value='';$('rl-source-rights').checked=false;alert.textContent='';
    if(kind==='synthetic'&&ref===sampleRef){type.value='';$('rl-source-ref').value='';}
    $('rl-faq-preview').textContent='';
    box.close();state.index=Math.max(0,state.records.length-records.length);to(1);speak(records.length+' collected examples added.');
   }catch(e){alert.textContent=e.message||'Could not add examples.';}
  });
- return ()=>{refresh();alert.textContent='';if(!box.open)box.showModal();};
+ return preferred=>{if(preferred)mode.value=preferred;refresh();alert.textContent='';if(!box.open)box.showModal();if(preferred==='raw')$('rl-collect-raw').focus();};
 }
 const openCollector=collect();
 
@@ -1421,7 +1468,8 @@ const a=button.dataset.action;
 if(!a)return;
 if(a==='choose')picker.click();
 else if(a==='demo')loadDemo();
-else if(a==='collect')openCollector();
+else if(a==='collect')openCollector('single');
+else if(a==='collect-raw')openCollector('raw');
 else if(a==='mapping')openMapper(Number(button.dataset.file));
 else if(a==='reopen')reopen(button.dataset.row);
 else if(a==='open-project')restore.click();

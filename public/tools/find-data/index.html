@@ -3,7 +3,7 @@
 <style>
 :root{color:#111b2d;background:#f7f6f1;font:16px/1.5 system-ui,sans-serif;--blue:#0b3fa8;--rule:#a2b3cd;--quiet:#445571}*{box-sizing:border-box}body{margin:0}header{border-bottom:1px solid var(--rule);padding:.8rem 0}main{padding:clamp(2rem,7vw,5rem) 0}.wrap{max-width:980px;width:calc(100% - 36px);margin:auto}a{color:var(--blue)}header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px}.mono{font:.76rem ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em}h1{font-size:clamp(2.6rem,8vw,5.6rem);line-height:.95;letter-spacing:-.08em;margin:.4rem 0 1rem}h2{font-size:1.55rem;letter-spacing:-.05em}h3{font-size:1.1rem;margin:0;overflow-wrap:anywhere}p{margin:.5rem 0 .9rem}.lead{max-width:58ch}.muted{color:var(--quiet)}form{background:#fff;border:1px solid var(--rule);padding:clamp(.85rem,3vw,1.35rem)}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem}.span{grid-column:1/-1}.rail{display:flex;gap:.45rem 1rem;flex-wrap:wrap;align-items:center;margin-top:.7rem}label{display:block;font-weight:650}input,select{width:100%;margin-top:.2rem;border:1px solid var(--rule);background:#fff;font:inherit;color:inherit;padding:.45rem;min-height:44px}button{border:1px solid var(--blue);background:var(--blue);color:#fff;font:inherit;font-weight:700;min-height:44px;padding:.55rem .85rem;cursor:pointer}button:disabled{opacity:.55}.results{list-style:none;padding:0}.results li{border-top:1px solid var(--rule);padding:1rem 0}.results a{display:inline-flex;align-items:center;min-height:44px}.note{border-left:3px solid #9a5a18;background:#fff2dc;padding:.65rem .8rem}.step{margin-top:1.5rem;padding-top:.5rem;border-top:1px solid var(--rule)}:focus-visible{outline:2px solid var(--blue);outline-offset:3px}@media(max-width:600px){.grid{grid-template-columns:1fr}}
 .goal-picker{margin:1.75rem 0 1.15rem;border-top:1px solid #9dafc8;padding:1rem 0 .1rem}.goal-picker h2{margin:.25rem 0}.goal-picker .quiet{color:#0b3fa8;background:#fff}.goal-picker .quiet:hover,.goal-picker .quiet:focus-visible{background:#eaf1ff}.goal-picker .mono{margin:0}.goal-picker #goal-note{border-left:3px solid #0b3fa8;padding:.35rem .65rem}
-.record-link{margin:.8rem 0 0}.record-link summary{cursor:pointer;min-height:44px;padding:.62rem .15rem;color:var(--blue);font-weight:680}.record-link form{margin-top:.25rem}.record-link #record-link-status{color:#8e4214}
+.record-link{margin:.8rem 0 0}.record-link summary{cursor:pointer;min-height:44px;padding:.62rem .15rem;color:var(--blue);font-weight:680}.record-link form{margin-top:.25rem}.record-link #record-link-status,.record-link #hf-link-status{color:#8e4214}#hf-link-reference{overflow-wrap:anywhere}
 </style></head><body>
 <header><div class="wrap"><a href="/">Recordline</a><a href="/tools/">Tools →</a></div></header>
 <main class="wrap"><p class="mono">00 / Source discovery</p><h1>Find a dataset.</h1><p class="lead">Search Hugging Face for dataset cards or Zenodo for research datasets. Review the source and check its terms before using any files.</p>
@@ -24,6 +24,11 @@
 <form id="record-link-form"><label for="record-url">Public Zenodo record link</label><input id="record-url" type="text" inputmode="url" autocomplete="off" spellcheck="false" maxlength="160" placeholder="https://zenodo.org/records/123456" aria-describedby="record-link-help record-link-status" required>
 <p class="muted" id="record-link-help">Adds the reference only. Review the license and choose your file in Project Sources.</p>
 <div class="rail"><button type="submit">Use this reference</button></div><p id="record-link-status" role="status" hidden></p></form></details>
+<details class="record-link" id="known-hf"><summary>Already have a Hugging Face dataset link?</summary>
+<form id="hf-link-form"><label for="hf-url">Public Hugging Face dataset link</label><input id="hf-url" type="text" inputmode="url" autocomplete="off" spellcheck="false" maxlength="240" placeholder="https://huggingface.co/datasets/owner/name" aria-describedby="hf-link-help hf-link-status" required>
+<p class="muted" id="hf-link-help">Paste a dataset card link or a link pinned to a commit. No files are fetched. Check the card and confirm permission yourself before adding files.</p>
+<div class="rail"><button type="submit">Review dataset link</button></div><p id="hf-link-status" role="status" hidden></p>
+<div id="hf-link-review" hidden><p id="hf-link-reference" class="muted"></p><div class="rail"><a id="hf-link-card" target="_blank" rel="noopener noreferrer">Read dataset card ↗</a><a id="hf-link-source">Continue to Project Sources →</a></div></div></form></details>
 <section class="step" aria-labelledby="results-title"><h2 id="results-title">Dataset candidates</h2><p id="status" role="status">Search to see results. No request has been sent yet.</p><a href="#candidate-shortlist">View shortlist ↓</a><ol class="results" id="results"></ol></section>
 <section class="step" id="candidate-shortlist" aria-labelledby="shortlist-title"><p class="mono">LOCAL SHORTLIST</p><h2 id="shortlist-title" tabindex="-1">Shortlisted datasets</h2><p class="muted">Keep up to 20 public dataset references for comparison in this browser. A saved reference is not an approved source. No dataset rows, search terms or files are stored here.</p><p id="shortlist-status" role="status"></p><ol class="results" id="shortlist"></ol></section>
 <section class="step" id="routing-starter" aria-labelledby="starter-title"><p class="mono">STARTER / SPANISH TEXT ROUTING</p><h2 id="starter-title">Get a small, ready-to-review dataset.</h2><p>Use fictional e-commerce tickets to test which queue a message belongs in. This starter is for routing, not writing support replies or measuring production quality.</p><p>Source: <a href="https://huggingface.co/datasets/neurocheckout-ai/synthetic-ecommerce-support-intents/blob/9348de8280f3dc75537cdd1e9fb61e23a6efec0a/README.md" target="_blank" rel="noopener noreferrer">NeuroCheckout’s synthetic support dataset, pinned card</a>. The author declares <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Keep attribution if reusing the files.</p><label><input id="starter-rights" type="checkbox" style="width:auto;min-height:auto"> I checked the terms and can use this sample for my task.</label><div class="rail"><button id="starter-load" type="button">Prepare the sample</button></div><p id="starter-status" role="status">No sample has been downloaded.</p><div id="starter-downloads" hidden><div class="rail"><button id="starter-train" type="button">Training JSONL</button><button id="starter-test" type="button">Evaluation JSONL</button><button id="starter-credit" type="button">Attribution and source record</button><button id="starter-handoff" type="button">Download project handoff</button></div><p>The publisher’s train and test splits stay separate. Review each before using it. <a id="starter-next" href="/tools/sources/">Record this source in Project Sources</a>.</p></div></section>
@@ -50,6 +55,31 @@ $('record-link-form').addEventListener('submit',event=>{
   recordInput.focus();return;
  }
  window.location.assign('/tools/sources/#zenodo='+match[1]);
+});
+
+const hfInput=$('hf-url'),hfLinkStatus=$('hf-link-status'),hfLinkReview=$('hf-link-review');
+function clearHfLink(){
+ hfInput.removeAttribute('aria-invalid');hfLinkStatus.hidden=true;hfLinkStatus.textContent='';
+ hfLinkReview.hidden=true;$('hf-link-card').removeAttribute('href');$('hf-link-source').removeAttribute('href');$('hf-link-reference').textContent='';
+}
+hfInput.addEventListener('input',clearHfLink);
+$('hf-link-form').addEventListener('submit',event=>{
+ event.preventDefault();
+ clearHfLink();
+ const parts=/^https:\/\/huggingface\.co\/datasets\/([A-Za-z0-9][A-Za-z0-9_.-]{0,95}(?:\/[A-Za-z0-9][A-Za-z0-9_.-]{0,95})?)(?:\/tree\/([A-Fa-f0-9]{40}|main))?\/?$/u.exec(hfInput.value.trim());
+ const id=parts?.[1]||'', rev=parts?.[2]==='main'?'':parts?.[2]?.toLowerCase()||'';
+ const ref=hf+'/datasets/'+id+(rev?'/tree/'+rev:'');
+ if(!datasetId.test(id)||(rev&&!pin.test(rev))||ref.length>220){
+  hfInput.setAttribute('aria-invalid','true');hfLinkStatus.hidden=false;
+  hfLinkStatus.textContent='Paste a Hugging Face dataset card or its pinned commit link. Do not include file paths, query parameters or fragments.';
+  hfInput.focus();return;
+ }
+ $('hf-link-card').href=rev?hf+'/datasets/'+id+'/blob/'+rev+'/README.md':ref;
+ const next=new URLSearchParams({hf:id});if(rev)next.set('rev',rev);
+ $('hf-link-source').href='/tools/sources/#'+next.toString();
+ $('hf-link-reference').textContent=id+' · '+(rev?'Pinned commit '+rev:'No fixed revision')+' · License and permission not verified.';
+ hfLinkReview.hidden=false;
+ $('hf-link-card').focus();
 });
 
 let pending=null,run=0;
