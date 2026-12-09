@@ -475,8 +475,8 @@ TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorr
  </div>
  <div class="rl-index-filters"><label>Search<input id="rl-index-query" type="search" placeholder="Question or source" maxlength="160" autocomplete="off"></label><label>Status<select id="rl-index-filter"><option value="all">All records</option><option value="pending">Needs review</option><option value="reviewed">Reviewed</option><option value="excluded">Excluded</option><option value="clear">No alert</option></select></label><label>Category<select id="rl-index-category"></select></label><label hidden>Reason<select id="rl-index-review-reason"><option value="all">All reasons</option><option value="missing">Missing a message</option><option value="pasted">Extracted from text</option><option value="other">Other flags</option></select></label></div>
  <div class="rl-index-pages"><p id="rl-index-total" role="status"></p><div><button type="button" id="rl-index-prev" aria-label="Previous">←</button><button type="button" id="rl-index-next" aria-label="Next">→</button></div></div>
- <div class="rl-batch" id="rl-index-batch"><button type="button" id="rl-index-select" aria-pressed="false">Select records</button><button type="button" id="rl-index-apply" hidden disabled>Set category · 0</button></div>
- <p class="rl-index-list-id" id="rl-index-batch-help" hidden>Select uncategorized records on this page.</p>
+ <div class="rl-batch" id="rl-index-batch"><button type="button" id="rl-index-select" aria-pressed="false">Select records</button><button type="button" id="rl-index-select-page" hidden disabled>Select this page</button><button type="button" id="rl-index-apply" hidden disabled>Set category · 0</button></div>
+ <p class="rl-index-list-id" id="rl-index-batch-help" hidden>Select uncategorized records across pages. Changing a filter clears the selection.</p>
  <ol id="rl-index-list"></ol>
 </dialog>
 <dialog id="rl-category" aria-labelledby="rl-category-title">
@@ -1978,15 +1978,17 @@ render(true);speak(manual?'Manual decision saved.':remaining(counts().pending)+'
 }
 const recordIndex=$('rl-index');
  $('rl-index-close').addEventListener('click',()=>recordIndex.close());
-let indexPage=0, selecting=false, reviewIndex=false;
+let indexPage=0, selecting=false, reviewIndex=false, pageKeys=[];
 const selectedKeys=new Set();
 function updateBatchBar(){
- const toggle=$('rl-index-select'),apply=$('rl-index-apply');
+ const toggle=$('rl-index-select'),apply=$('rl-index-apply'),pageToggle=$('rl-index-select-page');
  toggle.setAttribute('aria-pressed',String(selecting));
  toggle.textContent=selecting?'Cancel selection':'Select records';
  apply.hidden=!selecting;apply.disabled=!selectedKeys.size;
  apply.textContent='Set category · '+number(selectedKeys.size);
  $('rl-index-batch-help').hidden=!selecting;
+ pageToggle.hidden=!selecting;pageToggle.disabled=!pageKeys.length;
+ pageToggle.textContent=pageKeys.length&&pageKeys.every(key=>selectedKeys.has(key))?'Deselect this page':'Select this page';
 }
 function refreshCategoryOptions(){
  const filter=$('rl-index-category'),prior=filter.value;
@@ -2080,6 +2082,7 @@ function renderRecordIndex(){
   tile.setAttribute('aria-pressed',String(key===category||(key==='grouped'&&category.startsWith('c:'))));
   tile.querySelector('strong').textContent=number(totals[key]);
  }
+ pageKeys=rows.filter(({r})=>!r.category).map(({r})=>r._key);
  const first=indexPage*indexPageSize;
  $('rl-index-total').textContent=count?number(first+1)+'–'+number(first+rows.length)+' of '+number(count):'No matching records';
  $('rl-index-prev').disabled=indexPage===0;
@@ -2109,9 +2112,15 @@ $('rl-index-category').addEventListener('change',resetIndexSearch);
 for(const tile of recordIndex.querySelectorAll('[data-category-view]'))tile.addEventListener('click',()=>{
  $('rl-index-category').value=tile.dataset.categoryView;resetIndexSearch();
 });
-$('rl-index-prev').addEventListener('click',()=>{indexPage--;selectedKeys.clear();renderRecordIndex();if($('rl-index-prev').disabled)$('rl-index-next').focus();});
-$('rl-index-next').addEventListener('click',()=>{indexPage++;selectedKeys.clear();renderRecordIndex();if($('rl-index-next').disabled)$('rl-index-prev').focus();});
+$('rl-index-prev').addEventListener('click',()=>{indexPage--;renderRecordIndex();if($('rl-index-prev').disabled)$('rl-index-next').focus();});
+$('rl-index-next').addEventListener('click',()=>{indexPage++;renderRecordIndex();if($('rl-index-next').disabled)$('rl-index-prev').focus();});
 $('rl-index-select').addEventListener('click',()=>{selecting=!selecting;selectedKeys.clear();renderRecordIndex();});
+$('rl-index-select-page').addEventListener('click',()=>{
+ if(!selecting||!pageKeys.length)return;
+ const remove=pageKeys.every(key=>selectedKeys.has(key));
+ for(const key of pageKeys){if(remove)selectedKeys.delete(key);else selectedKeys.add(key);}
+ renderRecordIndex();
+});
 $('rl-index-apply').addEventListener('click',()=>{
  if(!selecting||!selectedKeys.size)return;
  batchKeys=[...selectedKeys];$('rl-category-title').textContent='Group '+number(batchKeys.length)+' selected records';
