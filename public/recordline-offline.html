@@ -124,7 +124,12 @@ TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorr
 </style>
 
 <dialog id="rl-index" aria-labelledby="rl-index-title">
- <div class="rl-index-head"><div><p>02 / ORGANIZE</p><h2 id="rl-index-title">Find a record</h2></div><button type="button" id="rl-index-close" aria-label="Close record list">Close</button></div>
+ <div class="rl-index-head"><div><p>02 / ORGANIZE</p><h2 id="rl-index-title">Record library</h2></div><button type="button" id="rl-index-close" aria-label="Close record list">Close</button></div>
+ <div class="rl-index-shelf" role="group" aria-label="Filter by classification">
+   <button type="button" data-category-view="all" aria-pressed="true"><span>All records</span><strong>0</strong></button>
+   <button type="button" data-category-view="untagged" aria-pressed="false"><span>Uncategorized</span><strong>0</strong></button>
+   <button type="button" data-category-view="grouped" aria-pressed="false"><span>Categorized</span><strong>0</strong></button>
+ </div>
  <div class="rl-index-filters"><label>Search<input id="rl-index-query" type="search" placeholder="Question or source" maxlength="160" autocomplete="off"></label><label>Status<select id="rl-index-filter"><option value="all">All records</option><option value="pending">Needs review</option><option value="reviewed">Reviewed</option><option value="excluded">Excluded</option><option value="clear">No alert</option></select></label><label>Category<select id="rl-index-category"></select></label></div>
  <div class="rl-index-pages"><p id="rl-index-total" role="status"></p><div><button type="button" id="rl-index-prev" aria-label="Previous">←</button><button type="button" id="rl-index-next" aria-label="Next">→</button></div></div>
  <div class="rl-batch"><button type="button" id="rl-index-select" aria-pressed="false">Select records</button><button type="button" id="rl-index-apply" hidden disabled>Set category · 0</button></div>
@@ -142,6 +147,14 @@ TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorr
 #rl-category{width:min(440px,calc(100% - 24px));border:1px solid #9caac0;background:#faf9f5;color:#14203a;padding:clamp(14px,4vw,25px)}
 #rl-category::backdrop{background:#121d36af}#rl-category label{font-weight:650;display:block;margin:12px 0 3px}#rl-category input,#rl-category button{border:1px solid #aebbd0;border-radius:0;color:inherit;background:#fff;min-height:44px;padding:7px 9px}#rl-category input{width:100%}#rl-category-set{background:#0b3fa8!important;color:#fff!important}#rl-category-help{white-space:normal}#rl-category-alert{color:#884509;font-size:.85rem}#rl-category-alert:empty{display:none}.rl-category-actions{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .rl-index-filters label:last-child{grid-column:1/-1}
+.rl-index-shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin-top:12px;padding:1px;background:#aebbd0}
+#rl-index .rl-index-shelf button{border:0;min-width:0;display:grid;align-content:space-between;gap:4px;text-align:left;background:#f7f9ff;padding:7px clamp(4px,1.8vw,11px);color:#14203a}
+#rl-index .rl-index-shelf button[aria-pressed=true]{background:#0b3fa8;color:#fff}
+.rl-index-shelf span{font-size:clamp(.65rem,2.4vw,.83rem);font-weight:690;overflow-wrap:anywhere}
+.rl-index-shelf strong{font:650 clamp(1.05rem,3.8vw,1.58rem)/1 ui-monospace,monospace;font-variant-numeric:tabular-nums;letter-spacing:-.06em}
+#rl-index .rl-index-shelf button:focus-visible{outline:2px solid #14203a;outline-offset:2px;z-index:1}
+#rl-index .rl-index-shelf button[aria-pressed=true]:focus-visible{outline-color:#0b3fa8}
+
 #workbench [data-action=record-category]{max-width:100%;overflow-wrap:anywhere}
 #rl-index{width:min(670px,calc(100% - 24px));max-height:calc(100% - 32px);border:1px solid #9caac0;background:#faf9f5;color:#14203a;padding:clamp(14px,4vw,25px)}
 #rl-index::backdrop{background:#121d36af}
@@ -1251,7 +1264,7 @@ function updateBatchBar(){
 function refreshCategoryOptions(){
  const filter=$('rl-index-category'),prior=filter.value;
  filter.replaceChildren(categoryOptions(true));
- filter.hidden=false;filter.closest('label').hidden=filter.options.length===2;
+ filter.hidden=false;filter.closest('label').hidden=filter.options.length===3;
  if([...filter.options].some(o=>o.value===prior))filter.value=prior;
 }
 const indexPageSize=12;
@@ -1270,7 +1283,7 @@ function rawFor(r){
 }
 function categoryOptions(withAll){
  const fragment=document.createDocumentFragment();
- if(withAll)fragment.append(new Option('All categories','all'),new Option('Uncategorized','untagged'));
+ if(withAll)fragment.append(new Option('All categories','all'),new Option('Uncategorized','untagged'),new Option('Categorized','grouped'));
  for(const c of categories())fragment.append(new Option(c,withAll?'c:'+c:c));
  return fragment;
 }
@@ -1318,15 +1331,22 @@ const indexStatus=r=>r.decision==='exclude'?'excluded':r.decision?'reviewed':r.f
 const searchText=t=>String(t??'').normalize('NFD').replace(/\p{M}+/gu,'').toLowerCase();
 function renderRecordIndex(){
  const query=searchText($('rl-index-query').value).trim(), filter=$('rl-index-filter').value, category=$('rl-index-category').value;
- let count=0; const rows=[];
+ let count=0,all=0,grouped=0; const rows=[];
  state.records.forEach((r,i)=>{
   const status=indexStatus(r);
   if(filter!=='all'&&filter!==status)return;
-  if((category==='untagged'&&r.category)||(category.startsWith('c:')&&r.category!==category.slice(2)))return;
   if(query&&!searchText(r.user+' '+r.source).includes(query))return;
+  all++;if(r.category)grouped++;
+  if((category==='untagged'&&r.category)||(category==='grouped'&&!r.category)||(category.startsWith('c:')&&r.category!==category.slice(2)))return;
   if(count>=indexPage*indexPageSize&&rows.length<indexPageSize)rows.push({r,i,status});
   count++;
  });
+ const totals={all,untagged:all-grouped,grouped};
+ for(const tile of recordIndex.querySelectorAll('[data-category-view]')){
+  const key=tile.dataset.categoryView;
+  tile.setAttribute('aria-pressed',String(key===category||(key==='grouped'&&category.startsWith('c:'))));
+  tile.querySelector('strong').textContent=number(totals[key]);
+ }
  const first=indexPage*indexPageSize;
  $('rl-index-total').textContent=count?number(first+1)+'–'+number(first+rows.length)+' of '+number(count):'No matching records';
  $('rl-index-prev').disabled=indexPage===0;
@@ -1344,6 +1364,9 @@ const resetIndexSearch=()=>{indexPage=0;selectedKeys.clear();renderRecordIndex()
 $('rl-index-query').addEventListener('input',resetIndexSearch);
 $('rl-index-filter').addEventListener('change',resetIndexSearch);
 $('rl-index-category').addEventListener('change',resetIndexSearch);
+for(const tile of recordIndex.querySelectorAll('[data-category-view]'))tile.addEventListener('click',()=>{
+ $('rl-index-category').value=tile.dataset.categoryView;resetIndexSearch();
+});
 $('rl-index-prev').addEventListener('click',()=>{indexPage--;selectedKeys.clear();renderRecordIndex();if($('rl-index-prev').disabled)$('rl-index-next').focus();});
 $('rl-index-next').addEventListener('click',()=>{indexPage++;selectedKeys.clear();renderRecordIndex();if($('rl-index-next').disabled)$('rl-index-prev').focus();});
 $('rl-index-select').addEventListener('click',()=>{selecting=!selecting;selectedKeys.clear();renderRecordIndex();});

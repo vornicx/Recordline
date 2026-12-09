@@ -16,7 +16,7 @@ with sync_playwright() as pw:
   panel=page.locator('#rl-panel'); expect(panel).to_contain_text('14 records found')
   panel.locator('[data-action="to-1"]').click()
   browse=panel.get_by_role('button',name='Browse records');browse.click()
-  dialog=page.get_by_role('dialog',name='Find a record')
+  dialog=page.get_by_role('dialog',name='Record library')
   expect(dialog).to_be_visible();expect(dialog.locator('#rl-index-total')).to_have_text('1–12 of 14')
   if os.environ.get('RECORDLINE_QA_SCREENSHOTS'):page.screenshot(path=f'/tmp/recordline-index-{width}.png')
   dialog.get_by_role('button',name='Next',exact=True).click();expect(dialog.locator('#rl-index-total')).to_have_text('13–14 of 14')
