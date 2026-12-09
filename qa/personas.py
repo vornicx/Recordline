@@ -862,7 +862,8 @@ def training_handoff(ctx,p):
     handoff=p.locator('#after-export')
     expect(handoff).to_contain_text('not import the training JSONL')
     expect(handoff).to_contain_text('Not a route for new users')
-    assert handoff.locator('a').count()==4
+    expect(handoff.get_by_role('link',name='Compare Colab, Kaggle and Runpod in Model Planner')).to_have_attribute('href','/tools/model-planner/')
+    assert handoff.locator('dl a').count()==4
     assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
 
 
