@@ -30,12 +30,11 @@ def start(p,items,n):
  p.bring_to_front();p.set_default_timeout(5000)
  upload(p,items)
  expect(p.locator('#rl-panel')).to_contain_text(f'{n} records found')
- p.locator('#rl-panel [data-action="to-1"]').click()
- loc=p.locator('#rl-panel [data-action="to-2"]')
+ loc=p.locator('[data-step="2"]')
  loc.click()
 def copy(p):
  panel=p.locator('#rl-panel')
- panel.locator('[data-action="to-3"]').click()
+ p.locator('[data-step="3"]').click()
  with p.expect_download() as e:panel.locator('[data-action="train"]').click()
  return [tuple(m['content'] for m in json.loads(x)['messages']) for x in Path(e.value.path()).read_bytes().splitlines()]
 with sync_playwright() as pw:
@@ -43,24 +42,24 @@ with sync_playwright() as pw:
  for width in (320,412,1440):
   with br.new_context(viewport={'width':width,'height':920},is_mobile=width<500,has_touch=width<500,accept_downloads=True) as ctx:
    if os.environ.get('HTML'):ctx.route(base+'/tools/prepare/**',lambda r:r.fulfill(body=Path(os.environ['HTML']).read_bytes(),content_type='text/html'))
-   p,neg,thread=(ctx.new_page() for i in range(3))
-   for pg in (p,neg,thread):pg.goto(base+'/tools/prepare/#app')
+   p,neg,thread,branch=(ctx.new_page() for i in range(4))
+   for pg in (p,neg,thread,branch):pg.goto(base+'/tools/prepare/#app')
    net=[];ctx.on('request',lambda r:net.append(r.url));ctx.set_offline(True)
    start(p,[('valid.eml',simple),('two-threads.mbox',good)],3)
    a=p.locator('#rl-panel')
-   a.locator('[data-action="to-3"]').click();expect(a.locator('[data-action="train"]')).to_be_disabled()
-   a.locator('[data-action="to-2"]').click()
+   p.locator('[data-step="3"]').click();expect(a.locator('[data-action="train"]')).to_be_disabled()
+   a.page.locator('[data-step="2"]').click()
    for _ in range(3):a.locator('[data-action="keep"]').click()
    assert set(copy(p))=={(plain_q,plain_a),(red,red_a),(blue,blue_a)}
    start(neg,[('nested.eml',nested)],1)
    a=neg.locator('#rl-panel')
-   expect(a).to_contain_text('replies that cannot be paired safely')
+   expect(a).to_contain_text('Email replies could not be paired')
    a.get_by_text('Show original record',exact=True).click()
    expect(a.locator('pre').filter(has_text='Quiero devolver el pedido rojo')).to_be_visible()
    expect(a.locator('[data-action="keep"]')).to_be_disabled()
-   a.locator('[data-action="to-3"]').click()
+   neg.locator('[data-step="3"]').click()
    expect(a.locator('[data-action="train"]')).to_be_disabled()
-   a.locator('[data-action="to-2"]').click()
+   a.page.locator('[data-step="2"]').click()
    a.locator('[data-action="edit"]').click()
    expect(a.locator('#rl-edit-user')).to_have_value('')
    expect(a.locator('#rl-edit-assistant')).to_have_value('')
@@ -76,5 +75,19 @@ with sync_playwright() as pw:
    expect(a.locator('[data-action="keep"]')).to_be_disabled()
    a.locator('[data-action="exclude"]').click()
    assert copy(thread)==[('¿A qué hora abre la tienda?','A las ocho.')]
+   first='The gallery opens at eight.'
+   second='The gallery opens at nine.'
+   branch_mail=mbox(eml('visitor','request','When does the gallery open?'),eml('staff','first',first,'request'),eml('staff','second',second,'request'))
+   start(branch,[('branch.mbox',branch_mail)],1)
+   a=branch.locator('#rl-panel')
+   expect(a).to_contain_text('More than one reply matches this message.')
+   expect(a.locator('[data-action="keep"]')).to_be_disabled()
+   a.get_by_text('Show original record',exact=True).click()
+   expect(a.locator('pre').filter(has_text=first).filter(has_text=second)).to_be_visible()
+   a.locator('[data-action="edit"]').click()
+   a.locator('#rl-edit-user').fill('When does the gallery open?')
+   a.locator('#rl-edit-assistant').fill(second)
+   a.locator('[data-action="save"]').click()
+   assert copy(branch)==[('When does the gallery open?',second)]
    assert not net and p.evaluate('document.documentElement.scrollWidth <= innerWidth')
    print('Mail:',width,'3 independent expected pairs preserved; nested EML blocked until both messages rewritten, later MBOX reply blocked until exclusion',flush=True)

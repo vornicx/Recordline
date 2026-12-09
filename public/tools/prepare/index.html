@@ -842,26 +842,40 @@ TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorr
     });
     const paired=new Set();
     const results=[];
+    const links=new Map(), repliesByParent=new Map();
     parsed.forEach((m,i)=>{
       const parent=replyIDs[i];
       const p=parent.length===1?parentIndex.get(parent[0]):null;
       const a=sender(m), b=p!=null?sender(parsed[p]):[];
       if(p!=null && p!==i && a.length===1 && b.length===1 && a[0].toLowerCase()!==b[0].toLowerCase()
         && !replyIDs[p].some(id=>messageIDs[i].includes(id)) && parsed[p].body.trim() && m.body.trim()){
+        links.set(i,p);
+        if(!repliesByParent.has(p))repliesByParent.set(p,[]);
+        repliesByParent.get(p).push(i);
+      }
+    });
+    for(const [i,p] of links){
+        const m=parsed[i], replies=repliesByParent.get(p);
+        if(replies.length>1){
+          if(replies[0]!==i)continue;
+          paired.add(p);replies.forEach(j=>paired.add(j));
+          const raw=[parsed[p].raw,...replies.map(j=>parsed[j].raw)].join('\n\n----- Linked reply -----\n');
+          results.push(mailRepair(raw,source,'more than one reply matches this message. Write both messages or exclude this record.'));
+          continue;
+        }
         paired.add(p);paired.add(i);
         const q=quotedMail(m.body);
         const raw=parsed[p].raw+'\n\n----- Linked reply -----\n'+m.raw;
         if(q?.interleaved){
           results.push(mailRepair(raw,source,'answers are interleaved with quoted questions. Write both messages or exclude this record.'));
-          return;
+          continue;
         }
         if(replyIDs[p].length||nestedMailQuote(m.body)||nestedMailQuote(parsed[p].body)){
           results.push(mailRepair(raw,source,'linked or nested replies. Write both messages or exclude this record.'));
-          return;
+          continue;
         }
         results.push(record(raw,parsed[p].body,q?.before||m.body,source,'Thread joined by In-Reply-To: confirm customer and agent roles'));
-      }
-    });
+    }
     parsed.forEach((m,i)=>{if(!paired.has(i))results.push(mailRecord(m.raw,source));});
     return results;
   }
@@ -1385,7 +1399,7 @@ function plainIssue(r){
  if(issues.some(s=>s.startsWith('Previous edit not restored:'))){title='Previous edit needs another look';lead='Check the original and apply a corrected edit, or leave this record out.';}
  else if(r.privacyBlocking){title='Possible personal information';lead='Replace the identifying value or leave the record out. If it is a non-personal reference, make that clear in the edit.';}
  else if(r.issue==='Unstructured text needs a question and answer'){title='Not a question and answer yet';lead='Open the original, then write both messages or leave it out.';}
- else if(/^Complex email needs explicit review/.test(r.issue??'')){title='Email replies could not be paired';lead=r.issue.includes('answers are interleaved')?'Replies are mixed with quoted questions. Check the original and write both messages, or leave it out.':'Check the original and write both messages, or leave it out.';}
+ else if(/^Complex email needs explicit review/.test(r.issue??'')){title='Email replies could not be paired';lead=r.issue.includes('more than one reply')?'More than one reply matches this message. Check the original and write both messages, or leave it out.':r.issue.includes('answers are interleaved')?'Replies are mixed with quoted questions. Check the original and write both messages, or leave it out.':'Check the original and write both messages, or leave it out.';}
  else if(r.requiresRepair){title='This example needs a correction';lead=/^Chat contains tool calls/.test(r.issue??'')?'Write a question and answer that do not depend on a tool, or leave it out.':'Check the original and fix the messages, or leave this record out.';}
  else if(issues.some(s=>/email body could not be decoded/i.test(s))){title='Email could not be read';lead='Use a corrected copy or leave it out.';}
  else if(issues.some(s=>/missing assistant/i.test(s))){title='Answer missing';lead='Add the answer you want the model to learn, or leave this record out.';}
