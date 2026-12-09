@@ -237,3 +237,42 @@
 @media(max-width:1020px){#landing-view.co .home-line .r-wrap{width:calc(100% - 64px)}#landing-view.co .home-line .hl-copy h1{font-size:clamp(3rem,6.6vw,5.1rem)}#landing-view.co .hl-covergrid{gap:26px}#landing-view.co .hl-entryrow{grid-template-columns:repeat(3,1fr)}#landing-view.co .hl-entrylabel{display:none}#landing-view.co .hl-door:first-of-type{border-left:0}}
 @media(max-width:680px){#landing-view.co .home-line .r-wrap{width:calc(100% - 38px)}#landing-view.co .hl-covergrid{grid-template-columns:1fr;gap:19px;padding:28px 0 19px}#landing-view.co .home-line .hl-copy h1{font-size:clamp(3rem,12.4vw,5rem);line-height:.91;margin:12px 0 13px}#landing-view.co .hl-description{font-size:1rem}#landing-view.co .hl-actions{margin-top:15px;gap:8px 13px}#landing-view.co .hl-button{font-size:.87rem;gap:14px}#landing-view.co .hl-link{font-size:.86rem}#landing-view.co .hl-print svg{aspect-ratio:584/388}#landing-view.co .hl-entryrow{display:grid;grid-template-columns:1fr}#landing-view.co .hl-door{border-left:0;min-height:53px;padding:7px 2px 6px;grid-template-columns:24px minmax(0,1fr) auto}#landing-view.co .hl-door+.hl-door{border-top:1px solid #acbfdc}#landing-view.co .hl-door strong{font-size:1rem}#landing-view.co .hl-door small{margin-top:3px}#landing-view.co .hl-sectionhead,#landing-view.co .hl-exitrow{grid-template-columns:1fr}#landing-view.co .hl-sectionhead>p{justify-self:start}}
 @media(max-width:350px){#landing-view.co .home-line .r-wrap{width:calc(100% - 30px)}#landing-view.co .hl-caption{font-size:.56rem}#landing-view.co .home-line .hl-copy h1{font-size:2.9rem}}
+
+/* The first record is the cover illustration: testable, not ornamental. */
+.hl-first{border-bottom:1px solid #b5c5df;background:
+ radial-gradient(#4b75b523 1px,transparent 1px) right top/16px 16px,#faf9f4}
+.hl-first-grid{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);align-items:center;gap:clamp(22px,6vw,82px);padding:clamp(28px,6vw,90px) 0}
+#landing-view.co .hl-intro h1{font-size:clamp(3.1rem,6.1vw,6.7rem);font-weight:780;line-height:.96;letter-spacing:-.062em;margin:.25em 0;max-width:13ch;color:#132641}
+#landing-view.co .hl-intro h1 em{font-style:normal;color:#0b3fa8}
+.hl-intro .hl-description{margin:0 0 19px;max-width:39ch;color:#344968}
+.hl-intro .hl-actions{gap:10px 16px}
+.hl-intro .hl-link{min-height:44px;display:inline-flex;align-items:center;gap:6px}
+.hl-local{font:650 .65rem/1.4 var(--r-mono);color:#345984;margin:12px 0 0}
+.hl-local span{width:7px;height:7px;display:inline-block;background:#0b3fa8;margin-right:5px}
+.hl-first .rx-specimen{box-shadow:6px 6px 0 #c6d6ee;min-width:0}
+.hl-first .rx-flow{display:flex;align-items:center;gap:12px;background:#0b3fa8;color:#d9e7ff;padding:0 10px;font:650 .6rem/1.2 var(--r-mono);letter-spacing:.07em}
+.hl-first .rx-flow svg{height:27px;min-width:0;flex:1}
+.hl-first .rx-result{min-height:0}
+.hl-first .rx-contact{font:650 .67rem/1.35 var(--r-mono);display:flex;flex-wrap:wrap;gap:3px 6px;margin:.45rem 0;color:#3c547b;overflow-wrap:anywhere}
+.hl-first .rx-contact code{font:inherit;color:#0b3fa8}
+.hl-first .rx-json summary{min-height:44px;display:flex;align-items:center;font-size:.81rem;font-weight:650;color:#0b3fa8;cursor:pointer}
+.hl-first .rx-json summary:before{content:'＋';margin-right:5px}
+.hl-first .rx-json[open] summary:before{content:'−'}
+.hl-first .rx-foot a{display:inline-flex;align-items:center;min-height:44px;margin-block:-.5rem}
+@media(min-width:681px) and (max-width:820px){.hl-first .rx-columns{grid-template-columns:1fr}.hl-first .rx-result{border-top:1px solid #8da1c4;border-left:0}}
+@media(max-width:680px){
+ .hl-first-grid{grid-template-columns:1fr;gap:19px;padding:24px 0 22px}
+ #landing-view.co .hl-intro h1{font-size:clamp(2.6rem,11vw,4.35rem)}
+ .hl-intro .hl-description{font-size:1rem;margin:0 0 10px}
+ .hl-local{margin-top:7px}
+ .hl-first .rx-columns{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hl-first .rx-result{border-left:1px solid #8da1c4;border-top:0}
+ .hl-first .rx-message,.hl-first .rx-hint{font-size:.77rem}
+ .hl-first .rx-decisions{grid-template-columns:1fr;gap:3px}
+ .hl-first .rx-decisions a{min-height:44px}
+}
+
+@media(min-width:380px) and (max-width:680px){
+ .hl-first .rx-decisions{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .hl-first .rx-decisions a{font-size:.67rem}
+}
