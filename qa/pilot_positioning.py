@@ -15,7 +15,7 @@ with sync_playwright() as pw:
    demo.get_by_role('link',name=action,exact=True).click()
    with page.expect_download() as e:demo.get_by_role('link',name='Download JSONL').click()
    pair=json.loads(Path(e.value.path()).read_bytes())['messages']
-   prompt='Can I change my shipping address?'+(' Reference: '+value+'.' if value else '')
+   prompt='Can I change my shipping address? Contact: [EMAIL_1].'+(' Reference: '+value+'.' if value else '')
    assert pair==[{'role':'user','content':prompt},{'role':'assistant','content':'Contact us before the order ships.'}]
    expect(demo.locator('pre')).not_to_contain_text('Referencia:')
   page.get_by_role('link',name='Free pilot',exact=True).click()
