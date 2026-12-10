@@ -32,7 +32,7 @@ with sync_playwright() as pw:
   expect(dialog.get_by_role('alert')).to_contain_text('Remove possible contact information')
   dialog.get_by_label('Expected answer 1',exact=True).fill('Green.')
   submit.click()
-  p.get_by_text('Download data files and decision log',exact=True).click()
+  p.get_by_text('Other downloads and decision log',exact=True).click()
   name,data=take(p,p.get_by_role('button',name='Download evaluation.jsonl',exact=True))
   assert name=='evaluation.jsonl'
   assert [[m['content'] for m in r['messages']] for r in map(json.loads,data.splitlines())]==[['What color is the bird model?','Green.'],['Where is the clay jar?','Behind the glass.']]

@@ -36,7 +36,7 @@ with sync_playwright() as pw:
   expect(p.get_by_role('heading',name='Get your files ready.')).to_be_visible()
   cont=p.get_by_role('button',name='Continue with these files');expect(cont).to_be_disabled()
   expect(p.get_by_text('Add a separate test set to unlock this step.',exact=True)).to_be_visible()
-  assert p.locator('#rl-panel .primary').all_text_contents()==['Write test examples']
+  assert p.locator('#rl-panel .primary').all_text_contents()==['Download train.jsonl']
   def load_eval(blob):
    with p.expect_file_chooser() as picker:p.get_by_role('button',name='Choose evaluation file',exact=True).click()
    picker.value.set_files({'name':'evaluation.jsonl','mimeType':'application/x-ndjson','buffer':blob})
@@ -64,7 +64,6 @@ with sync_playwright() as pw:
   assert not net and not err
   if width==412 and os.environ.get('RECORDLINE_QA_NOTEBOOK'):Path(os.environ['RECORDLINE_QA_NOTEBOOK']).write_bytes(notebook)
   p.get_by_role('button',name='Back to files',exact=True).click()
-  p.get_by_text('Download data files and decision log',exact=True).click()
   name,blob=download(p,p.get_by_role('button',name='Download train.jsonl',exact=True))
   assert name=='train.jsonl' and list(map(json.loads,blob.splitlines()))==sets['train']
   seen=[]

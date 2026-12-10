@@ -33,7 +33,6 @@ with sync_playwright() as pw:
   expect(panel).to_contain_text('What colour is the model boat?')
   panel.get_by_role('button',name='Keep',exact=True).click()
   panel.get_by_role('button',name='Prepare files',exact=False).last.click()
-  panel.get_by_text('Download data files and decision log',exact=True).click()
   with page.expect_download() as e:panel.get_by_role('button',name='Download train.jsonl').click()
   rows=[[m['content'] for m in r['messages']] for r in map(json.loads,Path(e.value.path()).read_bytes().splitlines())]
   assert rows==[['¿Dónde está el mapa de la galería ficticia?','En el mostrador, junto a la maqueta.'],['What colour is the model boat?','It is blue.'],['When does the fictional library open?','At ten.'],['Where is the sample policy?','In the blue folder.']],rows

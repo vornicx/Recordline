@@ -24,8 +24,13 @@ with sync_playwright() as pw:
   page.get_by_role('region',name='Next step for imported files').get_by_role('button',name='Prepare files',exact=True).click()
   expect(page.get_by_role('heading',name='Get your files ready.')).to_be_visible()
   expect(page.get_by_role('button',name='Continue with these files')).to_be_disabled()
-  page.get_by_text('Download data files and decision log',exact=True).click()
-  with page.expect_download() as e:page.get_by_role('button',name='Download train.jsonl').click()
+  primary=page.locator('#rl-panel .primary')
+  expect(primary).to_have_text('Download train.jsonl')
+  expect(primary).to_be_in_viewport()
+  expect(page.get_by_role('button',name='Download decision log')).to_be_hidden()
+  with page.expect_download() as e:primary.click()
+  assert e.value.suggested_filename=='train.jsonl'
+  assert Path(e.value.path()).read_bytes()==b'{"messages":[{"role":"user","content":"Is the fictional garden open?"},{"role":"assistant","content":"It opens on Friday."}]}\n{"messages":[{"role":"user","content":"Where is the garden map?"},{"role":"assistant","content":"At the visitor desk."}]}\n'
   rows=list(map(json.loads,Path(e.value.path()).read_bytes().splitlines()))
   assert [r['messages'][0]['content'] for r in rows]==['Is the fictional garden open?','Where is the garden map?']
   assert not net and not errors
