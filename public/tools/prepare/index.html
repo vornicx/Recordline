@@ -1553,6 +1553,12 @@ panel.innerHTML=(onJourney()&&state.step===0&&!state.files.length&&!state.busy)?
 syncUnloadGuard();
 if(focus)panel.focus();
 }
+function focusImportNext(){
+ if(!onJourney()||state.step!==0||document.querySelector('dialog[open]'))return;
+ const active=document.activeElement;
+ if(active!==document.body&&active!==panel&&active!==$('rl-files'))return;
+ panel.querySelector('.rl-import-next .primary:not(:disabled)')?.focus();
+}
 function to(i,scroll=true){
 if(i>0&&!state.records.length)return;
 state.step=i;if(i!==3){trainView=false;resetReport();}resetDraft();
@@ -1639,7 +1645,7 @@ if(mapping?.format==='JSONL'&&parsed.records.every(r=>!String(r.user??'').trim()
 state.files.push({id,name:f.name,...parsed,mapping,bytes:mapping?bytes:undefined});
 }catch(e){state.files.push({id,name:f.name,format:'—',encoding:'—',records:[],error:e instanceof Error?e.message:'Could not read this file.'});}
 }
-rebuild();state.busy=false;render();
+rebuild();state.busy=false;render();focusImportNext();
 const queued=state.files.filter(mappingNext).length;
 speak(queued?number(queued)+(queued===1?' file needs':' files need')+' columns matched. Choose columns to continue.':state.records.length+' records found; '+counts().pending+' need review.');
 }
@@ -1849,7 +1855,7 @@ if(lost&&!confirm('Apply a new pairing to '+f.name+'? This resets '+lost+' for t
 state.records=state.records.filter(r=>!String(r._key).startsWith(f.id+':'));
 Object.assign(f,result,{selected:[u,a],error:''});
 rebuild();
-$('rl-mapper').close();render(true);speak(f.name+' mapped. '+counts().pending+' decisions pending.');
+$('rl-mapper').close();render(true);focusImportNext();speak(f.name+' mapped. '+counts().pending+' decisions pending.');
 }catch(e){$('rl-map-alert').textContent=e.message||'Mapping failed.';}
 });
 function reopen(key){
