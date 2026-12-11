@@ -25,9 +25,9 @@ export function editorialHome(selection){
    <div class="hl-intro">
     <p class="hl-index"><span aria-hidden="true"></span> A WORKSPACE FOR TRAINING DATA</p>
     <h1 id="hl-title">Real records.<br><em>Ready to train.</em></h1>
-    <p class="hl-description">Find examples, clean the ones you have, and test a small model. Your files stay on your device while you prepare them.</p>
+    <p class="hl-description">Turn files like support tickets and spreadsheets into training examples you can review and export.</p>
     <div class="hl-actions"><a class="hl-button" href="/tools/prepare/#guided">Prepare a dataset ${arrow}</a><a href="#record" class="hl-link">Try the demo <span aria-hidden="true">↓</span></a></div>
-    <p class="hl-local"><span aria-hidden="true"></span> No account · No file uploads during preparation</p>
+    <p class="hl-local"><span aria-hidden="true"></span> No account needed · Files are prepared on your device</p>
    </div>
    ${workbench(selection)}
   </div>
