@@ -43,24 +43,11 @@ const pilotCSV=[
  'When does the library close?,,hours',
  'Can I renew a book?,Open your library account and choose Renew.,account'
 ].join('\n')+'\n';
-const pilotDraft=[
- 'Hi Recordline team,',
- '',
- 'I’d like to try the free team pilot.',
- '',
- 'Team and role: ',
- 'What we’re preparing: ',
- 'Times that work for me (with time zone): ',
- '',
- 'Thanks!'
-].join('\r\n');
-const pilotMail='mailto:vornicx@gmail.com?subject='+encodeURIComponent('Recordline pilot request')+'&amp;body='+encodeURIComponent(pilotDraft);
 const pilotBody=`<section class="rl-pilot-cover" aria-labelledby="pilot-title"><div class="r-wrap rl-pilot-hero">
  <div class="rl-pilot-lead"><p class="r-m co-label">RECORDLINE / TEAM PILOT</p>
   <h1 id="pilot-title">One batch.<br><em>From raw to ready.</em></h1>
-  <p>Import six fictional records and turn them into training examples on your device, or request a guided session for your team.</p>
-  <div class="rl-pilot-actions">${btn(pilotMail,'Request a pilot')}<a href="#run-the-batch">Try it on your own <span aria-hidden="true">↓</span></a></div>
-  <p class="rl-pilot-mail">Opens an email draft to <a href="${pilotMail}">vornicx@gmail.com</a>. Please don’t attach files or include private data.</p>
+  <p>Import six fictional records and turn them into training examples on your device.</p>
+  <div class="rl-pilot-actions"><a href="#run-the-batch">Try it on your own <span aria-hidden="true">↓</span></a></div>
  </div>
  <figure class="rl-pilot-ledger"><figcaption><span>FIELD NOTES</span><span>RL / 001</span></figcaption>
   <div class="rl-pilot-trace"><div><i>01</i><b>Import</b><span>library.csv</span></div><div><i>02</i><b>Review</b><span>map · verify</span></div><div><i>03</i><b>Export</b><span>train.jsonl</span></div></div>

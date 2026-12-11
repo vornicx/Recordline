@@ -1,61 +1,42 @@
 # Recordline
 
-Recordline helps you find candidate datasets, turn messy records into reviewed
-training examples, and keep training and evaluation data separate. File
-preparation runs on your device. The public preview is for fictional data.
+Recordline turns messy records into reviewed examples for AI training. Open a file,
+check the proposed question and answer, and export JSONL from your browser. The
+preparation workspace processes files on your device.
 
-**Baseline: v124.** The classifier and native training setup are experiments,
-not a shipped generative fine-tuning service or a promise of anonymity.
+- **Prepare:** Import CSV, TSV, JSON, JSONL, TXT, EML or MBOX. Review warnings,
+  edit examples and export training data and a decision log.
+- **Find and organize:** Discover public dataset references, review source
+  terms, and assemble separate training and evaluation sets.
+- **Create:** Write examples, or try fictional text and image preparation.
+
+Start with fictional data. Masking does not guarantee anonymity. Finding a
+dataset does not grant permission to use it. These tools do not train or host
+generative models; the local training guides and runner are experimental.
 
 ## Run locally
 
-Requires Node.js (v22 or newer recommended). No npm install is needed.
+Requires Node.js 22 or newer. No npm install is needed.
 
 ```sh
 node local.mjs
 ```
 
-Open the URL printed in your terminal. Start at **Tools** and pick
-**Dataset Prep**, **Find datasets**, or **Project Sources**. See **What's new**
-for the release history. Finder only fetches public dataset metadata on
-request. Source permissions still need review.
+Open the local address displayed in your terminal, choose **Dataset Prep**,
+and select **Try an example**. The optional **Find datasets** tool makes public
+requests only when you use its search or sample download controls.
 
-## Project map
+## Build and test
 
-| Path | Purpose |
-| --- | --- |
-| `src/` | Worker routes and site components |
-| `public/` | Browser tools and styles |
-| `runner/` | Local preflight, dataset export and experimental runner |
-| `qa/` | Scripted browser checks with fictional fixtures |
-| `scripts/` | Offline packaging and Worker release helpers |
-| `docs/engineering-history.md` | Historical engineering notes |
+```sh
+python -m unittest discover -s runner
+python scripts/build_offline.py Recordline-Offline.zip
+```
 
-## Inspect larger batches
+`src/` contains the site and Worker routes; `public/` contains the browser
+tools; `runner/` contains experimental local training and validation utilities.
 
-In Dataset Prep, open **Browse records** to search prepared questions and source
-names or filter by review status. Add a category in Organize to group records
-locally, or assign one category to selected records on the current page. Categories travel only with your project backup, not training data. In Project Sources, open **Inspect answer
-labels** and enter exact category labels to compare training and evaluation
-counts. Both views are read-only and do not change export rules. The guided
-classifier has a separate training-label view with progress and category filters.
+## License
 
-## Test before changing a release
-
-From the repository root, keep `node local.mjs` running. For browser tests,
-install Python Playwright, point `CHROMIUM` to an installed Chromium binary,
-and set `RECORDLINE_QA_URL` to the URL printed by the server.
-Run `python qa/personas.py` and `python -m unittest discover -s runner`.
-For the mail regressions, set `URL` to that same server URL and run
-`python qa/qa_mail.py`.
-
-To build the offline kit: `python scripts/build_offline.py Recordline-Offline.zip`.
-It can be tested with `python qa/offline.py Recordline-Offline.zip`. The standalone download is generated from the same Dataset Prep source; run `python qa/standalone.py` against the local server.
-
-Keep credentials, personal records, unrelated files, model weights, and
-customer datasets out of the repo. Review source permissions before using
-external datasets. Creating this repo does not enable automatic deployment.
-
-## First training walkthrough
-
-Open /training/ after a reviewed export. The downloadable notebook bundles fictional training and evaluation inputs; the base model is fetched separately from a pinned, hashed public revision. First reproduce the example before using custom files. Rebuild the notebook with: python scripts/build_training_notebook.py Recordline-First-Training.ipynb --worker-module src/training.mjs.
+Recordline source code is available under the [MIT License](LICENSE).
+External datasets and model weights are not included; their own terms apply.
