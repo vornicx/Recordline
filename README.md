@@ -1,5 +1,7 @@
 # Recordline
 
+**[Try Recordline online](https://recordline-preview.enthusiastic-mass.workers.dev/)** — open the browser-based workspace without installing anything.
+
 Recordline turns messy records into reviewed examples for AI training. Open a file,
 check the proposed question and answer, and export JSONL from your browser. The
 preparation workspace processes files on your device.
