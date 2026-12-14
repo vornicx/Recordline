@@ -1059,24 +1059,22 @@ TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorr
       return {...r,user:u,assistant:a,requiresRepair,privacyBlocking,redactions,duplicateOf,flags,flag:flags.join(' · ')};
     });
   }
-  function sample() {
-    return table(
-      'id,asunto,mensaje_cliente,respuesta_agente,estado\n'+
-      'T-001,Delivery,"Still waiting. Email sam@example.test.","Your spare charger ships tomorrow.",closed\n'+
-      'T-002,Reference,"The slip says 609.711.206. What does it mean?","Check the reference printed below your order total.",closed\n'+
-      'T-003,Power,"My phone will not switch on.","Hold the power button for ten seconds, then try a compatible charger.",closed\n'+
-      'T-004,Returns,"Could I return an unopened charger?",,open\n'+
-      'T-005,Charging,"The USB port shows dust.\nHow should I clean it?","Turn the phone off and consult the manufacturer care guide.",closed\n'+
-      'T-006,Malformed,"Where is the receipt?",shifted,"Open your purchase history.",closed\n'+
-      'T-007,Power,"My phone will not switch on.","Hold the power button for ten seconds, then try a compatible charger.",closed\n'+
-      'T-008,Address,"Is my updated delivery email verified?","Open the confirmation link in the verification email.",closed',
-      ',', 'tickets_q4.csv');
-  }
-  root.RecordlineEngine={parse,analyze,sample,decodeText:decode};
+  root.RecordlineEngine={parse,analyze,decodeText:decode};
 })(typeof window==='undefined'?globalThis:window);
 
 
 
+</script>
+<script type="text/plain" id="rl-pilot-csv">id,asunto,mensaje_cliente,respuesta_agente,estado
+T-001,Delivery,"Still waiting. Email sam@example.test.","Your spare charger ships tomorrow.",closed
+T-002,Reference,"The slip says 609.711.206. What does it mean?","Check the reference printed below your order total.",closed
+T-003,Power,"My phone will not switch on.","Hold the power button for ten seconds, then try a compatible charger.",closed
+T-004,Returns,"Could I return an unopened charger?",,open
+T-005,Charging,"The USB port shows dust.
+How should I clean it?","Turn the phone off and consult the manufacturer care guide.",closed
+T-006,Malformed,"Where is the receipt?",shifted,"Open your purchase history.",closed
+T-007,Power,"My phone will not switch on.","Hold the power button for ten seconds, then try a compatible charger.",closed
+T-008,Address,"Is my updated delivery email verified?","Open the confirmation link in the verification email.",closed
 </script>
 <script>
 
@@ -1305,9 +1303,9 @@ function journeyExport(){
  const good=trainable();
  const bundle=notebookInputs();
  const practice='<div class="rl-first-run"><div><strong>Try the built-in training sample</strong><span>Uses different fictional data already in the notebook.</span></div>'+btn('Start training practice','journey-demo')+'</div>';
- return '<p class="mono overline">03 / PREPARE</p><h2>Get your files ready.</h2><p class="muted support">'+number(good.length)+(good.length===1?' reviewed example':' reviewed examples')+' ready to download. No test set needed for this file.</p>'
+ return '<p class="mono overline">03 / PREPARE</p><h2>Get your files ready.</h2><p class="muted support">'+number(good.length)+(good.length===1?' example':' examples')+' ready to download. No test set needed for this file.</p>'+exportReviewStatus(good)
  +'<div class="rail">'+btn('Download train.jsonl','train','primary')+'</div>'
- +'<details class="rl-fold"><summary>Other downloads and decision log</summary>'+(evaluation&&!bundle.problem?btn('Download evaluation.jsonl','journey-download-eval'):'')+btn('Download decision log','audit-csv')+btn('Audit JSON','audit-json')+'<p class="muted">Use fictional data for this pilot. Masking can miss identifying details.</p></details>'
+ +'<details class="rl-fold"><summary>Other downloads and decision log</summary>'+(evaluation&&!bundle.problem?btn('Download evaluation.jsonl','journey-download-eval'):'')+btn('Download decision log','audit-csv')+btn('Audit JSON','audit-json')+auditExplanation+'<p class="muted">Masking can miss identifying details.</p></details>'
  +'<section class="rl-export-plan" aria-label="Optional model training"><div class="rl-plan-row"><span class="mono rl-plan-index" aria-hidden="true">01</span><div><h3>Train a model (optional)</h3><p>Use a separate test set to compare it with the original model.</p></div></div>'
  +(practiceBatch()?'<p class="rl-first-run"><strong>Practice batch</strong> <span>The notebook uses the records you reviewed and separate sample questions.</span></p>':'')
  +'<div class="rl-plan-row"><span class="mono rl-plan-index" aria-hidden="true">02</span><div><h3>Add questions to test the model</h3><p>'+(evaluation?x(evaluation.name)+' · '+number(evaluation.rows.length)+' examples':'Write two new questions, or add a separate evaluation file.')+'</p></div><div class="rail">'+btn(evaluation?.written?'Edit test examples':'Write test examples','journey-write-eval','',good.length<2||good.length>48)+btn(evaluation?'Replace evaluation file':'Choose evaluation file','journey-eval','',good.length<2||good.length>48)+'</div></div>'
@@ -1485,7 +1483,7 @@ function reviewDecisionNote(){
 const remaining=n=>number(n)+(n===1?' decision remaining':' decisions remaining');
 function reviewView(){
 const list=pendingList();
-if(!list.length)return header('03 / Decisions','Review complete','No flagged records are waiting for a decision. Check that your answers are current, even on examples with no alert.')
+ if(!list.length)return header('03 / Decisions','No pending alerts','No flagged records are waiting for a decision. This does not mean every example was reviewed by a person.')
  +'<div class="notice" role="status">No decisions pending.</div><div class="rail end">'+btn('Check any example','to-1')+btn(onJourney()?'Prepare files →':'Open export →','to-3','primary')+'</div>'+ledger();
 reviewOffset=Math.max(0,Math.min(reviewOffset,list.length-1));
 const r=list[reviewOffset];
@@ -1513,6 +1511,11 @@ function trainingHandoff(){
  if(location.protocol==='file:')return '';
  return '<section class="rl-handoff" aria-label="Download and continue" id="rl-handoff"><div class="rl-handoff-actions"><div><p class="mono">01 / SAVE YOUR DATA</p>'+btn('Download train.jsonl','train','primary',false,'id="rl-handoff-download"')+'</div><div><p class="mono">02 / NEXT STEP</p><a id="rl-handoff-continue" class="button" href="/training/" target="_blank" rel="noopener">Continue to training <span aria-hidden="true">↗</span></a></div></div><p id="rl-training-export-status" role="status">No upload needed for the practice run.</p></section>';
 }
+const auditExplanation='<p class="muted support">The decision log uses <code>automatic</code> when no human decision is recorded. <code>keep</code>, <code>edit</code> and <code>exclude</code> are explicit decisions. The training JSONL contains only the prepared messages.</p>';
+function exportReviewStatus(records){
+ const decided=records.filter(r=>r.decision).length;
+ return '<p class="muted support">No pending alerts. '+number(decided)+' of '+number(records.length)+' exportable examples have a recorded human decision. <button class="subtle" data-action="to-1" type="button">Check any example</button> before sharing or training.</p>';
+}
 function exportView(){
 const c=counts(), good=trainable();
 const blocked=c.pending>0||c.invalidFiles>0||state.busy;
@@ -1523,10 +1526,10 @@ return (guided()?header('04 / Download',handoff?'Your training file is ready.':'
  +handoff
  +'<div class="metrics"><div class="metric"><b>'+number(good.length)+'</b><span class="mono">TRAINING ROWS</span></div><div class="metric"><b>'+number(c.pending)+'</b><span class="mono">PENDING</span></div><div class="metric"><b>'+number(c.excluded)+'</b><span class="mono">EXCLUDED</span></div></div>'+box
  +(!guided()&&good.length?'<h3>Training preview</h3><pre class="preview">'+x(good.slice(0,3).map(compact).join('\n'))+'</pre>':'')
- +(!blocked&&good.length?'<p class="muted support">No pending alerts is not a quality check. <button class="subtle" data-action="to-1" type="button">Check any example</button> before downloading if you have not reviewed the answers.</p>':'')+'<div class="rail">'+(!handoff?btn(guided()?'Download training file':'Train JSONL ↓','train','primary',blocked||!good.length):'')+btn(guided()?'Download decision log':'Audit CSV ↓','audit-csv','',blocked)+'</div>'
+ +(!blocked&&good.length?exportReviewStatus(good):'')+'<div class="rail">'+(!handoff?btn(guided()?'Download training file':'Train JSONL ↓','train','primary',blocked||!good.length):'')+btn(guided()?'Download decision log':'Audit CSV ↓','audit-csv','',blocked)+'</div>'
  +(!blocked?'<aside class="rl-data-note rl-data-note--export" id="rl-export-privacy" aria-label="Before sharing"><strong>Review before sharing</strong><span>Masking can miss identifying details. Check your training file and decision log.</span></aside>':'')
  +(guided()?'<details class="rl-fold"><summary>More formats and technical options</summary>':'<div>')+'<div class="rail">'+btn('Audit JSON ↓','audit-json','',blocked)+btn('Axolotl config fragment ↓','axolotl','',blocked||!good.length)+'</div>'+(guided()?'</details>':'</div>')
- +(guided()?'<p class="muted support">Your training file is called <code>train.jsonl</code>. It contains only the prepared conversations. The decision log tells you what was kept, edited or left out.</p>':'')
+ +auditExplanation
  +(!blocked&&good.length?projectSourcesNext():'')
  +'<p class="support muted">Audit logs record sources and decisions, not original messages. Decision times come from this device and are not independently verified. Source names, license notes and decision notes may still contain sensitive information. Keep the saved project to check the original terms.</p><details class="rl-fold"><summary>Using this dataset</summary><p class="muted">Place the Axolotl dataset config beside train.jsonl and merge its dataset settings into your training configuration. For Unsloth, load the messages column and apply your model’s chat template. This app does not run training or check model-specific requirements. Ollama takes supported model weights, not this JSONL. Prepare a different batch for evaluation. Never reuse this training file as the evaluation set.</p>'+(location.protocol!=='file:'?'<p><a href="'+x('/guides/#after-export')+'">Compare training and local runtime options</a></p>':'')+'</details>';
 }
@@ -1598,8 +1601,9 @@ function loadGuidedSample(){
 }
 function loadDemo(){
 if(practiceBatch()||state.files.some(f=>f.demo)){to(1);return;}
-const records=engine.sample();
-state.files.push({id:++state.serial,name:'tickets_q4.csv',format:'CSV',encoding:'UTF-8',records,demo:true});
+ const name='tickets_q4.csv';
+ const {format,encoding,records}=engine.parse(name,new TextEncoder().encode($('rl-pilot-csv').textContent));
+ state.files.push({id:++state.serial,name,format,encoding,records,demo:true});
 rebuild();
 to(1);
 speak('Example loaded. '+counts().pending+' decisions pending.');
@@ -1951,7 +1955,7 @@ return state.records.map((r,i)=>{
  const n=notes[i];
  const withheld=Boolean(n?.privacyBlocking||n?.flags?.some(f=>/Ambiguous number|Possible reference or personal ID|Unreadable characters/.test(f)));
  const note=withheld?'[NOTE_WITHHELD_FOR_REVIEW]':(n?.assistant||'');
- return {record:i+1,source:safeSource(r.source),decision:r.decision||'automatic',reason:r.reviewFlag||r.flag||'',related_record:Number.isInteger(r.duplicateOf)?r.duplicateOf+1:'',redactions:r.redactions??0,note,note_privacy:withheld?'withheld':n?.redactions?'masked':'unchanged',source_kind:r.provenance?.kind||'',source_ref:safeSource(r.provenance?.ref),license:safeSource(r.provenance?.license),permission_declared:r.provenance?.declared===true,decision_at_utc:r.decision?r.decisionAt||'':'',audit_schema:auditSchema};
+  return {record:i+1,source:safeSource(r.source),decision:r.decision||'automatic',reason:r.reviewFlag||r.flag||(!r.decision?'No alert; no human decision recorded.':''),related_record:Number.isInteger(r.duplicateOf)?r.duplicateOf+1:'',redactions:r.redactions??0,note,note_privacy:withheld?'withheld':n?.redactions?'masked':'unchanged',source_kind:r.provenance?.kind||'',source_ref:safeSource(r.provenance?.ref),license:safeSource(r.provenance?.license),permission_declared:r.provenance?.declared===true,decision_at_utc:r.decision?r.decisionAt||'':'',audit_schema:auditSchema};
 });
 }
 function saveFile(filename,body,type){

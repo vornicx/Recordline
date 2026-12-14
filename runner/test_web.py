@@ -1,0 +1,85 @@
+import subprocess
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class WebTests(unittest.TestCase):
+    def test_worker_and_shared_practice_fixture(self):
+        script = r"""
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import vm from 'node:vm';
+import worker from './src/worker.mjs';
+
+const workspace = await readFile('public/tools/prepare/index.html', 'utf8');
+const env = {ASSETS: {fetch: async req => {
+  assert.equal(new URL(req.url).pathname, '/tools/prepare/index.html');
+  return new Response(workspace);
+}}};
+const base = 'https://recordline.example';
+const get = (path, init) => worker.fetch(new Request(base + path, init), env);
+
+const redirect = await worker.fetch(new Request('http://recordline.example/pilot/sample.csv?demo=1'), env);
+assert.equal(redirect.status, 308);
+assert.equal(redirect.headers.get('location'), base + '/pilot/sample.csv?demo=1');
+assert.equal(redirect.headers.has('strict-transport-security'), false);
+const dev = await worker.fetch(new Request('http://127.0.0.1:4371/'), {...env, LOCAL_DEV: true});
+assert.equal(dev.status, 200);
+assert.equal(dev.headers.has('strict-transport-security'), false);
+const blocked = await get('/', {method: 'POST'});
+assert.equal(blocked.status, 405);
+assert.equal(blocked.headers.get('allow'), 'GET, HEAD');
+
+const home = await get('/');
+assert.equal(home.headers.get('x-robots-tag'), 'noindex, nofollow');
+assert.equal(home.headers.get('strict-transport-security'), 'max-age=31536000');
+const markup = await home.text();
+assert.match(markup, /property="og:title" content="Recordline/);
+assert.match(markup, /property="og:description" content="[^"]+"/);
+assert.ok(markup.includes('property="og:image" content="' + base + '/share.png"'));
+const share = await get('/share.png');
+assert.equal(share.headers.get('content-type'), 'image/png');
+const png = Buffer.from(await share.arrayBuffer());
+assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+assert.equal(png.readUInt32BE(16), 1200);
+assert.equal(png.readUInt32BE(20), 630);
+const head = await get('/share.png', {method: 'HEAD'});
+assert.equal(head.headers.get('content-type'), 'image/png');
+assert.equal(await head.text(), '');
+
+for (const path of ['/privacy/', '/terms/', '/legal/']) {
+  const response = await get(path);
+  assert.equal(response.status, 200);
+  const text = await response.text();
+  assert.match(text, /<html lang="es">/);
+  assert.match(text, /BORRADOR/);
+  assert.match(text, /\[RAZÓN SOCIAL\]/);
+}
+const terms = await get('/terms?draft=1');
+assert.equal(terms.headers.get('location'), base + '/terms/?draft=1');
+const pilot = await (await get('/pilot/')).text();
+assert.match(pilot, /eight fictional support tickets/);
+assert.match(pilot, /href="\/tools\/prepare\/#example"/);
+assert.match(pilot, /<strong>[^<]+@[^<]+<\/strong>/);
+
+const downloaded = await get('/pilot/sample.csv');
+assert.equal(downloaded.headers.get('content-disposition'), 'attachment; filename="tickets_q4.csv"');
+const csv = await downloaded.text();
+const embedded = workspace.match(/<script type="text\/plain" id="rl-pilot-csv">([^]*?)<\/script>/u)[1];
+assert.equal(csv, embedded);
+const code = [...workspace.matchAll(/<script>([^]*?)<\/script>/gu)].find(m => m[1].includes('root.RecordlineEngine='));
+vm.runInThisContext(code[1], {filename: 'dataset-engine.js'});
+const {records} = globalThis.RecordlineEngine.parse('tickets_q4.csv', new TextEncoder().encode(csv));
+const analyzed = globalThis.RecordlineEngine.analyze(records);
+assert.equal(records.length, 8);
+assert.equal(analyzed.filter(record => record.flag).length, 4);
+assert.match(analyzed[0].user, /\[EMAIL_1\]/);
+"""
+        result = subprocess.run(
+            ["node", "--input-type=module", "--eval", script],
+            cwd=ROOT, capture_output=True, encoding="utf-8",
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
