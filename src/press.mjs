@@ -33,7 +33,7 @@ export function printRoom(selection){
     <div class="press-lead">
      ${label('00','The training-data workshop')}
      <h1>Make AI<br><em>yours.</em></h1>
-     <p>Turn raw records into reviewed training data.</p>
+     <p>Prepare and review training data from raw records.</p>
      <div class="press-actions">${cta('/tools/prepare/#app','Prepare a dataset')}<a href="#record" class="press-link">Try the demo <span aria-hidden="true">↓</span></a></div>
     </div>
     ${heroPlate()}

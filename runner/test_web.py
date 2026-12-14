@@ -7,6 +7,60 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class WebTests(unittest.TestCase):
+    def test_export_card_matches_recorded_human_decisions(self):
+        script = r"""
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import vm from 'node:vm';
+
+const html = await readFile('public/tools/prepare/index.html', 'utf8');
+const template = html.match(/<template id="rl-project-sources">([^]*?)<\/template>/u)[1];
+const cardLabel = /(<span data-download-batch>)([^<]*)(<\/span>)/;
+const context = {
+  location: {protocol: 'https:'},
+  number: String,
+  $: id => {
+    assert.equal(id, 'rl-project-sources');
+    return {cloneNode(deep) {
+      assert.equal(deep, true);
+      let copy = template;
+      return {
+        content: {querySelector(selector) {
+          if (selector === 'a') return {
+            getAttribute: attr => template.match(new RegExp(attr + '="([^"]+)"'))[1]
+          };
+          assert.equal(selector, '[data-download-batch]');
+          return {set textContent(text) {
+            copy = copy.replace(cardLabel, (_, open, old, close) => open + text + close);
+          }};
+        }},
+        get innerHTML() { return copy; }
+      };
+    }};
+  }
+};
+const names = ['exportReviewSummary', 'exportReviewStatus', 'projectSourcesNext'];
+const functions = names.map(name => html.match(new RegExp('^function ' + name + '\\([^]*?^}', 'm'))[0]);
+const [summary, status, card] = vm.runInNewContext(functions.join('\n') + '\n[' + names.join(',') + ']', context);
+for (const [records, expectedCount, expectedLabel] of [
+  [[{}, {}, {}, {}], 0, 'Download this batch.'],
+  [[{decision: 'keep'}, {}], 1, 'Download this batch.'],
+  [[{decision: 'keep'}, {decision: 'edit'}], 2, 'Download this reviewed batch.'],
+  [[{}], 0, 'Download this batch.']
+]) {
+  const review = summary(records);
+  assert.match(status(review), new RegExp(expectedCount + ' of ' + records.length + ' exportable examples'));
+  assert.equal(card(review).match(cardLabel)[2], expectedLabel);
+}
+context.location.protocol = 'file:';
+assert.equal(card(summary([{decision: 'keep'}])), '');
+"""
+        result = subprocess.run(
+            ["node", "--input-type=module", "--eval", script],
+            cwd=ROOT, capture_output=True, encoding="utf-8",
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_worker_and_shared_practice_fixture(self):
         script = r"""
 import assert from 'node:assert/strict';
