@@ -1,12 +1,27 @@
 import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
+from zipfile import ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 class WebTests(unittest.TestCase):
+    def test_offline_sources_public_discovery_link(self):
+        with tempfile.TemporaryDirectory() as directory:
+            archive = Path(directory) / "offline.zip"
+            subprocess.run([sys.executable, "scripts/build_offline.py", str(archive)],
+                           cwd=ROOT, check=True, capture_output=True)
+            with ZipFile(archive) as bundle:
+                sources = bundle.read("sources.html").decode("utf-8")
+            self.assertIn(
+                'href="https://recordline-preview.enthusiastic-mass.workers.dev/tools/find-data/#routing-starter"',
+                sources,
+            )
+
     def test_standalone_offline_workspace_accepts_crlf(self):
         script = r"""
 import assert from 'node:assert/strict';
@@ -35,6 +50,11 @@ import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 
 const html = await readFile('public/tools/prepare/index.html', 'utf8');
+const sources = await readFile('public/tools/sources/index.html', 'utf8');
+assert.match(sources, /Choose a JSONL file<\/label>/);
+assert.match(sources, /Adding a file checks its format, not whether a person reviewed/);
+assert.match(sources, /Changes to the README, cards or audit summary produce warnings only/);
+assert.doesNotMatch(sources, /Choose a reviewed JSONL file/);
 const template = html.match(/<template id="rl-project-sources">([^]*?)<\/template>/u)[1];
 const cardLabel = /(<span data-download-batch>)([^<]*)(<\/span>)/;
 const context = {
@@ -81,7 +101,10 @@ for (const [records, expectedCount, expectedLabel] of [
   assert.match(status(review), new RegExp(expectedCount + ' of ' + records.length + ' exportable examples'));
   assert.equal(card(review).match(cardLabel)[2], expectedLabel);
   context.records = records;
-  assert.ok(guidedExport().includes(status(review)));
+  const guided = guidedExport();
+  assert.ok(guided.includes(status(review)));
+  assert.ok(guided.includes(expectedLabel));
+  assert.ok(guided.includes('The decision count above stays in Dataset Prep'));
   assert.match(status(review), /data-action="to-1"[^>]*>Check any example/);
 }
 context.location.protocol = 'file:';
