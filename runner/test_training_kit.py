@@ -22,7 +22,7 @@ const {kitFiles, kitProblem} = globalThis.RecordlineTrainingKit;
 const row = (q, a) => ({messages: [{role:'user', content:q}, {role:'assistant', content:a}],
   source_id: 'private-source', group: 'private-group', notes:'private-notes'});
 const train = [row('¿Cómo devuelvo un libro?', 'En recepción.'), row('¿Dónde está la sala?', 'Arriba.')];
-const ev = [row('¿Qué horario tiene?', 'Abre a las diez.'), row('¿Tenéis wifi?', 'Sí.')];
+const ev = [row('¿Qué horario tiene?', 'Abre a las diez.\u2028Entre semana.\u2023\u2029El domingo no.'), row('¿Tenéis wifi?', 'Sí.')];
 assert.match(kitProblem(train, [row('  ¿CÓMO DEVUELVO UN LIBRO?!', 'Otro'),ev[1]]), /repeated/);
 assert.match(kitProblem(train, [ev[0]]), /two examples/);
 assert.match(kitProblem(train, [row('Hola', '<|fake|>'),ev[0]]), /reserved tokens/);
@@ -70,6 +70,8 @@ assert.ok(notebook.cells.some(c => c.source.some(l => l.startsWith('EMBEDDED_JSO
             preflight = run("validate")
             self.assertEqual(preflight.returncode, 0, preflight.stderr)
             self.assertIn("2 train, 2 evaluation; valid.", preflight.stdout)
+            from train import read
+            self.assertIn("\u2028", read(base / "data" / "evaluation.jsonl")[0][1]["content"])
             self.assertEqual(run("train", "--base", "missing", "--output", "result").returncode, 1)
             self.assertFalse((base / "result").exists())
             for provider in ("autotrain", "openai", "mistral", "vertex"):
@@ -79,11 +81,11 @@ assert.ok(notebook.cells.some(c => c.source.some(l => l.startsWith('EMBEDDED_JSO
                     actual = [
                         json.loads(line) for line in
                         (base / "provider-inputs" / f"{provider}-{split}.jsonl")
-                        .read_text(encoding="utf-8").splitlines()
+                        .read_text(encoding="utf-8").removesuffix("\n").split("\n")
                     ]
                     expected = [
                         json.loads(line) for line in (base / "data" / f"{split}.jsonl")
-                        .read_text(encoding="utf-8").splitlines()
+                        .read_text(encoding="utf-8").removesuffix("\n").split("\n")
                     ]
                     if provider == "vertex":
                         expected = [

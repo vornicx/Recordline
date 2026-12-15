@@ -4,7 +4,7 @@ from pathlib import Path
 
 def read(path):
     examples = []
-    for no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+    for no, line in enumerate(path.read_text(encoding="utf-8").removesuffix("\n").split("\n"), 1):
         try:
             msgs = json.loads(line)["messages"]
             assert [m["role"] for m in msgs] in (["user", "assistant"], ["system", "user", "assistant"])

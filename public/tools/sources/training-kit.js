@@ -124,7 +124,7 @@ def sha(path):
 
 def read(path):
     rows = []
-    for index, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+    for index, line in enumerate(path.read_text(encoding="utf-8").removesuffix("\n").split("\n"), 1):
         try:
             row = json.loads(line)
             messages = row["messages"]
