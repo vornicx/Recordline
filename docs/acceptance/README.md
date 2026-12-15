@@ -79,7 +79,7 @@ ficticios. No se envió ningún dato a un proveedor de entrenamiento.
   y `public/tools/sources/training-kit.js`.
 - Builds: `python scripts/build_offline.py <zip-nuevo>` y
   `python scripts/package_worker.py <directorio>`. Ejecutar `git diff --check`.
-- ID del kit propio:
+- ID del kit propio de la primera verificación (formato v1):
   `95d0208633cdab51f836c5d209553e4c6177acc5e378fba89a3c6c82909e382c`.
   ID del kit público:
   `4fe5184e84a629ae07bb7a2ce1aaf12149eff37c79e0b39c71c4c715dec2bd85`.

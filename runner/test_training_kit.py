@@ -74,6 +74,21 @@ assert.ok(notebook.cells.some(c => c.source.some(l => l.startsWith('EMBEDDED_JSO
             preflight = run("validate")
             self.assertEqual(preflight.returncode, 0, preflight.stderr)
             self.assertIn("2 train, 2 evaluation; valid.", preflight.stdout)
+            for name in ("run.py", "colab.ipynb", "training-config.json", "requirements.txt"):
+                path = base / name
+                original = path.read_bytes()
+                path.write_bytes(original + b"\n")
+                result = run("validate")
+                self.assertEqual(result.returncode, 1)
+                self.assertIn(f"Checksum or size mismatch: {name}", result.stderr)
+                path.write_bytes(original)
+            notebook = base / "colab.ipynb"
+            original = notebook.read_bytes()
+            notebook.write_bytes(original + b"\n")
+            result = run("fetch-base", "--base", "unused")
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("Checksum or size mismatch: colab.ipynb", result.stderr)
+            notebook.write_bytes(original)
             from train import read
             self.assertIn("\u2028", read(base / "data" / "evaluation.jsonl")[0][1]["content"])
             self.assertEqual(run("train", "--base", "missing", "--output", "result").returncode, 1)

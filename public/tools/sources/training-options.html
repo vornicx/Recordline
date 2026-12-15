@@ -10,7 +10,8 @@ a{color:#0b3fa8}code{overflow-wrap:anywhere}h1,h2{line-height:1.15}ul,ol{padding
 </style></head>
 <body><main>
 <h1>Where and how to train</h1>
-<p>First unpack the Recordline input kit and run <code>python run.py validate</code>. Keep training and evaluation separate. The ZIP’s README gives the exact commands and paths. Try fictional data before you process a real batch.</p>
+<p>Before opening a kit from someone else, verify the ZIP SHA-256 against the value provided by the exporter through a trusted channel. With Python 3.11+, run <code>python -c "import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())" path/to/kit.zip</code>. If the values differ or the source is untrusted, do not extract, run, or upload the kit.</p>
+<p>Unpack the verified Recordline input kit and run <code>python run.py validate</code>. Keep training and evaluation separate. The ZIP’s README gives the exact commands and paths. Try fictional data before you process a real batch.</p>
 <ul><li><a href="#local">Local CPU or GPU — keep data private</a></li><li><a href="#notebooks">Colab or Kaggle — run in a hosted notebook</a></li><li><a href="#managed">AutoTrain, OpenAI, Mistral or Gemini — optional manual destinations</a></li><li><a href="#budget">Budget, time and how to evaluate</a></li></ul>
 <section id="local"><h2>Local CPU or NVIDIA GPU</h2>
 <ol><li>Set up Python 3.11–3.13 and install a <a href="https://pytorch.org/get-started/previous-versions/">compatible PyTorch 2.8 build</a> for CPU or CUDA. Run <code>python -m pip install -r requirements.txt</code>.</li>

@@ -1,6 +1,6 @@
 (function (root) {
   const encoder = new TextEncoder();
-  const schema = 'recordline.training-kit.v1';
+  const schema = 'recordline.training-kit.v2';
   const limit = 5_000_000;
   function caseFold(character) {
     if (character === '\u0131') return character;
@@ -18,6 +18,9 @@ model weights can still disclose data. Do not publish the kit or model by defaul
 
 ## 1. Validate first (no installation or network)
 
+If this ZIP came from someone else, compare its SHA-256 with the value provided by
+the exporter through a trusted channel before extracting or running any files.
+See Recordline's online training guide for the command.
 From the extracted directory: \`python run.py validate\`. Expect a kit ID and both
 split counts. The evaluation split is never used to update weights. If a checksum
 fails, export again. Verify the kit ID against the ID shown in Recordline.
@@ -123,7 +126,9 @@ import unicodedata, re
 
 ROOT = Path(__file__).resolve().parent
 DATA = ("data/train.jsonl", "data/evaluation.jsonl")
-SCHEMA = "recordline.training-kit.v1"
+SCHEMA = "recordline.training-kit.v2"
+FILES = {*DATA, "README.md", "training-config.json", "requirements.txt", "run.py",
+         "colab.ipynb", "DATA_CARD.md", "MODEL_CARD_TEMPLATE.md", "audit/summary.json"}
 
 def sha(path):
     with path.open("rb") as f:
@@ -146,19 +151,22 @@ def read(path):
 
 def validate():
     manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
-    if manifest.get("schema") != SCHEMA or set(manifest["files"]) != set(DATA):
+    if manifest.get("schema") != SCHEMA or set(manifest["files"]) != FILES:
         raise ValueError("Unknown kit format")
-    datasets, hashes = [], []
-    for name in DATA:
+    authenticated = [SCHEMA]
+    for name in sorted(FILES):
         meta, path = manifest["files"][name], ROOT / name
         actual = sha(path)
         if actual != meta["sha256"] or path.stat().st_size != meta["bytes"]:
             raise ValueError(f"Checksum or size mismatch: {name}")
-        rows = read(path)
-        if len(rows) != meta["rows"] or len(rows) < 2:
+        authenticated.append(f"{name}:{actual}")
+    kit_id = hashlib.sha256(("\n".join(authenticated) + "\n").encode()).hexdigest()
+    if kit_id != manifest["kit_id"]:
+        raise ValueError("Kit ID mismatch")
+    datasets = [read(ROOT / name) for name in DATA]
+    for name, rows in zip(DATA, datasets, strict=True):
+        if len(rows) != manifest["files"][name]["rows"] or len(rows) < 2:
             raise ValueError(f"Invalid split count: {name}")
-        datasets.append(rows)
-        hashes.append(actual)
     seen = set()
     for rows in datasets:
         for row in rows:
@@ -167,9 +175,6 @@ def validate():
             if not key or key in seen:
                 raise ValueError("Repeated or empty normalized question")
             seen.add(key)
-    kit_id = hashlib.sha256(("\n".join([SCHEMA, *hashes]) + "\n").encode()).hexdigest()
-    if kit_id != manifest["kit_id"]:
-        raise ValueError("Kit ID mismatch")
     print(f"Kit {kit_id}: {len(datasets[0])} train, {len(datasets[1])} evaluation; valid.", flush=True)
     return datasets
 
@@ -225,6 +230,7 @@ def main():
     provider.add_argument("--output", required=True, type=Path)
     args = cli.parse_args()
     try:
+        datasets = validate()
         if args.action == "fetch-base":
             from huggingface_hub import snapshot_download
             model = literals()
@@ -233,7 +239,6 @@ def main():
             verified(args.base, model["HASHES"])
             print("Pinned base verified.")
             return
-        datasets = validate()
         if args.action == "provider":
             provider_files(args.target, args.output, datasets)
         if args.action == "train":
@@ -284,20 +289,12 @@ if __name__ == "__main__":
     const cell = notebook.cells.find(c => c.cell_type === 'code' && c.source.includes('USE_SAMPLE = True\n'));
     if (!cell) throw Error('The training notebook is unavailable in this edition.');
     cell.source = cell.source.map(line => line === 'USE_SAMPLE = True\n' ? 'USE_SAMPLE = False\n' : line);
-    const meta = await Promise.all(data.map(async (bytes, i) => ({
-      rows: [train, ev][i].length, bytes: bytes.length, sha256: await digest(bytes)
-    })));
-    const kitId = await digest(encoder.encode([schema, ...meta.map(f => f.sha256), ''].join('\n')));
-    const manifest = {schema, kit_id: kitId, algorithm: 'sha256', split: 'user-assigned; group and normalized question overlap checked', files: {
-      'data/train.jsonl': meta[0], 'data/evaluation.jsonl': meta[1]
-    }};
     const counts = {};
     for (const kind of ['own', 'public', 'synthetic']) counts[kind] = items.filter(item => item.kind === kind).length;
     const json = obj => JSON.stringify(obj, null, 2) + '\n';
     const files = [['data/train.jsonl', data[0]], ['data/evaluation.jsonl', data[1]],
       ...Object.entries({
         'README.md': readme,
-        'manifest.json': json(manifest),
         'training-config.json': json({epochs: 1, new_tokens: 8, mode: 'local accepted-format smoke run'}),
         'requirements.txt': 'transformers==4.57.6\n',
         'run.py': runner,
@@ -308,6 +305,15 @@ if __name__ == "__main__":
         'audit/summary.json': json({sources_by_kind: counts, train: train.length, evaluation: ev.length,
           human_decision_status: 'not inferred from imported data', original_records_included: false, private_notes_included: false})
       }).map(([name, body]) => [name, encoder.encode(body)])];
+    const metadata = Object.fromEntries(await Promise.all(files.map(async ([name, bytes]) =>
+      [name, {bytes: bytes.length, sha256: await digest(bytes)}])));
+    metadata['data/train.jsonl'].rows = train.length;
+    metadata['data/evaluation.jsonl'].rows = ev.length;
+    const checksums = Object.keys(metadata).sort().map(name => name + ':' + metadata[name].sha256);
+    const kitId = await digest(encoder.encode([schema, ...checksums, ''].join('\n')));
+    const manifest = {schema, kit_id: kitId, algorithm: 'sha256',
+      split: 'user-assigned; group and normalized question overlap checked', files: metadata};
+    files.push(['manifest.json', encoder.encode(json(manifest))]);
     return {kitId, files};
   }
 

@@ -871,9 +871,10 @@ $('download-kit').onclick=async()=>{
  try{
   if(!globalThis.crypto?.subtle)throw Error('Use HTTPS or a compatible offline browser to create the verified kit.');
   const {kitId,files}=await RecordlineTrainingKit.kitFiles(batch,state.items,$('kit-notebook').textContent,digest);
+  const archive=zipStore(files),archiveHash=await digest(await archive.arrayBuffer());
   if(state.revision!==revision)throw Error('Sources changed. Download a new kit for the updated project.');
-  download('recordline-training-'+kitId.slice(0,12)+'.zip',zipStore(files));
-  status.textContent='Kit downloaded. Run python run.py validate after extracting it. Kit ID: '+kitId;
+  download('recordline-training-'+kitId.slice(0,12)+'.zip',archive);
+  status.textContent='Kit downloaded. If sharing, send this ZIP SHA-256 through a trusted channel: '+archiveHash+'. Kit ID: '+kitId;
  }catch(error){status.textContent=error.message;}
  finally{
   buildingKit=false;
