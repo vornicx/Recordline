@@ -19,6 +19,14 @@ const cardLabel = /(<span data-download-batch>)([^<]*)(<\/span>)/;
 const context = {
   location: {protocol: 'https:'},
   number: String,
+  prepReady: () => true,
+  trainView: false,
+  trainable: () => context.records,
+  notebookInputs: () => ({}),
+  btn: () => '',
+  colabHandoff: () => '',
+  evaluation: null,
+  practiceBatch: () => false,
   $: id => {
     assert.equal(id, 'rl-project-sources');
     return {cloneNode(deep) {
@@ -39,9 +47,9 @@ const context = {
     }};
   }
 };
-const names = ['exportReviewSummary', 'exportReviewStatus', 'projectSourcesNext'];
+const names = ['exportReviewSummary', 'exportReviewStatus', 'projectSourcesNext', 'journeyExport'];
 const functions = names.map(name => html.match(new RegExp('^function ' + name + '\\([^]*?^}', 'm'))[0]);
-const [summary, status, card] = vm.runInNewContext(functions.join('\n') + '\n[' + names.join(',') + ']', context);
+const [summary, status, card, guidedExport] = vm.runInNewContext(functions.join('\n') + '\n[' + names.join(',') + ']', context);
 for (const [records, expectedCount, expectedLabel] of [
   [[{}, {}, {}, {}], 0, 'Download this batch.'],
   [[{decision: 'keep'}, {}], 1, 'Download this batch.'],
@@ -51,6 +59,9 @@ for (const [records, expectedCount, expectedLabel] of [
   const review = summary(records);
   assert.match(status(review), new RegExp(expectedCount + ' of ' + records.length + ' exportable examples'));
   assert.equal(card(review).match(cardLabel)[2], expectedLabel);
+  context.records = records;
+  assert.ok(guidedExport().includes(status(review)));
+  assert.match(status(review), /data-action="to-1"[^>]*>Check any example/);
 }
 context.location.protocol = 'file:';
 assert.equal(card(summary([{decision: 'keep'}])), '');
