@@ -46,8 +46,10 @@ def build(target):
                 html=html.replace('id="kit-notebook">null','id="kit-notebook">'+notebook).replace('/* RL_TRAINING_KIT */',kit)
             def replace(match):
                 route=match[2]
+                if route=='/tools/find-data/':
+                    return match[1]+'https://recordline-preview.enthusiastic-mass.workers.dev'+route+(match[3] or '')+'"'
                 # The guided web route and training links do not render on file://.
-                if route in {'/training/','/training/resume/','/tools/find-data/'} or route.startswith('/training/recordline-first-training.ipynb'):
+                if route in {'/training/','/training/resume/'} or route.startswith('/training/recordline-first-training.ipynb'):
                     return match[0]
                 if route not in paths:
                     raise ValueError(f'Offline route missing: {route}')

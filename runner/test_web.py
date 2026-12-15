@@ -1,12 +1,27 @@
 import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
+from zipfile import ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 class WebTests(unittest.TestCase):
+    def test_offline_sources_public_discovery_link(self):
+        with tempfile.TemporaryDirectory() as directory:
+            archive = Path(directory) / "offline.zip"
+            subprocess.run([sys.executable, "scripts/build_offline.py", str(archive)],
+                           cwd=ROOT, check=True, capture_output=True)
+            with ZipFile(archive) as bundle:
+                sources = bundle.read("sources.html").decode("utf-8")
+            self.assertIn(
+                'href="https://recordline-preview.enthusiastic-mass.workers.dev/tools/find-data/#routing-starter"',
+                sources,
+            )
+
     def test_export_card_matches_recorded_human_decisions(self):
         script = r"""
 import assert from 'node:assert/strict';
