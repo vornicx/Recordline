@@ -181,7 +181,7 @@ export default {async fetch(request,env){
  if(path==='/recordline-offline.html'){
    const asset=await env.ASSETS.fetch(new Request(new URL(workspacePath,url)));
    const source=asset.ok?(await asset.text()).replace('/* RL_TOOL_THEME */',()=>toolTheme):'';
-   const offline=source.replace(/<!-- RL_NOTEBOOK_START -->[\s\S]*?<!-- RL_NOTEBOOK_END -->\n/u,'');
+   const offline=source.replace(/<!-- RL_NOTEBOOK_START -->[\s\S]*?<!-- RL_NOTEBOOK_END -->\r?\n/u,'');
    if(offline===source)return finish(html('Standalone workspace unavailable.',503));
    return finish(new Response(offline,{headers:{...headers,'Content-Type':'text/html; charset=utf-8','Content-Disposition':'attachment; filename="recordline-offline.html"','Cache-Control':'no-cache'}}));
  }

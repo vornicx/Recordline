@@ -22,6 +22,27 @@ class WebTests(unittest.TestCase):
                 sources,
             )
 
+    def test_standalone_offline_workspace_accepts_crlf(self):
+        script = r"""
+import assert from 'node:assert/strict';
+import worker from './src/worker.mjs';
+
+for (const eol of ['\n', '\r\n']) {
+  const workspace = ['before', '<!-- RL_NOTEBOOK_START -->', 'notebook',
+    '<!-- RL_NOTEBOOK_END -->', 'after'].join(eol);
+  const response = await worker.fetch(new Request('https://recordline.example/recordline-offline.html'),
+    {ASSETS: {fetch: () => new Response(workspace)}});
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('content-disposition'), 'attachment; filename="recordline-offline.html"');
+  assert.equal(await response.text(), 'before' + eol + 'after');
+}
+"""
+        result = subprocess.run(
+            ["node", "--input-type=module", "--eval", script],
+            cwd=ROOT, capture_output=True, encoding="utf-8",
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_export_card_matches_recorded_human_decisions(self):
         script = r"""
 import assert from 'node:assert/strict';
