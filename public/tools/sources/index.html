@@ -99,6 +99,12 @@ body main :is(.panel,.card){border-radius:12px}
 <main class="wrap">
 <div class="studio-hero project-hero"><div class="hero-copy"><span class="studio-label">Project Sources</span><h1>Collect <em>your examples.</em></h1><div class="rail"><button type="button" id="examples">Try an example</button><button type="button" id="quick-save" hidden>Save draft</button></div><p id="quick-save-status" class="muted hint" role="status" hidden></p><p id="practice-status" class="muted hint" role="status" hidden></p><p id="practice-link-wrap" hidden><a id="practice-link" target="_blank" rel="noopener noreferrer">Open fictional example in a new tab ↗</a></p><p class="mono muted tool-note">On-device · No uploads</p></div>
 <nav class="project-index" aria-label="Project workflow"><ol><li><a href="#file"><span class="mono">01</span> Add</a></li><li><a href="#review-workflow"><span class="mono">02</span> Review</a></li><li><a href="#export-workflow"><span class="mono">03</span> Export</a></li></ol></nav></div>
+<section class="panel band" aria-labelledby="start-training-project">
+<h2 id="start-training-project">From source to training kit</h2>
+<ol><li><strong>Get your examples.</strong> <a href="/tools/find-data/#routing-starter">Find public datasets or download the Spanish starter</a>. Check the license, then import its project handoff below. For your own CSV, JSON, text or email, <a href="/tools/prepare/#guided-files">prepare your files</a>, check the decoded preview and field mapping, then download <code>train.jsonl</code>.</li>
+<li><strong>Keep evaluation separate.</strong> Add the JSONL below as Training, then a different batch as Evaluation. Use the same group for related records and review overlap warnings.</li>
+<li><strong>Download a kit and run it.</strong> <a href="#training-kit">Go to the training kit</a> or <a href="training-options.html">compare training options</a>. Preparation and packing stay on your device.</li></ol>
+</section>
 <section class="workflow-section" id="add-workflow"><h2 class="section-title"><span class="section-number" aria-hidden="true">01</span> Add a source</h2><p class="muted" id="discovery-prefill" role="status"></p><details class="panel" id="public-source-picker"><summary>Use a public dataset link</summary><div class="details-body"><form id="public-source-form"><label for="public-source-url">Hugging Face or Zenodo link</label><input id="public-source-url" type="text" inputmode="url" autocomplete="off" maxlength="260" required aria-describedby="public-source-status"><div class="rail"><button type="submit">Fill in source details</button></div><p id="public-source-status" class="muted hint" role="status"></p></form></div></details><form id="source-form" class="panel">
 <div class="file-first"><label for="file">Choose a reviewed JSONL file</label><input id="file" type="file" accept=".jsonl,application/x-ndjson" required>
 <p class="file-links muted"><a id="prepare-link" href="/tools/prepare/#app" target="_blank" rel="noopener noreferrer" aria-label="Clean a CSV or email first (new tab)">Clean a CSV or email first ↗</a><span id="discovery-next" hidden> · <a id="discovery-link" target="_blank" rel="noopener noreferrer" aria-label="Find a dataset (new tab)">Find a dataset ↗</a></span></p></div>
@@ -148,6 +154,13 @@ body main :is(.panel,.card){border-radius:12px}
 </div></div></details>
 <p id="source-results" class="muted" role="status" hidden></p><ul class="rows" id="rows"></ul><p id="split-status" class="muted" role="status"></p><p id="counts" class="mono" aria-live="polite"></p><p id="warning" class="warn"></p><div id="conflict-details" class="warn" hidden><strong id="conflict-heading" tabindex="-1">Conflicts to review</strong><ul id="conflict-list"></ul><p class="muted">Example numbers count non-empty entries in each imported file. Compare both examples and choose which one to exclude.</p></div>
 </section><section class="workflow-section" id="export-workflow"><h2 class="section-title"><span class="section-number" aria-hidden="true">03</span> Export and verify</h2><div class="rail"><button class="primary" id="snapshot" disabled>Freeze dataset (ZIP)</button><button id="bundle" disabled>Download data project</button><button id="train" disabled>Train JSONL</button><button id="eval" disabled>Eval JSONL</button></div><p class="muted">ZIP: training, evaluation and checksums. Save a draft for provenance. The overlap check matches normalized text, not paraphrases.</p><p id="snapshot-status" class="muted" role="status"></p><code id="snapshot-full-id" hidden></code>
+<section class="panel band" id="training-kit" aria-labelledby="training-kit-title">
+<h3 id="training-kit-title">Download the input kit and train</h3>
+<p>Includes <code>data/train.jsonl</code>, <code>data/evaluation.jsonl</code>, checksums, a local runner, a Colab notebook, configuration, a model card template and a summary audit. No raw files, private source names or review notes.</p>
+<p>Add at least two distinct examples in each split and resolve conflicts. Unpack the ZIP and run <code>python run.py validate</code>. If you used public data, check attribution requirements before sharing.</p>
+<div class="rail"><button class="primary" id="download-kit" type="button" disabled>Download training kit (ZIP)</button><a href="training-options.html">Where and how to train →</a></div>
+<p id="kit-status" role="status" class="muted"></p>
+</section>
 <details class="panel" id="source-credits"><summary>Share source credits</summary><div class="details-body">
 <p class="muted" id="credits-help">Freeze a ZIP first. Then write the public credits to send alongside it, not inside it.</p>
 <fieldset id="credits-fields" disabled><legend>Credits for this snapshot</legend>
@@ -170,6 +183,8 @@ body main :is(.panel,.card){border-radius:12px}
 <p class="muted">Checks exact content, not accuracy or permissions. No uploads.</p></div></details>
 <details class="panel"><summary>Save or resume your draft</summary><div class="details-body"><p>Pick up before both groups are ready. Draft files contain original text and source details. Keep them private.</p><div class="rail"><button id="save-draft" type="button" disabled>Save draft</button></div><label for="open-draft">Open a saved draft</label><input id="open-draft" type="file" accept=".json,application/json"><p id="draft-status" class="muted hint" role="status"></p></div></details>
 <p class="muted">The data project contains original examples. Keep it private.</p><p class="muted">For the guided Spanish support example, include 2–48 training messages and 2–24 evaluation messages from different groups. Download the data project and <a href="/crear/#open-data-project" target="_blank" rel="noopener">open it in the guided project (new tab)</a> to label each set separately. The source list stays open here.</p></section></main>
+<script type="application/json" id="kit-notebook">null</script>
+<script>/* RL_TRAINING_KIT */</script>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
@@ -575,6 +590,7 @@ function render(){
  $('quick-save').hidden=!state.items.length;
  $('quick-save-status').hidden=true;$('quick-save-status').textContent='';
  for(const id of ['bundle','train','eval','snapshot'])$(id).disabled=!!b.conflicts.length||!b.train.length||!b.ev.length||id==='snapshot'&&state.freezing;
+ $('download-kit').disabled=buildingKit||!!b.conflicts.length||!globalThis.RecordlineTrainingKit||!!RecordlineTrainingKit.kitProblem(b.train,b.ev);
  $('verify-files').disabled=state.verifying||!!b.conflicts.length||!b.train.length||!b.ev.length;
 }
 async function readSourceRows(file){
@@ -844,6 +860,24 @@ function zipStore(files){
  }
  return new Blob([...local,...central,bytes(22,[[4,0,0x06054b50],[2,8,files.length],[2,10,files.length],[4,12,centralSize],[4,16,offset]])],{type:'application/zip'});
 }
+
+let buildingKit=false;
+$('download-kit').onclick=async()=>{
+ const batch=build(),button=$('download-kit'),status=$('kit-status'),revision=state.revision;
+ if(buildingKit||button.disabled||batch.conflicts.length)return;
+ buildingKit=true;button.disabled=true;status.textContent='Checking the split and packing the kit locally…';
+ try{
+  if(!globalThis.crypto?.subtle)throw Error('Use HTTPS or a compatible offline browser to create the verified kit.');
+  const {kitId,files}=await RecordlineTrainingKit.kitFiles(batch,state.items,$('kit-notebook').textContent,digest);
+  if(state.revision!==revision)throw Error('Sources changed. Download a new kit for the updated project.');
+  download('recordline-training-'+kitId.slice(0,12)+'.zip',zipStore(files));
+  status.textContent='Kit downloaded. Run python run.py validate after extracting it. Kit ID: '+kitId;
+ }catch(error){status.textContent=error.message;}
+ finally{
+  buildingKit=false;
+  const current=build();button.disabled=!!current.conflicts.length||!!RecordlineTrainingKit.kitProblem(current.train,current.ev);
+ }
+};
 
 let creditSnapshot=null,creditReferences=[];
 function refreshCreditButton(){

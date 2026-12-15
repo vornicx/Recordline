@@ -35,9 +35,15 @@ main{width:min(54rem,100%);margin:auto;padding:clamp(1.25rem,6vw,4rem)}h1{font-s
 def build(target):
     with zipfile.ZipFile(target,'x',compression=zipfile.ZIP_DEFLATED) as z:
         css=theme()
+        prepare=(ROOT/'public/tools/prepare/index.html').read_text(encoding='utf-8')
+        notebook=prepare.split('id="rl-notebook">',1)[1].split('</script>',1)[0]
+        z.write(ROOT/'public/tools/sources/training-options.html','training-options.html')
+        kit=(ROOT/'public/tools/sources/training-kit.js').read_text(encoding='utf-8')
         z.writestr('START.html',START.replace('/* RL_TOOL_THEME */',css))
         for src,filename in PAGES.values():
             html=(ROOT/'public'/src).read_text(encoding='utf-8')
+            if filename=='sources.html':
+                html=html.replace('id="kit-notebook">null','id="kit-notebook">'+notebook).replace('/* RL_TRAINING_KIT */',kit)
             def replace(match):
                 route=match[2]
                 # The guided web route and training links do not render on file://.

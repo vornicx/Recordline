@@ -148,6 +148,12 @@ export default {async fetch(request,env){
  if(path==='/example/')return finish(html(layout('Worked example · Recordline','Follow a fictional record from input to export.','',examplePage(url.searchParams.get('view')))));
  if(path==='/tools/')return finish(html(layout('Tools · Recordline','Local-first tools for datasets and model customization.','/tools/',directory(url.searchParams.get('task')))));
  if(path==='/api/tools'){return finish(Response.json({tools},{headers:{...headers,'Cache-Control':'public, max-age=60'}}));}
+ if(path==='/tools/sources/training-options.html'){
+   const asset=await env.ASSETS.fetch(request);
+   const h=new Headers(asset.headers);
+   h.set('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
+   return finish(new Response(asset.body,{status:asset.status,headers:h}));
+ }
  if(pages[path]){const p=pages[path];return finish(html(layout(p.title+' · Recordline',p.description,path,p.body,{lang:p.lang})));}
  if(['/training/resume/','/crear/','/tools/prepare/','/tools/sources/','/tools/model-planner/','/tools/model-lab/','/tools/find-data/','/tools/images/','/tools/create-data/'].includes(path)){
     url.pathname=path+'index.html';
@@ -158,6 +164,14 @@ export default {async fetch(request,env){
     h.set('Content-Security-Policy',"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src "+images+"; connect-src "+connection+"; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
     let rendered=request.method==='GET'?(await asset.text()).replace('/* RL_TOOL_THEME */',()=>toolTheme):null;
     if(path==='/tools/prepare/'&&rendered)rendered=rendered.replaceAll('href="#home"','href="/"');
+    if(path==='/tools/sources/'&&rendered){
+      const kit=await env.ASSETS.fetch(new Request(new URL('/tools/sources/training-kit.js',url)));
+      if(kit.ok){
+        const kitScript=await kit.text();
+        rendered=rendered.replace('/* RL_TRAINING_KIT */',()=>kitScript)
+          .replace('id="kit-notebook">null',()=> 'id="kit-notebook">'+trainingNotebook.replaceAll('<','\\u003c'));
+      }
+    }
     h.delete('content-length');
     h.delete('etag');
     h.set('Cache-Control','no-cache');

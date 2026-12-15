@@ -60,7 +60,9 @@ for (const [records, expectedCount, expectedLabel] of [
   assert.match(status(review), new RegExp(expectedCount + ' of ' + records.length + ' exportable examples'));
   assert.equal(card(review).match(cardLabel)[2], expectedLabel);
   context.records = records;
-  assert.ok(guidedExport().includes(status(review)));
+  const guided = guidedExport();
+  assert.ok(guided.includes(status(review)));
+  assert.ok(guided.includes(expectedLabel));
   assert.match(status(review), /data-action="to-1"[^>]*>Check any example/);
 }
 context.location.protocol = 'file:';
