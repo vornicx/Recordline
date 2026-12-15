@@ -10,7 +10,7 @@ export const server=http.createServer(async(req,res)=>{
 try{
  const original=new URL(req.url,'http://127.0.0.1:'+port);
  const request=new Request(original,{method:req.method,headers:req.headers});
- const response=await worker.fetch(request,{ASSETS:{async fetch(req){
+ const response=await worker.fetch(request,{LOCAL_DEV:true,ASSETS:{async fetch(req){
  const name=path.resolve(folder,'.'+new URL(req.url).pathname);
  if(!name.startsWith(folder))return new Response(null,{status:404});
  try{const b=await fs.readFile(name);return new Response(req.method==='HEAD'?null:b,{headers:{'Content-Type':types[path.extname(name)]||'application/octet-stream'}});}

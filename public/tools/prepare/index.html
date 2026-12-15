@@ -170,7 +170,7 @@ TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorr
 </main></section>
 <input id="rl-files" type="file" accept=".csv,.tsv,.json,.jsonl,.txt,.md,.markdown,.eml,.mbox" multiple aria-label="Import source files" hidden>
 <template id="rl-project-sources">
- <div class="r-collect-callout"><div><strong>Build separate training and evaluation sets</strong><p class="muted">Download this reviewed batch. Prepare a different batch for evaluation, then add each JSONL file to the right set. Never put the same conversation in both sets. Project Sources opens in a new tab; choose your downloaded files there.</p></div><a href="/tools/sources/" target="_blank" rel="noopener">Open Project Sources</a></div>
+ <div class="r-collect-callout"><div><strong>Build separate training and evaluation sets</strong><p class="muted"><span data-download-batch>Download this batch.</span> Prepare a different batch for evaluation, then add each JSONL file to the right set. Never put the same conversation in both sets. Project Sources opens in a new tab; choose your downloaded files there.</p></div><a href="/tools/sources/" target="_blank" rel="noopener">Open Project Sources</a></div>
 </template>
 
 <!-- RL_NOTEBOOK_START --><script type="application/json" id="rl-notebook">{
@@ -1127,28 +1127,26 @@ TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorr
       return {...r,user:u,assistant:a,requiresRepair,privacyBlocking,redactions,duplicateOf,flags,flag:flags.join(' · ')};
     });
   }
-  function sample() {
-    return table(
-      'id,asunto,mensaje_cliente,respuesta_agente,estado\n'+
-      'T-001,Delivery,"Still waiting. Email sam@example.test.","Your spare charger ships tomorrow.",closed\n'+
-      'T-002,Reference,"The slip says 609.711.206. What does it mean?","Check the reference printed below your order total.",closed\n'+
-      'T-003,Power,"My phone will not switch on.","Hold the power button for ten seconds, then try a compatible charger.",closed\n'+
-      'T-004,Returns,"Could I return an unopened charger?",,open\n'+
-      'T-005,Charging,"The USB port shows dust.\nHow should I clean it?","Turn the phone off and consult the manufacturer care guide.",closed\n'+
-      'T-006,Malformed,"Where is the receipt?",shifted,"Open your purchase history.",closed\n'+
-      'T-007,Power,"My phone will not switch on.","Hold the power button for ten seconds, then try a compatible charger.",closed\n'+
-      'T-008,Address,"Is my updated delivery email verified?","Open the confirmation link in the verification email.",closed',
-      ',', 'tickets_q4.csv');
-  }
   function tableHeaderRoles(headers){
     const keys=new Set(headers.map(normalized));
     return {user:[...userKeys,...subjectKeys].some(k=>keys.has(k)),assistant:assistantKeys.some(k=>keys.has(k))};
   }
-  root.RecordlineEngine={parse,analyze,sample,decodeText:decode,parseUniqueJSON,tableHeaderRoles};
+  root.RecordlineEngine={parse,analyze,decodeText:decode,parseUniqueJSON,tableHeaderRoles};
 })(typeof window==='undefined'?globalThis:window);
 
 
 
+</script>
+<script type="text/plain" id="rl-pilot-csv">id,asunto,mensaje_cliente,respuesta_agente,estado
+T-001,Delivery,"Still waiting. Email sam@example.test.","Your spare charger ships tomorrow.",closed
+T-002,Reference,"The slip says 609.711.206. What does it mean?","Check the reference printed below your order total.",closed
+T-003,Power,"My phone will not switch on.","Hold the power button for ten seconds, then try a compatible charger.",closed
+T-004,Returns,"Could I return an unopened charger?",,open
+T-005,Charging,"The USB port shows dust.
+How should I clean it?","Turn the phone off and consult the manufacturer care guide.",closed
+T-006,Malformed,"Where is the receipt?",shifted,"Open your purchase history.",closed
+T-007,Power,"My phone will not switch on.","Hold the power button for ten seconds, then try a compatible charger.",closed
+T-008,Address,"Is my updated delivery email verified?","Open the confirmation link in the verification email.",closed
 </script>
 <script>
 
@@ -1493,11 +1491,12 @@ function journeyExport(){
  const good=trainable();
  const bundle=notebookInputs();
  const practice='<div class="rl-first-run"><div><strong>Try the built-in training sample</strong><span>Uses different fictional data already in the notebook.</span></div>'+btn('Start training practice','journey-demo')+'</div>';
- return '<p class="mono overline">03 / PREPARE</p><h2>Get your files ready.</h2><p class="muted support">'+number(good.length)+(good.length===1?' reviewed example':' reviewed examples')+' ready to download. No test set needed for this file.</p>'
+ return '<p class="mono overline">03 / PREPARE</p><h2>Get your files ready.</h2><p class="muted support">'+number(good.length)+(good.length===1?' example':' examples')+' ready to download. No test set needed for this file.</p>'
+ +exportReviewStatus(exportReviewSummary(good))
  +'<div class="rail">'+btn('Download train.jsonl','train','primary')+'</div>'+colabHandoff()
  +'<details class="rl-fold"><summary>Other downloads and decision log</summary>'+(evaluation&&!bundle.problem?btn('Download evaluation.jsonl','journey-download-eval'):'')+btn('Download decision log','audit-csv')+btn('Audit JSON','audit-json')+'<p class="muted">Use fictional data for this pilot. Masking can miss identifying details.</p></details>'
  +'<section class="rl-export-plan" aria-label="Optional model training"><div class="rl-plan-row"><span class="mono rl-plan-index" aria-hidden="true">01</span><div><h3>Train a model (optional)</h3><p>Use a separate test set to compare it with the original model.</p></div></div>'
- +(practiceBatch()?'<p class="rl-first-run"><strong>Practice batch</strong> <span>The notebook uses the records you reviewed and separate sample questions.</span></p>':'')
+ +(practiceBatch()?'<p class="rl-first-run"><strong>Practice batch</strong> <span>The notebook uses the exportable examples and separate sample questions.</span></p>':'')
  +'<div class="rl-plan-row"><span class="mono rl-plan-index" aria-hidden="true">02</span><div><h3>Add questions to test the model</h3><p>'+(evaluation?x(evaluation.name)+' · '+number(evaluation.rows.length)+' examples':'Write two new questions, or add a separate evaluation file.')+'</p></div><div class="rail">'+btn(evaluation?.written?'Edit test examples':'Write test examples','journey-write-eval','',good.length<2||good.length>48)+btn(evaluation?'Replace evaluation file':'Choose evaluation file','journey-eval','',good.length<2||good.length>48)+'</div></div>'
  +(bundle.problem?'<p class="notice flagged" role="alert">'+x(bundle.problem)+'</p>':'')
  +'<div class="rl-plan-row"><span class="mono rl-plan-index" aria-hidden="true">03</span><div><h3>Train and compare</h3><p>'+(bundle.ready?'Both sets are ready. Download one notebook with everything inside.':'Add a separate test set to unlock this step.')+'</p></div>'+btn('Continue with these files','journey-custom','',!bundle.ready)+'</div></section>'
@@ -1689,7 +1688,7 @@ function reviewDecisionNote(){
 const remaining=n=>number(n)+(n===1?' decision remaining':' decisions remaining');
 function reviewView(){
 const list=pendingList();
-if(!list.length)return header('03 / Decisions','Review complete','No flagged records are waiting for a decision. Check that your answers are current, even on examples with no alert.')
+ if(!list.length)return header('03 / Decisions','No pending alerts','No flagged records are waiting for a decision. This does not mean every example was reviewed by a person.')
  +'<div class="notice" role="status">No decisions pending.</div><div class="rail end">'+btn('Check any example','to-1')+btn(onJourney()?'Prepare files →':'Open export →','to-3','primary')+'</div>'+ledger();
 reviewOffset=Math.max(0,Math.min(reviewOffset,list.length-1));
 const r=list[reviewOffset];
@@ -1708,17 +1707,27 @@ function ledger(){
 const done=state.records.filter(r=>r.decision);
 return done.length?'<details class="rl-fold" id="rl-decision-history"><summary>Decision history ('+number(done.length)+')</summary><ul class="rl-history">'+done.slice().reverse().map(r=>'<li><span><strong>'+x(r.decision)+'</strong> <span class="mono">'+x(r.source)+'</span>'+(r.note?'<br><span class="muted">'+x(r.note)+'</span>':'')+'</span>'+btn('Reopen','reopen','','', 'data-row="'+x(r._key)+'" aria-label="Reopen decision for '+x(r.source)+'"')+'</li>').join('')+'</ul></details>':'';
 }
-function projectSourcesNext(){
- const section=$('rl-project-sources');
+function projectSourcesNext({total,decided}){
+ const section=$('rl-project-sources').cloneNode(true);
  const href=section.content.querySelector('a').getAttribute('href');
- return location.protocol==='file:'&&href.startsWith('/')?'':section.innerHTML;
+ if(location.protocol==='file:'&&href.startsWith('/'))return '';
+ if(total>0&&decided===total)section.content.querySelector('[data-download-batch]').textContent='Download this reviewed batch.';
+ return section.innerHTML;
 }
 function trainingHandoff(){
  if(location.protocol==='file:')return '';
  return '<section class="rl-handoff" aria-label="Download and continue" id="rl-handoff"><div class="rl-handoff-actions"><div><p class="mono">01 / SAVE YOUR DATA</p>'+btn('Download train.jsonl','train','primary',false,'id="rl-handoff-download"')+'</div><div><p class="mono">02 / NEXT STEP</p><a id="rl-handoff-continue" class="button" href="/training/" target="_blank" rel="noopener">Continue to training <span aria-hidden="true">↗</span></a></div></div><p id="rl-training-export-status" role="status">No upload needed for the practice run.</p></section>';
 }
+const auditExplanation='<p class="muted support">The decision log uses <code>automatic</code> when no human decision is recorded. <code>keep</code>, <code>edit</code> and <code>exclude</code> are explicit decisions. The training JSONL contains only the prepared messages.</p>';
+function exportReviewSummary(records){
+ return {total:records.length,decided:records.filter(r=>r.decision).length};
+}
+function exportReviewStatus({total,decided}){
+ return '<p class="muted support">No pending alerts. '+number(decided)+' of '+number(total)+' exportable examples have a recorded human decision. <button class="subtle" data-action="to-1" type="button">Check any example</button> before sharing or training.</p>';
+}
 function exportView(){
-const c=counts(), good=trainable();
+ const c=counts(), good=trainable();
+ const review=exportReviewSummary(good);
 const blocked=c.pending>0||c.invalidFiles>0||state.busy;
 const handoff=!blocked&&good.length?trainingHandoff():'';
 
@@ -1728,11 +1737,11 @@ return (guided()?header('04 / Download',handoff?'Your training file is ready.':'
  +(sampleBatch()?'<div class="rl-first-run"><div><strong>Fictional sample</strong><span>Start a separate workspace for your own records.</span></div>'+newProjectFromSample()+'</div>':'')
  +'<div class="metrics"><div class="metric"><b>'+number(good.length)+'</b><span class="mono">TRAINING ROWS</span></div><div class="metric"><b>'+number(c.pending)+'</b><span class="mono">PENDING</span></div><div class="metric"><b>'+number(c.excluded)+'</b><span class="mono">EXCLUDED</span></div></div>'+box
  +(!guided()&&good.length?'<h3>Training preview</h3><pre class="preview">'+x(good.slice(0,3).map(compact).join('\n'))+'</pre>':'')
- +(!blocked&&good.length?'<p class="muted support">No pending alerts is not a quality check. <button class="subtle" data-action="to-1" type="button">Check any example</button> before downloading if you have not reviewed the answers.</p>':'')+'<div class="rail">'+(!handoff?btn(guided()?'Download training file':'Train JSONL ↓','train','primary',blocked||!good.length):'')+btn(guided()?'Download decision log':'Audit CSV ↓','audit-csv','',blocked)+'</div>'
+ +(!blocked&&good.length?exportReviewStatus(review):'')+'<div class="rail">'+(!handoff?btn(guided()?'Download training file':'Train JSONL ↓','train','primary',blocked||!good.length):'')+btn(guided()?'Download decision log':'Audit CSV ↓','audit-csv','',blocked)+'</div>'
  +(!blocked?'<aside class="rl-data-note rl-data-note--export" id="rl-export-privacy" aria-label="Before sharing"><strong>Review before sharing</strong><span>Masking can miss identifying details. Check your training file and decision log.</span></aside>':'')
  +(guided()?'<details class="rl-fold"><summary>More formats and technical options</summary>':'<div>')+'<div class="rail">'+btn('Audit JSON ↓','audit-json','',blocked)+btn('Axolotl config fragment ↓','axolotl','',blocked||!good.length)+'</div>'+(guided()?'</details>':'</div>')
- +(guided()?'<p class="muted support">Your training file is called <code>train.jsonl</code>. It contains only the prepared conversations. The decision log tells you what was kept, edited or left out.</p>':'')
- +(!blocked&&good.length?projectSourcesNext():'')
+ +auditExplanation
+ +(!blocked&&good.length?projectSourcesNext(review):'')
  +'<p class="support muted">Audit logs record sources and decisions, not original messages. Decision times come from this device and are not independently verified. Source names, license notes and decision notes may still contain sensitive information. Keep the saved project to check the original terms.</p><details class="rl-fold"><summary>Using this dataset</summary><p class="muted">Place the Axolotl dataset config beside train.jsonl and merge its dataset settings into your training configuration. For Unsloth, load the messages column and apply your model’s chat template. This app does not run training or check model-specific requirements. Ollama takes supported model weights, not this JSONL. Prepare a different batch for evaluation. Never reuse this training file as the evaluation set.</p>'+(location.protocol!=='file:'?'<p><a href="'+x('/guides/#after-export')+'">Compare training and local runtime options</a></p>':'')+'</details>';
 }
 function render(focus=false){
@@ -1816,8 +1825,9 @@ if(state.busy||state.files.length||document.querySelector('dialog[open]')){
  if(state.step===2||(state.step===1&&state.manual))readReviewDraft();
  render();speak('Your current project is unchanged. Open the example in a new tab to practice separately.');return;
 }
-const records=engine.sample();
-state.files.push({id:++state.serial,name:'tickets_q4.csv',format:'CSV',encoding:'UTF-8',records,demo:true});
+const name='tickets_q4.csv';
+const {format,encoding,records}=engine.parse(name,new TextEncoder().encode($('rl-pilot-csv').textContent));
+state.files.push({id:++state.serial,name,format,encoding,records,demo:true});
 rebuild();
 to(1);
 speak('Example loaded. '+counts().pending+' decisions pending.');
@@ -2044,7 +2054,7 @@ const options=m.headers.map((h,i)=>'<option value="'+i+'">'+x(h)+(m.format==='JS
 $('rl-map-title').textContent=m.format==='JSONL'?'Map JSONL fields':'Map columns';
 const guess=!f.selected?suggestColumns(m.headers):null;
 const prev=f.selected||guess||[-1,-1];
-$('rl-map-instructions').textContent=f.selected?'Check the current pairing. Changing it resets reviewed decisions and categories for this file.':guess?'Suggested from the column names. Check the examples before applying.':'Choose which columns contain the questions and answers.';
+$('rl-map-instructions').textContent=f.selected?'Check the current pairing. Changing it resets recorded decisions and categories for this file.':guess?'Suggested from the column names. Check the examples before applying.':'Choose which columns contain the questions and answers.';
 d.dataset.file=String(id);
 $('rl-map-name').textContent=fileDisplayName(f)+' · '+number(m.total)+' records';
 for(const [select,i] of [[$('rl-map-user'),prev[0]],[$('rl-map-assistant'),prev[1]]]){select.innerHTML='<option value="">Choose a column</option>'+options;select.value=i>=0?String(i):'';}
@@ -2193,7 +2203,7 @@ return state.records.map((r,i)=>{
  const n=notes[i];
  const withheld=Boolean(n?.privacyBlocking||n?.flags?.some(f=>/Ambiguous number|Possible reference or personal ID|Unreadable characters/.test(f)));
  const note=withheld?'[NOTE_WITHHELD_FOR_REVIEW]':(n?.assistant||'');
- return {record:i+1,source:safeSource(r.source),decision:r.decision||'automatic',reason:r.reviewFlag||r.flag||'',related_record:Number.isInteger(r.duplicateOf)?r.duplicateOf+1:'',redactions:r.redactions??0,note,note_privacy:withheld?'withheld':n?.redactions?'masked':'unchanged',source_kind:r.provenance?.kind||'',source_ref:safeSource(r.provenance?.ref),license:safeSource(r.provenance?.license),permission_declared:r.provenance?.declared===true,decision_at_utc:r.decision?r.decisionAt||'':'',audit_schema:auditSchema};
+  return {record:i+1,source:safeSource(r.source),decision:r.decision||'automatic',reason:r.reviewFlag||r.flag||(!r.decision?'No alert; no human decision recorded.':''),related_record:Number.isInteger(r.duplicateOf)?r.duplicateOf+1:'',redactions:r.redactions??0,note,note_privacy:withheld?'withheld':n?.redactions?'masked':'unchanged',source_kind:r.provenance?.kind||'',source_ref:safeSource(r.provenance?.ref),license:safeSource(r.provenance?.license),permission_declared:r.provenance?.declared===true,decision_at_utc:r.decision?r.decisionAt||'':'',audit_schema:auditSchema};
 });
 }
 function saveFile(filename,body,type){
