@@ -24,6 +24,10 @@ const row = (q, a) => ({messages: [{role:'user', content:q}, {role:'assistant', 
 const train = [row('¿Cómo devuelvo un libro?', 'En recepción.'), row('¿Dónde está la sala?', 'Arriba.')];
 const ev = [row('¿Qué horario tiene?', 'Abre a las diez.\u2028Entre semana.\u2023\u2029El domingo no.'), row('¿Tenéis wifi?', 'Sí.')];
 assert.match(kitProblem(train, [row('  ¿CÓMO DEVUELVO UN LIBRO?!', 'Otro'),ev[1]]), /repeated/);
+for (const [first, second] of [['Straße', 'Strasse'], ['ẞ', 'SS'], ['άΣ', 'άσ'], ['Ꭰ', 'ꭰ']]) {
+  assert.match(kitProblem([row(first, 'Answer'), train[1]], [row(second, 'Answer'), ev[1]]), /repeated/);
+}
+assert.equal(kitProblem([row('a_b', 'Answer'), train[1]], [row('a b', 'Answer'), ev[1]]), '');
 assert.match(kitProblem(train, [ev[0]]), /two examples/);
 assert.match(kitProblem(train, [row('Hola', '<|fake|>'),ev[0]]), /reserved tokens/);
 const digest = async data => createHash('sha256').update(data).digest('hex');

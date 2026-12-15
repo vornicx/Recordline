@@ -590,7 +590,9 @@ function render(){
  $('quick-save').hidden=!state.items.length;
  $('quick-save-status').hidden=true;$('quick-save-status').textContent='';
  for(const id of ['bundle','train','eval','snapshot'])$(id).disabled=!!b.conflicts.length||!b.train.length||!b.ev.length||id==='snapshot'&&state.freezing;
- $('download-kit').disabled=buildingKit||!!b.conflicts.length||!globalThis.RecordlineTrainingKit||!!RecordlineTrainingKit.kitProblem(b.train,b.ev);
+ const kitProblem=globalThis.RecordlineTrainingKit?.kitProblem(b.train,b.ev);
+ $('download-kit').disabled=buildingKit||!!b.conflicts.length||kitProblem!=='';
+ if(!buildingKit)$('kit-status').textContent=b.conflicts.length?'Resolve the split conflicts before packing.':kitProblem??'Training kit unavailable.';
  $('verify-files').disabled=state.verifying||!!b.conflicts.length||!b.train.length||!b.ev.length;
 }
 async function readSourceRows(file){

@@ -2,7 +2,14 @@
   const encoder = new TextEncoder();
   const schema = 'recordline.training-kit.v1';
   const limit = 5_000_000;
-  const normalized = text => text.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}]+/gu)?.join(' ') || '';
+  function caseFold(character) {
+    if (character === '\u0131') return character;
+    if (character === '\u1e9e') return 'ss';
+    const upper = character.toUpperCase();
+    return /[\u13a0-\u13f5]/u.test(upper) ? upper : upper.toLowerCase();
+  }
+  const normalized = text => Array.from(text.normalize('NFKC'), caseFold).join('')
+    .match(/[\p{L}\p{N}_]+/gu)?.join(' ') || '';
   const readme = `# Recordline training kit
 
 This is a private **input kit**, not a trained model. It contains prepared data,
@@ -156,7 +163,7 @@ def validate():
     for rows in datasets:
         for row in rows:
             q = row["messages"][0]["content"]
-            key = " ".join(re.findall(r"[^\W_]+", unicodedata.normalize("NFKC", q).lower()))
+            key = " ".join(re.findall(r"\w+", unicodedata.normalize("NFKC", q).casefold()))
             if not key or key in seen:
                 raise ValueError("Repeated or empty normalized question")
             seen.add(key)
