@@ -74,6 +74,14 @@ assert.ok(notebook.cells.some(c => c.source.some(l => l.startsWith('EMBEDDED_JSO
             preflight = run("validate")
             self.assertEqual(preflight.returncode, 0, preflight.stderr)
             self.assertIn("2 train, 2 evaluation; valid.", preflight.stdout)
+            for name in ("DATA_CARD.md", "MODEL_CARD_TEMPLATE.md"):
+                with (base / name).open("ab") as card:
+                    card.write(b"\nPilot notes recorded.\n")
+            edited = run("validate")
+            self.assertEqual(edited.returncode, 0, edited.stderr)
+            self.assertEqual(preflight.stdout, edited.stdout)
+            for name in ("DATA_CARD.md", "MODEL_CARD_TEMPLATE.md"):
+                self.assertIn(f"Warning: Checksum or size mismatch: {name}", edited.stderr)
             for name in ("run.py", "colab.ipynb", "training-config.json", "requirements.txt"):
                 path = base / name
                 original = path.read_bytes()

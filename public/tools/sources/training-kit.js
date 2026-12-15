@@ -23,7 +23,9 @@ the exporter through a trusted channel before extracting or running any files.
 See Recordline's online training guide for the command.
 From the extracted directory: \`python run.py validate\`. Expect a kit ID and both
 split counts. The evaluation split is never used to update weights. If a checksum
-fails, export again. Verify the kit ID against the ID shown in Recordline.
+for data or code fails, export again. You can edit the cards after extracting:
+validation warns about changes to documentation but still checks the data and
+code. Verify the kit ID against the ID shown in Recordline.
 Review near-duplicates and shared conversations yourself; normalized exact
 matching is not semantic deduplication.
 
@@ -127,8 +129,9 @@ import unicodedata, re
 ROOT = Path(__file__).resolve().parent
 DATA = ("data/train.jsonl", "data/evaluation.jsonl")
 SCHEMA = "recordline.training-kit.v2"
-FILES = {*DATA, "README.md", "training-config.json", "requirements.txt", "run.py",
-         "colab.ipynb", "DATA_CARD.md", "MODEL_CARD_TEMPLATE.md", "audit/summary.json"}
+REQUIRED = {*DATA, "training-config.json", "requirements.txt", "run.py", "colab.ipynb"}
+DOCUMENTATION = {"README.md", "DATA_CARD.md", "MODEL_CARD_TEMPLATE.md", "audit/summary.json"}
+FILES = REQUIRED | DOCUMENTATION
 
 def sha(path):
     with path.open("rb") as f:
@@ -156,10 +159,12 @@ def validate():
     authenticated = [SCHEMA]
     for name in sorted(FILES):
         meta, path = manifest["files"][name], ROOT / name
-        actual = sha(path)
-        if actual != meta["sha256"] or path.stat().st_size != meta["bytes"]:
-            raise ValueError(f"Checksum or size mismatch: {name}")
-        authenticated.append(f"{name}:{actual}")
+        if not path.is_file() or sha(path) != meta["sha256"] or path.stat().st_size != meta["bytes"]:
+            message = f"Checksum or size mismatch: {name}"
+            if name in REQUIRED:
+                raise ValueError(message)
+            print(f"Warning: {message}", file=sys.stderr)
+        authenticated.append(f"{name}:{meta['sha256']}")
     kit_id = hashlib.sha256(("\n".join(authenticated) + "\n").encode()).hexdigest()
     if kit_id != manifest["kit_id"]:
         raise ValueError("Kit ID mismatch")
