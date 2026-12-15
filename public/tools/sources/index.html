@@ -106,7 +106,8 @@ body main :is(.panel,.card){border-radius:12px}
 <li><strong>Download a kit and run it.</strong> <a href="#training-kit">Go to the training kit</a> or <a href="training-options.html">compare training options</a>. Preparation and packing stay on your device.</li></ol>
 </section>
 <section class="workflow-section" id="add-workflow"><h2 class="section-title"><span class="section-number" aria-hidden="true">01</span> Add a source</h2><p class="muted" id="discovery-prefill" role="status"></p><details class="panel" id="public-source-picker"><summary>Use a public dataset link</summary><div class="details-body"><form id="public-source-form"><label for="public-source-url">Hugging Face or Zenodo link</label><input id="public-source-url" type="text" inputmode="url" autocomplete="off" maxlength="260" required aria-describedby="public-source-status"><div class="rail"><button type="submit">Fill in source details</button></div><p id="public-source-status" class="muted hint" role="status"></p></form></div></details><form id="source-form" class="panel">
-<div class="file-first"><label for="file">Choose a reviewed JSONL file</label><input id="file" type="file" accept=".jsonl,application/x-ndjson" required>
+<div class="file-first"><label for="file">Choose a JSONL file</label><input id="file" type="file" accept=".jsonl,application/x-ndjson" aria-describedby="source-review-help" required>
+<p id="source-review-help" class="muted">Adding a file checks its format, not whether a person reviewed each example. If you used Dataset Prep, check the human-decision count in its export step; that count is not included in the JSONL.</p>
 <p class="file-links muted"><a id="prepare-link" href="/tools/prepare/#app" target="_blank" rel="noopener noreferrer" aria-label="Clean a CSV or email first (new tab)">Clean a CSV or email first ↗</a><span id="discovery-next" hidden> · <a id="discovery-link" target="_blank" rel="noopener noreferrer" aria-label="Find a dataset (new tab)">Find a dataset ↗</a></span></p></div>
 <div class="formgrid"><div><label for="label">Source name</label><input id="label" maxlength="80" placeholder="e.g. Support tickets" required></div>
 <div><label for="group">Group</label><input id="group" maxlength="80" required placeholder="e.g. support-march" aria-describedby="group-help"><small class="muted" id="group-help">Same conversation, same group.</small><div id="reuse-group" hidden><label for="existing-group">Reuse a group</label><select id="existing-group"></select></div></div>
@@ -117,7 +118,7 @@ body main :is(.panel,.card){border-radius:12px}
 <div class="form-bottom"><div id="group-assignment" class="group-assignment" hidden><p id="group-assignment-status" role="status"></p><button id="use-group-split" type="button" hidden>Use the assigned split</button></div>
 <label class="confirm"><input type="checkbox" id="allow" required> I have permission to use this source for the selected purpose.</label>
 <div class="rail"><button class="primary" type="submit" id="add">Add source</button><button type="button" id="next-source" hidden>Start another source</button></div><p id="status" role="status" class="hint muted"></p></div></form>
-<details class="band panel" id="add-batch"><summary>Add a project handoff</summary><div class="details-body"><p>Use a handoff file from Find datasets or Create datasets. This adds the reviewed examples as new sources; it never replaces the current project. You can still add JSONL files individually above.</p><label for="handoff-file">Project handoff (.json)</label><input id="handoff-file" type="file" accept=".json,application/json"><button type="button" id="handoff-inspect">Inspect handoff</button><p id="handoff-status" class="muted hint" role="status"></p><div id="handoff-confirm" hidden><label class="confirm"><input type="checkbox" id="handoff-rights"> I checked these sources, their permissions and the intended use of each split.</label><button type="button" id="handoff-add">Add sources to current project</button></div></div></details></section><section class="workflow-section" id="review-workflow"><h2 class="section-title"><span class="section-number" aria-hidden="true">02</span> Review sources</h2><p class="ledger-empty muted" id="ledger-empty">No sources yet.</p>
+<details class="band panel" id="add-batch"><summary>Add a project handoff</summary><div class="details-body"><p>Use a handoff file from Find datasets or Create datasets. This adds the examples as new sources after you inspect the handoff; it never replaces the current project. You can still add JSONL files individually above.</p><label for="handoff-file">Project handoff (.json)</label><input id="handoff-file" type="file" accept=".json,application/json"><button type="button" id="handoff-inspect">Inspect handoff</button><p id="handoff-status" class="muted hint" role="status"></p><div id="handoff-confirm" hidden><label class="confirm"><input type="checkbox" id="handoff-rights"> I checked these sources, their permissions and the intended use of each split.</label><button type="button" id="handoff-add">Add sources to current project</button></div></div></details></section><section class="workflow-section" id="review-workflow"><h2 class="section-title"><span class="section-number" aria-hidden="true">02</span> Review sources</h2><p class="ledger-empty muted" id="ledger-empty">No sources yet.</p>
 <section id="overlap-view" class="panel example-view" aria-labelledby="overlap-heading" hidden>
 <h3 id="overlap-heading" tabindex="-1">Compare examples</h3><p id="overlap-kind" class="mono muted"></p>
 <div id="overlap-pair" class="overlap-grid"></div>
@@ -157,7 +158,8 @@ body main :is(.panel,.card){border-radius:12px}
 <section class="panel band" id="training-kit" aria-labelledby="training-kit-title">
 <h3 id="training-kit-title">Download the input kit and train</h3>
 <p>Includes <code>data/train.jsonl</code>, <code>data/evaluation.jsonl</code>, checksums, a local runner, a Colab notebook, configuration, a model card template and a summary audit. No raw files, private source names or review notes.</p>
-<p>Add at least two distinct examples in each split and resolve conflicts. Unpack the ZIP and run <code>python run.py validate</code>. If you used public data, check attribution requirements before sharing.</p>
+<p>Add at least two distinct examples in each split and resolve conflicts. After unpacking, run <code>python run.py validate</code>. The manifest lists SHA-256 checksums. Validation rejects changes to either JSONL split, the runner, notebook, training config or dependencies list. Changes to the README, cards or audit summary produce warnings only. This checks integrity, not permissions, human review or model quality.</p>
+<p>If you used public data, check attribution requirements before sharing.</p>
 <div class="rail"><button class="primary" id="download-kit" type="button" disabled>Download training kit (ZIP)</button><a href="training-options.html">Where and how to train →</a></div>
 <p id="kit-status" role="status" class="muted"></p>
 </section>
@@ -234,7 +236,7 @@ const parse=text=>{
   const toolFields=['tool_calls','function_call','tool_call_id','tools','functions','toolCalls','functionCall','toolCallId'];
   const hasToolFields=value=>value!==null&&typeof value==='object'&&toolFields.some(key=>Object.hasOwn(value,key));
   if(hasToolFields(j)||(Array.isArray(m)&&m.some(x=>hasToolFields(x)||Array.isArray(x?.content)||['function','tool'].includes(x?.role))))
-    throw Error('Line '+(i+1)+': tool calls or structured messages are not supported. Use a reviewed text-only export. No rows from this file were added.');
+    throw Error('Line '+(i+1)+': tool calls or structured messages are not supported. Use a text-only export. No rows from this file were added.');
   if(!Array.isArray(m)||m.length!==2||m[0]?.role!=='user'||m[1]?.role!=='assistant'||m.some(x=>typeof x.content!=='string'||!x.content.trim()))throw Error('Line '+(i+1)+': expected a valid question and answer pair.');
   rows.push({messages:m.map(x=>({role:x.role,content:x.role==='assistant'?x.content:x.content.trim()}))});
   if(rows.length>MAX_RECORDS)throw Error('This file contains over 20,000 examples.');
@@ -612,7 +614,7 @@ $('kind').addEventListener('change',()=>{$('license-wrap').hidden=$('kind').valu
 $('source-form').addEventListener('invalid',()=>{
  const field=['label','group','license','file','allow'].find(id=>!$(id).validity.valid);
  if(!field)return;
- const messages={label:'Enter a name for this source.',group:'Enter the group this source belongs to.',license:'Enter the source license or use terms before adding it.',file:'Choose a reviewed JSONL file.',allow:'Confirm that you can use this source for the selected purpose.'};
+ const messages={label:'Enter a name for this source.',group:'Enter the group this source belongs to.',license:'Enter the source license or use terms before adding it.',file:'Choose a JSONL file.',allow:'Confirm that you can use this source for the selected purpose.'};
  status(messages[field]+' Nothing was added.');
 },true);
 let sourceFormRevision=0;
@@ -869,7 +871,7 @@ $('download-kit').onclick=async()=>{
  if(buildingKit||button.disabled||batch.conflicts.length)return;
  buildingKit=true;button.disabled=true;status.textContent='Checking the split and packing the kit locally…';
  try{
-  if(!globalThis.crypto?.subtle)throw Error('Use HTTPS or a compatible offline browser to create the verified kit.');
+  if(!globalThis.crypto?.subtle)throw Error('Use HTTPS or a compatible offline browser to calculate the kit checksums.');
   const {kitId,files}=await RecordlineTrainingKit.kitFiles(batch,state.items,$('kit-notebook').textContent,digest);
   const archive=zipStore(files),archiveHash=await digest(await archive.arrayBuffer());
   if(state.revision!==revision)throw Error('Sources changed. Download a new kit for the updated project.');
@@ -1011,7 +1013,7 @@ function publicReference(raw){
 function fillPublicReference(name,ref){
  $('kind').value='public';$('kind').dispatchEvent(new Event('change'));
  $('label').value=name.slice(0,80);$('reference').value=ref;
- $('discovery-prefill').textContent='Reference added to the form. Choose a reviewed file and enter the terms you verified before adding the source.';
+ $('discovery-prefill').textContent='Reference added to the form. Choose a JSONL file and enter the terms you verified before adding the source.';
 }
 $('public-source-form').addEventListener('submit',e=>{
  e.preventDefault();
