@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import worker from './src/worker.mjs';
-const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml'};
+const types={'.js':'text/javascript; charset=utf-8','.webp':'image/webp','.woff':'font/woff','.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml'};
 const folder=fileURLToPath(new URL('./public/',import.meta.url));
 const port=Number(process.env.PORT||4371);
 export const server=http.createServer(async(req,res)=>{

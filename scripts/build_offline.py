@@ -1,6 +1,7 @@
 """Generate private offline browser files; no dependencies beyond Python."""
 from pathlib import Path
 import re, sys, zipfile
+from build_theme import theme
 
 ROOT=Path(__file__).resolve().parents[1]
 PAGES={
@@ -19,7 +20,7 @@ START='''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewpo
 *{box-sizing:border-box}body{margin:0;color:#101d35;background:#edf2f9;font:1rem/1.5 system-ui,sans-serif}
 main{width:min(54rem,100%);margin:auto;padding:clamp(1.25rem,6vw,4rem)}h1{font-size:clamp(2.4rem,8vw,5rem);line-height:1;margin:.3rem 0 1rem;letter-spacing:-.06em}kbd,small{font-family:monospace}
 .kicker{color:#0B3FA8;letter-spacing:.13em;text-transform:uppercase}ul{list-style:none;padding:0;border-top:1px solid #9faec7}li{border-bottom:1px solid #9faec7;padding:.75rem 0}li p{margin:0}a{color:#0B3FA8;text-underline-offset:.18em}a:focus-visible{outline:2px solid #0B3FA8;outline-offset:3px}
-</style><main><small class="kicker">Recordline / Offline edition</small><h1>Try it on your device.</h1>
+/* RL_TOOL_THEME */</style><body class="rl-studio page-start"><main><div class="studio-hero"><small class="studio-label">Recordline / Offline edition</small><h1>Try it on <em>your device.</em></h1></div>
 <p>Open one of these tools in a desktop browser. There’s no server, account, or installation. Use fictional data for practice.</p>
 <ul>
 <li><a href="guided.html">Start with the guided project</a><p>Try a small Spanish support-ticket classifier. This is not a language model.</p></li>
@@ -33,7 +34,8 @@ main{width:min(54rem,100%);margin:auto;padding:clamp(1.25rem,6vw,4rem)}h1{font-s
 
 def build(target):
     with zipfile.ZipFile(target,'x',compression=zipfile.ZIP_DEFLATED) as z:
-        z.writestr('START.html',START)
+        css=theme()
+        z.writestr('START.html',START.replace('/* RL_TOOL_THEME */',css))
         for src,filename in PAGES.values():
             html=(ROOT/'public'/src).read_text(encoding='utf-8')
             def replace(match):
@@ -45,7 +47,7 @@ def build(target):
                     raise ValueError(f'Offline route missing: {route}')
                 return match[1]+paths[route]+(match[3] or '')+'"'
             html=re.sub(r'((?:href|src)=")(/[^"#]*)(#[^"]*)?"',replace,html)
-            z.writestr(filename,html)
+            z.writestr(filename,html.replace('/* RL_TOOL_THEME */',css))
         z.writestr('OPEN-ME.txt','Extract all the files together. Open START.html in a desktop browser. Use fictional data only. No account or internet required for the tools.\n')
 
 if __name__=='__main__':

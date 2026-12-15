@@ -121,3 +121,19 @@
 .rl-pilot-runsteps p{margin:0}.rl-pilot-runsteps code{overflow-wrap:anywhere}
 .rl-pilot-tail{font-size:.875rem}
 @media(max-width:720px){.rl-pilot-hero,.rl-pilot-runsteps{grid-template-columns:1fr}.rl-pilot-runsteps li+li{border-left:0;border-top:1px solid #afbfdb}#landing-view .rl-pilot-lead h1{max-width:16ch}.rl-pilot-ledger{max-width:500px}}
+
+/* Shared editorial pages */
+body#landing-view.co{background:#fafafa;color:#151b29;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+body#landing-view.co .r-bar{background:white;border-color:#e6e8ec}
+body#landing-view.co .co-intro{background:linear-gradient(115deg,#f5f9ff,#eef5ff 68%,#dfeaff);border-block:1px solid #e6e8ec}
+body#landing-view.co .co-intro h1{font-size:clamp(2.65rem,6.1vw,6.2rem);font-weight:400;letter-spacing:-.064em;line-height:1.06}
+body#landing-view.co .co-articles h2,body#landing-view.co .co-tool h2{font-weight:400}
+body#landing-view.co .r-button,body#landing-view.co .co-filters a{border-radius:7px}
+body#landing-view.co .r-button{background:#0b3fa8;color:white;border-color:#0b3fa8}
+body#landing-view.co .r-button:hover{background:#0b3fa8}
+body#landing-view.co .co-filters{flex-wrap:wrap}
+body#landing-view.co .r-brand svg{color:#0b3fa8}
+body#landing-view.co .r-bar .co-navcta{display:inline-flex;align-items:center;color:#fff;background:#0b3fa8;border-radius:7px;letter-spacing:-.02em;padding:11px 16px}
+body#landing-view.co .co-tool{background:white;border-color:#dfe7f3}
+body#landing-view.co .r-footer{background:#f3f7ff;color:#121f39;border-color:#dfe7f3}
+@media(max-width:700px){body#landing-view.co .r-bar .co-navcta{display:none}}
