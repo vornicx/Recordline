@@ -1,12 +1,21 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://huggingface.co https://zenodo.org; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><title>Find datasets · Recordline</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://huggingface.co https://zenodo.org; img-src data:; font-src data:; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><title>Find datasets · Recordline</title>
 <style>
 :root{color:#111b2d;background:#f7f6f1;font:16px/1.5 system-ui,sans-serif;--blue:#0b3fa8;--rule:#a2b3cd;--quiet:#445571}*{box-sizing:border-box}body{margin:0}header{border-bottom:1px solid var(--rule);padding:.8rem 0}main{padding:clamp(2rem,7vw,5rem) 0}.wrap{max-width:980px;width:calc(100% - 36px);margin:auto}a{color:var(--blue)}header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px}.mono{font:.76rem ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em}h1{font-size:clamp(2.6rem,8vw,5.6rem);line-height:.95;letter-spacing:-.08em;margin:.4rem 0 1rem}h2{font-size:1.55rem;letter-spacing:-.05em}h3{font-size:1.1rem;margin:0;overflow-wrap:anywhere}p{margin:.5rem 0 .9rem}.lead{max-width:58ch}.muted{color:var(--quiet)}form{background:#fff;border:1px solid var(--rule);padding:clamp(.85rem,3vw,1.35rem)}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem}.span{grid-column:1/-1}.rail{display:flex;gap:.45rem 1rem;flex-wrap:wrap;align-items:center;margin-top:.7rem}label{display:block;font-weight:650}input,select{width:100%;margin-top:.2rem;border:1px solid var(--rule);background:#fff;font:inherit;color:inherit;padding:.45rem;min-height:44px}button{border:1px solid var(--blue);background:var(--blue);color:#fff;font:inherit;font-weight:700;min-height:44px;padding:.55rem .85rem;cursor:pointer}button:disabled{opacity:.55}.results{list-style:none;padding:0}.results li{border-top:1px solid var(--rule);padding:1rem 0}.results a{display:inline-flex;align-items:center;min-height:44px}.note{border-left:3px solid #9a5a18;background:#fff2dc;padding:.65rem .8rem}.step{margin-top:1.5rem;padding-top:.5rem;border-top:1px solid var(--rule)}:focus-visible{outline:2px solid var(--blue);outline-offset:3px}@media(max-width:600px){.grid{grid-template-columns:1fr}}
 .goal-picker{margin:1.75rem 0 1.15rem;border-top:1px solid #9dafc8;padding:1rem 0 .1rem}.goal-picker h2{margin:.25rem 0}.goal-picker .quiet{color:#0b3fa8;background:#fff}.goal-picker .quiet:hover,.goal-picker .quiet:focus-visible{background:#eaf1ff}.goal-picker .mono{margin:0}.goal-picker #goal-note{border-left:3px solid #0b3fa8;padding:.35rem .65rem}
 .record-link{margin:.8rem 0 0}.record-link summary{cursor:pointer;min-height:44px;padding:.62rem .15rem;color:var(--blue);font-weight:680}.record-link form{margin-top:.25rem}.record-link #record-link-status,.record-link #hf-link-status{color:#8e4214}#hf-link-reference{overflow-wrap:anywhere}
-</style></head><body>
-<header><div class="wrap"><a href="/">Recordline</a><a href="/tools/">Tools →</a></div></header>
-<main class="wrap"><p class="mono">00 / Source discovery</p><h1>Find a dataset.</h1><p class="lead">Search Hugging Face for dataset cards or Zenodo for research datasets. Review the source and check its terms before using any files.</p>
+
+html:root{--blue:#0b3fa8;--line:#d6e0f0;--paper:#f8faff;--ink:#121f39;background:#f8faff}
+body{background:#f8faff}
+body>header{background:#fff;border-bottom:1px solid #dfe7f3}
+body>header .wrap>a:first-child{color:#121f39;display:inline-flex;align-items:center;gap:8px;font-size:1.2rem;font-weight:700;letter-spacing:-.05em;text-decoration:none}
+body>header .wrap>a:last-child{color:#0b3fa8;text-decoration:none;font-size:.94rem}
+body main h1{font-weight:450;letter-spacing:-.055em;line-height:1.1}
+body main :is(button,.button,.btn,input:not([type=checkbox],[type=radio]),select,textarea){border-radius:7px}
+body main :is(.panel,.card){border-radius:12px}
+</style><style>/* RL_TOOL_THEME */</style></head><body class="rl-studio page-find-data">
+<header class="studio-nav"><a class="studio-brand" href="/" aria-label="Recordline home" target="_blank" rel="noopener"><svg viewBox="0 0 30 26" width="29" height="25" aria-hidden="true"><path d="M1 4h7l6 9h15M1 13h28M1 22h7l6-9M20 4h9M20 22h9" fill="none" stroke="currentColor" stroke-width="3.3"/></svg>Recordline</a><nav aria-label="Workspace links"><a href="/tools/" target="_blank" rel="noopener noreferrer" aria-label="Tools (new tab)">Tools</a></nav></header>
+<main class="wrap"><div class="studio-hero"><span class="studio-label">Source discovery</span><h1>Find <em>a dataset.</em></h1><p class="lead">Search Hugging Face for dataset cards or Zenodo for research datasets. Review the source and check its terms before using any files.</p></div>
 <section class="goal-picker" aria-labelledby="goal-title"><p class="mono">START WITH A GOAL</p><h2 id="goal-title">What should your model do?</h2>
 <p class="muted">Pick an example to set up a search. You can edit the filters before sending them.</p>
 <div class="rail" id="goal-options"><button type="button" class="quiet" data-goal="route">Sort support tickets</button><button type="button" class="quiet" data-goal="answer">Answer questions</button><button type="button" class="quiet" data-goal="summarize">Summarize articles</button></div>
@@ -82,7 +91,7 @@ $('hf-link-form').addEventListener('submit',event=>{
  $('hf-link-card').focus();
 });
 
-let pending=null,run=0;
+let pending=null,run=0,searchAttempted=false;
 function element(tag,value,cls){const node=document.createElement(tag);node.textContent=value;if(cls)node.className=cls;return node;}
 function link(text,href,external){const a=element('a',text);a.href=href;if(external){a.target='_blank';a.rel='noopener noreferrer';}return a;}
 const shortlistKey='recordline.public-dataset-shortlist.v1',shortlistLimit=20;
@@ -178,6 +187,7 @@ $('goal-options').addEventListener('click',event=>{
  if(!button||!Object.hasOwn(goals,button.dataset.goal))return;
  const goal=goals[button.dataset.goal];
  if($('provider').value!=='hf'){$('provider').value='hf';$('provider').dispatchEvent(new Event('change'));}
+ else if(searchAttempted)clearSearch('Goal changed. Search when ready.');
  $('keyword').value=goal.topic;
  $('task').value=goal.task;
  $('goal-note').textContent=goal.guide+' Language and license filters are unchanged. Search when ready.';
@@ -192,22 +202,25 @@ function syncProvider(){
  $('support-example').hidden=archive;
  $('connection').textContent=archive?'Requires internet. Only the topic goes from your browser to Zenodo. Do not enter private names, contact details or sample records. Search shows open dataset descriptions; no files are sent or downloaded.':hfDisclosure;
 }
+function clearSearch(message){
+ ++run;if(pending)pending.abort();pending=null;searchAttempted=false;$('submit').disabled=false;
+ $('results').replaceChildren();$('status').textContent=message;
+}
 $('provider').addEventListener('change',()=>{
- ++run;if(pending)pending.abort();pending=null;$('submit').disabled=false;
- $('results').replaceChildren();$('status').textContent='Ready to search '+($('provider').value==='zenodo'?'Zenodo':'Hugging Face')+'.';
+ clearSearch('Ready to search '+($('provider').value==='zenodo'?'Zenodo':'Hugging Face')+'.');
  $('goal-note').hidden=true;syncProvider();
 });
 syncProvider();
 $('support-example').onclick=()=>{$('keyword').value='support';$('language').value='es';$('task').value='text-classification';$('license').value='';$('search-form').requestSubmit();};
 $('search-form').onsubmit=async event=>{
- event.preventDefault();
+ event.preventDefault();searchAttempted=true;
  const q=$('keyword').value.trim(),language=$('language').value,task=$('task').value,license=$('license').value,list=$('results'),status=$('status');
  const archive=$('provider').value==='zenodo',provider=archive?'Zenodo':'Hugging Face';
  const job=++run;
  if(pending)pending.abort();pending=null;list.replaceChildren();$('submit').disabled=false;
  if(archive&&!q){status.textContent='Enter a research topic first.';return;}
  if(!archive&&!q&&!language&&!task&&!license){status.textContent='Enter a topic or choose a filter first.';return;}
- if(q.length>64||q&&!/^[\p{L}\p{N} _.-]+$/u.test(q)||/\d{6}/u.test(q)){status.textContent='Try a short topic such as support. Do not enter contact details, links or records.';return;}
+ if(q.length>64||q&&!/^[\p{L}\p{N} _.-]+$/u.test(q)||/\p{Nd}{6}/u.test(q.normalize("NFKC"))||/(?:\p{Nd}[ .-]*){8}/u.test(q.normalize("NFKC"))){status.textContent='Try a short topic such as support. Do not enter contact details, links or records.';return;}
  const url=new URL(archive?'/api/records':'/api/datasets',archive?zenodo:hf);
  if(archive){url.searchParams.set('q',q);url.searchParams.set('type','dataset');url.searchParams.set('size','8');}
  else{url.searchParams.set('full','true');url.searchParams.set('limit','16');if(q)url.searchParams.set('search',q);}

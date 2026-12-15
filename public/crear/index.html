@@ -1,11 +1,11 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>Create your model · Recordline</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'"><title>Create your model · Recordline</title>
 <style>
 :root{color:#111b2d;background:#f7f6f1;font:16px/1.5 system-ui,sans-serif;--blue:#0b3fa8;--rule:#a2b3cf}*{box-sizing:border-box}body{margin:0}.wrap{max-width:1020px;width:calc(100% - 36px);margin:auto}header{border-bottom:1px solid var(--rule);padding:1rem 0}header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px}a{color:var(--blue)}.mono{font:.77rem ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em}main{padding:clamp(2rem,7vw,5rem) 0}.lead{max-width:58ch}h1{font-size:clamp(2.4rem,8vw,5rem);line-height:.96;letter-spacing:-.08em;margin:.4rem 0 1rem}h2{font-size:1.55rem;letter-spacing:-.05em;margin:.25rem 0 .65rem}.band{border-top:1px solid var(--rule);padding:1.25rem 0;margin-top:1.25rem}.panel{background:#fff;border:1px solid var(--rule);padding:1rem}.grid{display:grid;grid-template-columns:1fr .9fr;gap:1rem}.grid>*{min-width:0}label{display:block;font-weight:650}textarea,input{border:1px solid var(--rule);background:#fff;padding:.54rem;width:100%;margin-top:.25rem;font:inherit;color:inherit}textarea{resize:vertical;min-height:110px}.rail{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center;margin-top:.7rem}button{border:1px solid var(--blue);background:#fff;color:var(--blue);font:inherit;font-weight:650;padding:.55rem .8rem;min-height:44px;cursor:pointer}.primary{color:white;background:var(--blue)}button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid #0b3fa8;outline-offset:3px}.warn{color:#754007;background:#fff3dc;border-left:3px solid #a0661e;padding:.55rem .75rem}.muted{color:#4a586d}.hint{min-height:1.5em;margin:.55rem 0}p{margin:.5rem 0}summary{cursor:pointer}pre{margin:0;background:#112448;color:#fff;padding:1rem;white-space:pre-wrap;overflow-wrap:anywhere;min-height:7rem}
 dl{display:grid;grid-template-columns:repeat(3,1fr);margin:1rem 0}dl div{padding:.5rem;border-left:1px solid var(--rule)}dt{color:#4a586d;font-size:.81rem}dd{font-weight:700;font-size:1.3rem;margin:0}@media(max-width:680px){.grid{grid-template-columns:1fr}}
 .score-table{border-collapse:collapse;width:100%;margin:.5rem 0 1rem;font-size:.85rem;line-height:1.35}.score-table caption{text-align:left;font-weight:700;margin-bottom:.3rem}.score-table th,.score-table td{border-bottom:1px solid var(--rule);padding:.43rem .3rem;text-align:left}.score-table td+td,.score-table thead th+th{text-align:right;font-variant-numeric:tabular-nums}.score-table tbody th{font-weight:550}.score-table td[colspan]{text-align:right;color:#4a586d}</style><style>.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:1rem 0 1.5rem;padding:0;list-style:none;border-top:1px solid var(--rule)}.steps li{padding:.75rem .45rem;border-bottom:3px solid transparent;color:#4a586d}.steps li[aria-current]{color:#0b3fa8;border-bottom-color:#0b3fa8;font-weight:700}.steps b{display:block;color:#0b3fa8}.progress{font-size:.84rem}.record-list{display:grid;gap:.45rem;margin:0;padding:0;list-style:none}.record-list li{border-left:2px solid #a2b3cf;padding:.4rem .8rem}.record-list span{font-size:.82rem;color:#4a586d}.record-list label{font-weight:550}.record-list select{display:block;width:100%;margin:.3rem 0 0;padding:.28rem .4rem;font:inherit;color:inherit;background:white;border:1px solid var(--rule)}.project-top{margin:0 0 1.2rem}.done{background:#e8f0fd;border-left:3px solid #0b3fa8;padding:.5rem .75rem}.first-note{margin-top:1rem}.rail button:disabled{opacity:.55;cursor:not-allowed}.card-row{display:grid;gap:.5rem}.training p{max-width:65ch}@media(max-width:480px){.steps li{font-size:.8rem;padding:.6rem .24rem}}</style><style>.source-tips{display:grid;gap:.55rem;margin:.75rem 0}.source-tips article{border-left:2px solid var(--rule);padding:.35rem .7rem}.source-tips h3{margin:0;font-size:1rem}.source-tips p{font-size:.92rem;margin:.25rem 0}</style><style>
 .label-desk{border:1px solid var(--rule);margin-top:16px;background:#f2f5fc;padding:clamp(10px,2.4vw,16px)}.label-overview,.label-controls{display:flex;align-items:end;justify-content:space-between;gap:12px}.label-overview{align-items:center;border-bottom:1px solid var(--rule);padding-bottom:10px}.label-overview strong{display:block;color:#112441;font-size:clamp(1.05rem,3vw,1.35rem)}#label-progress{width:min(40%,165px);accent-color:#0b3fa8}.label-controls{margin-top:8px}.label-controls label{max-width:65%;min-width:0;margin:0}.label-controls select{margin-top:3px}.label-controls button{min-height:44px;color:#0b3fa8}.label-controls button:disabled{opacity:.55}.label-controls label select{width:100%;min-height:44px}#examples li[hidden],#label-empty[hidden]{display:none!important}
-</style></head><body><header><div class="wrap"><strong>Recordline</strong><a href="/tools/">Tools →</a></div></header>
-<main class="wrap"><p class="mono">Guided project · Experimental classifier</p><h1>Create your model.</h1><p class="lead">Collect examples, organize them, and adapt a model in three steps. This experiment classifies Spanish-language support tickets. It is not a general assistant.</p>
+</style><style>/* RL_TOOL_THEME */</style></head><body class="rl-studio page-crear"><header class="studio-nav"><a class="studio-brand" href="/" aria-label="Recordline home" target="_blank" rel="noopener"><svg viewBox="0 0 30 26" width="29" height="25" aria-hidden="true"><path d="M1 4h7l6 9h15M1 13h28M1 22h7l6-9M20 4h9M20 22h9" fill="none" stroke="currentColor" stroke-width="3.3"/></svg>Recordline</a><nav aria-label="Workspace links"><a href="/tools/" target="_blank" rel="noopener noreferrer" aria-label="Tools (new tab)">Tools</a></nav></header>
+<main class="wrap"><div class="studio-hero"><span class="studio-label">Experimental classifier</span><h1>Create <em>your model.</em></h1><p class="lead">Collect examples, organize them, and adapt a model in three steps. This experiment classifies Spanish-language support tickets. It is not a general assistant.</p></div>
 <ol class="steps" aria-label="Project steps"><li id="s1"><b class="mono">01</b>Find data</li><li id="s2"><b class="mono">02</b>Organize</li><li id="s3"><b class="mono">03</b>Adapt the model</li></ol>
 <section id="one" class="panel"><h2 tabindex="-1">Find examples for your task</h2><p>For this project, you need support messages and their categories. Examples are processed in this browser. Use fictional records for the pilot.</p>
 <div class="rail"><button id="sample" class="primary">Use fictional examples</button><button type="button" class="ghost" id="find-source">Find a sample source</button><button type="button" class="ghost" id="bring-files">Import my files</button></div><p class="muted" id="dataset-search-entry" hidden><a id="dataset-search-link" target="_blank" rel="noopener">Search public datasets (online)</a></p>
@@ -390,6 +390,33 @@ dl{display:grid;grid-template-columns:repeat(3,1fr);margin:1rem 0}dl div{padding
     parsed.forEach((m,i)=>{if(!paired.has(i))results.push(mailRecord(m.raw,source));});
     return results;
   }
+  function parseUniqueJSON(raw) {
+    const value=JSON.parse(raw);
+    // Native parsing validates syntax. Scan original keys before returning to avoid last-value-wins.
+    const containers=[];
+    for(let i=0;i<raw.length;i++){
+      const c=raw[i];
+      if(c==='{')containers.push(new Set());
+      else if(c==='[')containers.push(null);
+      else if(c==='}'||c===']')containers.pop();
+      else if(c==='"'){
+        const start=i;
+        while(++i<raw.length&&raw[i]!=='"'){if(raw[i]==='\\')i++;}
+        const keys=containers[containers.length-1];
+        if(!keys)continue;
+        let next=i+1;
+        while(raw[next]===' '||raw[next]==='\t'||raw[next]==='\r'||raw[next]==='\n')next++;
+        if(raw[next]!==':')continue;
+        const key=JSON.parse(raw.slice(start,i+1));
+        if(keys.has(key)){
+          const error=new Error('Repeated JSON field names. Fix the file so each field appears only once per object, then import it again.');
+          error.code='REPEATED_JSON_FIELD';throw error;
+        }
+        keys.add(key);
+      }
+    }
+    return value;
+  }
   function parse(name, bytes) {
     const format=text(name).split('.').pop()?.toLowerCase();
     if(!['csv','tsv','json','jsonl','txt','eml','mbox'].includes(format))throw new Error('Unsupported file format');
@@ -409,16 +436,16 @@ dl{display:grid;grid-template-columns:repeat(3,1fr);margin:1rem 0}dl div{padding
       case 'json': {
         if(!s.trim()){records=[];break;}
         try{
-          const obj=JSON.parse(s);
+          const obj=parseUniqueJSON(s);
           const data=Array.isArray(obj)?obj:obj && ['records','tickets','examples','data','items'].map(k=>obj[k]).find(Array.isArray)||[obj];
           records=data.map(rec=>chatFields(rec,JSON.stringify(rec,null,2),name));
-        }catch{records=[record(s,'','',name,'Invalid JSON: check the file structure')];}
+        }catch(e){if(e.code==='REPEATED_JSON_FIELD')throw e;records=[record(s,'','',name,'Invalid JSON: check the file structure')];}
         break;
       }
       case 'jsonl':
         records=s.split('\n').filter(l=>l.trim()).map(line=>{
-          try{return chatFields(JSON.parse(line),line,name);}
-          catch(e){return record(line,'','',name,'Invalid JSONL line');}
+          try{return chatFields(parseUniqueJSON(line),line,name);}
+          catch(e){return record(line,'','',name,e.code==='REPEATED_JSON_FIELD'?'Repeated JSON field names':'Invalid JSONL line');}
         });break;
       case 'eml':records=s.trim()?[mailRecord(s,name)]:[];break;
       case 'mbox':records=mailbox(s,name);break;
@@ -632,7 +659,7 @@ $('import').onclick=async()=>{
   const reasons=Object.entries(skips).filter(([,n])=>n).map(([reason,n])=>n+' '+reason);
   sourceState(added+' messages imported. '+(reasons.length?'Skipped '+(input.length-added)+': '+reasons.join('; ')+'. ':'')+(skips['possible contact details']?'Review contact details in Dataset Prep before retrying.':''));
   if(added){$('local-source').value='';$('local-rights').checked=false;}
- }catch(error){sourceState(error?.code==='JSONL_ENCODING'?error.message:'The file could not be read. Try a CSV with a question column or a plain text file.');}
+ }catch(error){sourceState(['JSONL_ENCODING','REPEATED_JSON_FIELD'].includes(error?.code)?error.message:'The file could not be read. Try a CSV with a question column or a plain text file.');}
  finally{button.disabled=false;}
 };
 

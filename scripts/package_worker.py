@@ -11,8 +11,8 @@ out = Path(sys.argv[1])
 out.mkdir(parents=True, exist_ok=True)
 payload = {}
 for f in sorted((root / 'public').rglob('*')):
-    if f.is_file() and f.suffix in {'.html', '.css', '.svg'}:
-        payload['/' + f.relative_to(root / 'public').as_posix()] = f.read_bytes().decode('utf-8')
+    if f.is_file() and f.suffix in {'.html', '.css', '.svg', '.js', '.txt', '.woff', '.webp'}:
+        payload['/' + f.relative_to(root / 'public').as_posix()] = (dict(base64=base64.b64encode(f.read_bytes()).decode('ascii')) if f.suffix in {'.woff','.webp'} else f.read_text(encoding='utf-8'))
 for f in sorted((root / 'src').glob('*.mjs')):
     payload[f.name] = f.read_text(encoding='utf-8')
 packed = base64.b64encode(zlib.compress(json.dumps(payload, ensure_ascii=False).encode(), 9))

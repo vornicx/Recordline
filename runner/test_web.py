@@ -69,9 +69,11 @@ import vm from 'node:vm';
 import worker from './src/worker.mjs';
 
 const workspace = await readFile('public/tools/prepare/index.html', 'utf8');
+const homepage = await readFile('public/home.html', 'utf8');
 const env = {ASSETS: {fetch: async req => {
-  assert.equal(new URL(req.url).pathname, '/tools/prepare/index.html');
-  return new Response(workspace);
+  const path = new URL(req.url).pathname;
+  assert.ok(['/tools/prepare/index.html', '/home.html'].includes(path), path);
+  return new Response(path === '/home.html' ? homepage : workspace);
 }}};
 const base = 'https://recordline.example';
 const get = (path, init) => worker.fetch(new Request(base + path, init), env);
@@ -94,6 +96,8 @@ const markup = await home.text();
 assert.match(markup, /property="og:title" content="Recordline/);
 assert.match(markup, /property="og:description" content="[^"]+"/);
 assert.ok(markup.includes('property="og:image" content="' + base + '/share.png"'));
+assert.match(markup, /<script src="\/home\.js" defer><\/script>/);
+assert.match(home.headers.get('content-security-policy'), /script-src 'self'/);
 const share = await get('/share.png');
 assert.equal(share.headers.get('content-type'), 'image/png');
 const png = Buffer.from(await share.arrayBuffer());

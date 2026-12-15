@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Prepare training data for small language models. Review messy records, mask sensitive details and export clean JSONL in your browser.">
+<meta name="referrer" content="no-referrer">
+<title>Recordline — Your data. Your model.</title>
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/home.css">
+<script src="/home.js" defer></script>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="logo" viewBox="0 0 30 26"><path d="M1 4h7l6 9h15M1 13h28M1 22h7l6-9M20 4h9M20 22h9" fill="none" stroke="currentColor" stroke-width="3.3"/></symbol>
+<symbol id="git" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7a11.5 11.5 0 0 0-3.63 22.42c.57.1.78-.25.78-.55v-2.16c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.72.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.75 2.69 1.24 3.35.95.1-.74.4-1.25.73-1.54-2.55-.29-5.23-1.27-5.23-5.68 0-1.25.45-2.28 1.18-3.09-.12-.29-.51-1.46.12-3.04 0 0 .96-.31 3.17 1.18a11 11 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.64 1.58.24 2.75.12 3.04.74.81 1.19 1.84 1.19 3.09 0 4.42-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.18c0 .31.2.66.79.55A11.5 11.5 0 0 0 12 .7"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M14 2H5v20h14V7l-5-5v5h5M9 12h6m-6 4h6"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></symbol>
+<symbol id="braces" viewBox="0 0 24 24"><path d="M9 3C3 3 10 12 3 12c7 0 0 9 6 9m6-18c6 0-1 9 6 9-7 0 0 9-6 9"/></symbol>
+<symbol id="layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></symbol>
+</svg>
+<a class="skip" href="#workflow">Skip to workflow</a>
+<main>
+<section class="hero" id="top">
+<header class="wide">
+<a href="#top" class="brand"><svg><use href="#logo"/></svg>Recordline</a>
+<nav id="menu" aria-label="Main"><a href="#start">Get started</a><a href="#workflow">Workflow</a><a href="#formats">Formats</a><a href="#training">Training</a><a href="/tools/">Tools</a></nav>
+<a class="button" href="/tools/prepare/#app">Open workspace</a>
+<button id="toggle" aria-expanded="false" aria-controls="menu" aria-label="Toggle navigation"><svg viewBox="0 0 24 24"><path d="M2 8h20M2 16h20"/></svg></button>
+</header>
+<div class="wide intro">
+<a class="oss" href="https://github.com/vornicx/Recordline" target="_blank" rel="noopener noreferrer"><svg><use href="#git"/></svg>Free &amp; open source</a>
+<h1>Your data. <em>Your model.</em></h1>
+<p>Turn messy files into clean training data for small language models. Right in your browser.</p>
+<div class="actions hl-actions"><a class="button" href="/tools/prepare/#guided">Prepare a dataset</a><a class="button secondary" href="#record"><svg viewBox="0 0 20 20"><path stroke="none" fill="currentColor" d="M5 3.9a1 1 0 0 1 1.5-.9L17 9.1a1 1 0 0 1 0 1.8L6.5 17a1 1 0 0 1-1.5-.9z"/></svg>Try the demo</a></div>
+<div class="ecosystem"><span>Works with</span>
+<div class="marks">
+<span class="torch"><svg viewBox="0 0 28 32"><path stroke-width="3.1" d="M13 2 5 11a11 11 0 1 0 17 0"/><circle cx="18" cy="8" r="2" fill="currentColor" stroke="none"/></svg>PyTorch</span>
+<span class="hug"><svg viewBox="0 0 36 34"><circle cx="18" cy="15.5" r="13.7"/><path d="M10 14q2-4 4 0M22 14q2-4 4 0M13 18q5 6 10 0Z" fill="currentColor"/><path fill="#eaf3ff" d="M14 30Q5 34 1 25l5 1-4-5 6 2-2-5 7 6 1-3q4 5 0 9ZM22 30q9 4 13-5l-5 1 4-5-6 2 2-5-7 6-1-3q-4 5 0 9Z"/></svg>Hugging Face</span>
+<span class="jupyter"><svg viewBox="0 0 32 34" fill="currentColor" stroke="none"><path d="M2 14C4 1 28 1 30 14Q16 3 2 14M2 20C4 33 28 33 30 20Q16 31 2 20"/><circle cx="24" cy="3" r="2.6"/><circle cx="6" cy="30.3" r="3.1"/><circle cx="3" cy="6" r="1.5"/></svg>jupyter</span>
+<span class="colab"><svg viewBox="0 0 45 26" stroke-width="5.6"><path d="M18 6a9.5 9.5 0 1 0 0 14"/><circle cx="31.6" cy="13" r="9.5"/></svg>Colab</span>
+</div></div>
+</div>
+</section>
+<div class="frame">
+<section class="why area"><span class="label">Why Recordline</span>
+<h2>Most exports are messy.<br><span>You choose what makes the cut.</span></h2>
+<p>A support inbox can hold great answers alongside private details, repeated questions and empty replies. Review them before they reach your model.</p></section>
+<div class="stats">
+<div><svg><use href="#file"/></svg><strong>8 formats</strong>Text and email imports</div>
+<div><svg><use href="#lock"/></svg><strong>0 uploads</strong>During dataset prep</div>
+<div><svg><use href="#braces"/></svg><strong>JSONL</strong>Chat training examples</div>
+<div><svg><use href="#layers"/></svg><strong>CSV</strong>Separate decision log</div>
+</div>
+<section id="start" class="start">
+<div class="starthead"><span class="label blue">Get started</span><h2>Where are you <em>starting?</em></h2></div>
+<div class="paths">
+<a href="/tools/prepare/#guided-files"><svg><use href="#file"/></svg><span><strong>I have files</strong>Import an export or paste text.</span></a>
+<a href="/tools/find-data/"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 6 6"/></svg><span><strong>I need data</strong>Search public dataset catalogs.</span></a>
+<a href="/tools/create-data/"><svg viewBox="0 0 24 24"><path d="m3 17 14-14 4 4-14 14H3zM14 6l4 4"/></svg><span><strong>I need examples</strong>Write your first question and answer.</span></a>
+</div></section>
+<section id="workflow" class="flow">
+<aside><div><span class="label blue">Workflow</span><nav aria-label="Demo stages"><a href="#record" aria-current="step">Import a file</a><a href="#review">Review a record</a><a href="#export">Export JSONL</a></nav></div></aside>
+<div class="steps">
+<article id="record">
+<h3>Start with a support ticket.</h3>
+<p>Pick a file format to see how the same fictional conversation maps to a question and an answer.</p>
+<div class="panel source">
+<div class="row"><strong><svg><use href="#file"/></svg><span id="filename">support.csv</span></strong><div class="tabs" aria-label="Input format"><button aria-pressed="true">CSV</button><button aria-pressed="false">JSON</button><button aria-pressed="false">EML</button></div></div>
+<pre id="raw"></pre>
+<div class="row mapped"><span>Question <b id="question">message</b></span><span>Answer <b id="answer">reply</b></span></div>
+</div>
+</article>
+<article id="review"><h3>Decide what stays.</h3>
+<p>The email is masked. Is the number a phone or an order ID? Decide what to keep before exporting.</p>
+<div class="panel">
+<div class="row"><strong><svg><use href="#lock"/></svg>Personal details</strong><span class="label amber" id="pending" aria-live="polite">1 to review</span></div>
+<div class="row detail"><div><small>Email address</small><span>alex@example.test</span></div><span class="masked">[EMAIL_1]</span></div>
+<div class="row detail"><div><small>Phone or ID?</small>609.711.206</div><div class="choices" aria-label="Treatment for the number"><button data-decision="mask">Mask</button><button data-decision="remove">Remove</button><button data-decision="keep">Keep</button></div></div>
+<div class="row note"><span id="decision" aria-live="polite">Choose a treatment for the number.</span><button id="reset" disabled>Reset</button></div>
+</div>
+</article>
+<article id="export"><h3>See exactly what goes into training.</h3><p>Only the conversation goes into the file. The workspace keeps your review decisions in a separate log.</p>
+<div class="panel result"><div class="art"><span class="label green">Fictional example</span></div><div class="summary"><strong><svg><use href="#braces"/></svg>train.jsonl</strong><p id="state" aria-live="polite">Waiting for review</p><p id="snippet">Resolve the flagged number to see the final example.</p><details id="inspect" hidden><summary>See the training example</summary><pre></pre></details><a id="download" href="#review" class="button">Review number</a></div></div>
+</article>
+</div>
+</section>
+<section id="formats"><div class="area"><span class="label">Formats</span><h2>Bring the files you have.<br><span>See how to structure them.</span></h2></div>
+<div class="formats" aria-label="View a sample format"></div>
+<div class="format-demo"><div><span class="label green" id="exampleFile"></span><h3 id="formatName"></h3><p id="formatDesc"></p><div class="actions"><a download id="sample" class="button secondary">Download sample</a><a href="/tools/prepare/#app" class="button">Import a file</a></div></div><pre id="formatCode"></pre></div>
+</section>
+<section id="training" class="area training"><div>
+<span class="label blue">Training</span><h2>From file to<br><span>first fine-tune.</span></h2>
+<p>Run the starter notebook in Jupyter or Colab. Test a small model on the same held-out questions before and after training.</p>
+<div class="actions"><a class="button" href="/training/">Training guide</a><a class="button secondary" href="/tools/model-planner/">Plan a model</a></div>
+</div><div class="terminal">
+<div class="bar"><span class="lights"></span><div class="tabs"><button aria-pressed="true">JSONL</button><button aria-pressed="false">Python</button></div></div>
+<div class="row"><span id="codeTitle">train.jsonl · formatted preview</span><button id="copy" aria-label="Copy code"><svg><use href="#copy"/></svg></button></div>
+<pre id="code"></pre>
+</div></section>
+</div>
+<section class="closing"><div class="frame area">
+<span class="label">Get started</span><h2>Make the model <em>yours.</em></h2>
+<p>Prepare your first dataset with a few fictional tickets.</p>
+<div class="actions"><a class="button" href="/tools/prepare/#example">Open sample dataset</a><a class="button secondary" href="/tools/">Explore tools</a></div>
+</div></section>
+</main>
+<footer class="frame"><div class="foot">
+<div><a href="#top" class="brand"><svg><use href="#logo"/></svg>Recordline</a><p>Local data preparation for small language models.</p></div>
+<div><strong>Product</strong><a href="/tools/prepare/#app">Dataset Prep</a><a href="/tools/images/">Image datasets</a><a href="/tools/sources/">Project sources</a><a href="/crear/">Guided classifier</a></div>
+<div><strong>Resources</strong><a href="/guides/">Guides</a><a href="/training/">Notebook</a><a href="/recordline-offline.html" download>Offline edition</a><a href="https://github.com/vornicx/Recordline">GitHub</a></div>
+<div><strong>Recordline</strong><a href="/about/">About</a><a href="/pilot/">Free pilot</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/legal/">Legal notice</a></div>
+</div><div class="bottom">© 2026 Recordline <a href="/releases/">What’s new</a></div></footer>
+</body></html>

@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>Data sources · Recordline</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'"><title>Data sources · Recordline</title>
 <style>
 :root{color:#111b2d;background:#f7f6f1;font:16px/1.5 system-ui,sans-serif;--blue:#0b3fa8;--rule:#9dafc8}*{box-sizing:border-box}body{margin:0}.wrap{max-width:980px;width:calc(100% - 36px);margin:auto}header{border-bottom:1px solid var(--rule);padding:1rem 0}header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px}a{color:var(--blue)}.mono{font:.77rem ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em}main{padding:clamp(2rem,7vw,5rem) 0}.lead{max-width:58ch}h1{font-size:clamp(2.4rem,8vw,5rem);line-height:.96;letter-spacing:-.08em;margin:.4rem 0 1rem}h2{font-size:1.55rem;letter-spacing:-.05em;margin:.25rem 0 .65rem}.band{border-top:1px solid var(--rule);padding:1.25rem 0;margin-top:1.25rem}.panel{background:#fff;border:1px solid var(--rule);padding:1rem}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.formgrid[hidden]{display:none}.formgrid div{min-width:0}.source-origin{margin-top:.25rem;font-size:.88rem}.source-origin span{margin:.18rem 0}label{display:block;font-weight:650}input:not([type=checkbox]),select{border:1px solid var(--rule);background:#fff;padding:.54rem;width:100%;margin-top:.25rem;font:inherit;color:inherit}input[type=checkbox]{width:1.2em;height:1.2em;vertical-align:middle}.confirm{margin:1rem 0}.rail{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center}button{border:1px solid var(--blue);background:#fff;color:var(--blue);font:inherit;font-weight:650;padding:.55rem .8rem;min-height:44px;cursor:pointer}.primary{color:white;background:var(--blue)}button:disabled{opacity:.55;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #0b3fa8;outline-offset:3px}.rows{list-style:none;padding:0}.row{display:flex;gap:1rem;align-items:center;justify-content:space-between;border-top:1px solid var(--rule);padding:.7rem 0}.row strong,.row span{display:block;overflow-wrap:anywhere}.row > div:first-child{min-width:0}.row-actions{flex:0 0 auto}.row button{flex-shrink:0}.warn{color:#754007;background:#fff3dc;border-left:3px solid #a0661e;padding:.55rem .75rem}#conflict-details{margin:.5rem 0;overflow-wrap:anywhere}#conflict-list{padding-inline-start:1.3rem;margin:.5rem 0}.muted{color:#4a586d}.hint{min-height:1.5em;margin:.55rem 0}p{margin:.5rem 0}summary{cursor:pointer}.example-view{margin-bottom:1rem}.example-view h3{margin:.25rem 0}.example-view h3:focus{outline:2px solid var(--blue);outline-offset:3px}.example-view pre{max-height:14rem;overflow:auto;background:#f7f6f1;border:1px solid var(--rule);padding:.6rem;white-space:pre-wrap;overflow-wrap:anywhere;margin:.35rem 0 .75rem}.conflict-actions{margin:.4rem 0 .65rem}@media(max-width:600px){.formgrid{grid-template-columns:1fr}.row{align-items:flex-start;flex-direction:column;gap:.45rem}}
 /* Project sheet: shared ink, cobalt and paper from the Recordline site. */
@@ -39,6 +39,7 @@ input:not([type=checkbox]),select{min-height:44px;min-width:0}
 input[type=file]{font-size:.88rem}
 input[type=file]::file-selector-button{font:inherit;color:var(--blue);border:0;background:#e8effa;padding:.25rem .4rem;margin-inline-end:.4rem;cursor:pointer}
 .form-bottom{padding:.75rem .85rem}
+#reuse-group{margin-top:.65rem}
 .group-assignment{border-left:2px solid #7996bd;background:#edf2fa;padding:.45rem .7rem;margin:0 0 .65rem}
 .group-assignment[data-conflict]{border-left-color:#a0661e;background:#fff3dc;color:#754007}
 .group-assignment p{margin:.2rem 0}
@@ -84,16 +85,25 @@ input[type=file]::file-selector-button{font:inherit;color:var(--blue);border:0;b
 #overlap-view{margin:1rem 0}#overlap-kind{margin:.25rem 0 .75rem}.overlap-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.overlap-side{min-width:0;padding:12px;border:1px solid var(--rule);background:#fffdf9}.overlap-side h4{margin:0;overflow-wrap:anywhere}.overlap-side p{margin:.35rem 0}.overlap-side pre{margin:.3rem 0 .65rem;max-height:12rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}.overlap-side header{display:block;padding:0 0 .5rem;margin-bottom:.6rem}.overlap-side button{margin-top:.25rem}
 @media(max-width:640px){.overlap-grid{grid-template-columns:1fr}}
 #credits-fields{border:0;padding:0;margin:0;min-width:0}#credit-text{display:block;width:100%;resize:vertical;font:inherit;color:inherit;background:#fff;border:1px solid var(--rule);padding:.55rem;min-height:110px;margin:.25rem 0}#credits-fields .confirm{display:flex;align-items:flex-start;gap:.45rem;margin-top:.7rem}#credit-links{margin-bottom:.4rem}
-</style></head>
-<body><header><div class="wrap"><div class="brand-lockup"><svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true"><path fill="currentColor" d="M1 3h26v5H1zm0 8.5h26v5H1zm0 8.5h26v5H1z"/></svg><strong>Recordline</strong><span class="brand-page">Project Sources</span></div><a id="all-tools" href="/tools/" target="_blank" rel="noopener noreferrer" aria-label="Tools (new tab)">Tools ↗</a></div></header>
+
+html:root{--blue:#0b3fa8;--line:#d6e0f0;--paper:#f8faff;--ink:#121f39;background:#f8faff}
+body{background:#f8faff}
+body>header{background:#fff;border-bottom:1px solid #dfe7f3}
+body>header .wrap>a:first-child{color:#121f39;display:inline-flex;align-items:center;gap:8px;font-size:1.2rem;font-weight:700;letter-spacing:-.05em;text-decoration:none}
+body>header .wrap>a:last-child{color:#0b3fa8;text-decoration:none;font-size:.94rem}
+body main h1{font-weight:450;letter-spacing:-.055em;line-height:1.1}
+body main :is(button,.button,.btn,input:not([type=checkbox],[type=radio]),select,textarea){border-radius:7px}
+body main :is(.panel,.card){border-radius:12px}
+</style><style>/* RL_TOOL_THEME */</style></head>
+<body class="rl-studio page-sources"><header class="studio-nav"><a class="studio-brand" href="/" aria-label="Recordline home" target="_blank" rel="noopener"><svg viewBox="0 0 30 26" width="29" height="25" aria-hidden="true"><path d="M1 4h7l6 9h15M1 13h28M1 22h7l6-9M20 4h9M20 22h9" fill="none" stroke="currentColor" stroke-width="3.3"/></svg>Recordline</a><nav aria-label="Workspace links"><a id="all-tools" href="/tools/" target="_blank" rel="noopener noreferrer" aria-label="Tools (new tab)">Tools</a></nav></header>
 <main class="wrap">
-<div class="project-hero"><div class="hero-copy"><h1>Collect your examples.</h1><div class="rail"><button type="button" id="examples">Try an example</button><button type="button" id="quick-save" hidden>Save draft</button></div><p id="quick-save-status" class="muted hint" role="status" hidden></p><p id="practice-status" class="muted hint" role="status" hidden></p><p id="practice-link-wrap" hidden><a id="practice-link" target="_blank" rel="noopener noreferrer">Open fictional example in a new tab ↗</a></p><p class="mono muted tool-note">On-device · No uploads</p></div>
+<div class="studio-hero project-hero"><div class="hero-copy"><span class="studio-label">Project Sources</span><h1>Collect <em>your examples.</em></h1><div class="rail"><button type="button" id="examples">Try an example</button><button type="button" id="quick-save" hidden>Save draft</button></div><p id="quick-save-status" class="muted hint" role="status" hidden></p><p id="practice-status" class="muted hint" role="status" hidden></p><p id="practice-link-wrap" hidden><a id="practice-link" target="_blank" rel="noopener noreferrer">Open fictional example in a new tab ↗</a></p><p class="mono muted tool-note">On-device · No uploads</p></div>
 <nav class="project-index" aria-label="Project workflow"><ol><li><a href="#file"><span class="mono">01</span> Add</a></li><li><a href="#review-workflow"><span class="mono">02</span> Review</a></li><li><a href="#export-workflow"><span class="mono">03</span> Export</a></li></ol></nav></div>
 <section class="workflow-section" id="add-workflow"><h2 class="section-title"><span class="section-number" aria-hidden="true">01</span> Add a source</h2><p class="muted" id="discovery-prefill" role="status"></p><details class="panel" id="public-source-picker"><summary>Use a public dataset link</summary><div class="details-body"><form id="public-source-form"><label for="public-source-url">Hugging Face or Zenodo link</label><input id="public-source-url" type="text" inputmode="url" autocomplete="off" maxlength="260" required aria-describedby="public-source-status"><div class="rail"><button type="submit">Fill in source details</button></div><p id="public-source-status" class="muted hint" role="status"></p></form></div></details><form id="source-form" class="panel">
 <div class="file-first"><label for="file">Choose a reviewed JSONL file</label><input id="file" type="file" accept=".jsonl,application/x-ndjson" required>
 <p class="file-links muted"><a id="prepare-link" href="/tools/prepare/#app" target="_blank" rel="noopener noreferrer" aria-label="Clean a CSV or email first (new tab)">Clean a CSV or email first ↗</a><span id="discovery-next" hidden> · <a id="discovery-link" target="_blank" rel="noopener noreferrer" aria-label="Find a dataset (new tab)">Find a dataset ↗</a></span></p></div>
 <div class="formgrid"><div><label for="label">Source name</label><input id="label" maxlength="80" placeholder="e.g. Support tickets" required></div>
-<div><label for="group">Group</label><input id="group" maxlength="80" required placeholder="e.g. support-march" aria-describedby="group-help"><small class="muted" id="group-help">Same conversation, same group.</small></div>
+<div><label for="group">Group</label><input id="group" maxlength="80" required placeholder="e.g. support-march" aria-describedby="group-help"><small class="muted" id="group-help">Same conversation, same group.</small><div id="reuse-group" hidden><label for="existing-group">Reuse a group</label><select id="existing-group"></select></div></div>
 <div><label for="purpose">Use for</label><select id="purpose"><option value="train">Training</option><option value="eval">Evaluation (held out)</option></select></div>
 <div><label for="kind">Origin</label><select id="kind"><option value="own">Authorized first-party data</option><option value="public">Authorized external source</option><option value="synthetic">Fictional or synthetic examples</option></select></div>
 <div id="license-wrap" hidden><label for="license">License or permission</label><input id="license" maxlength="140" placeholder="e.g. CC BY 4.0"></div>
@@ -174,10 +184,37 @@ window.addEventListener('hashchange',openLinkedPanel);openLinkedPanel();
 const norm=s=>s.normalize('NFKC').trim().toLowerCase().replace(/\s+/gu,' ');
 const splitKey=s=>s.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}_]+/gu)?.join(' ')||'';
 const MAX_BYTES=5*1024*1024,MAX_RECORDS=20000,MAX_DRAFT=20*1024*1024,MAX_SOURCES=250,MAX_DRAFT_ROWS=100000;
+  function parseUniqueJSON(raw) {
+    const value=JSON.parse(raw);
+    // Native parsing validates syntax. Scan original keys before returning to avoid last-value-wins.
+    const containers=[];
+    for(let i=0;i<raw.length;i++){
+      const c=raw[i];
+      if(c==='{')containers.push(new Set());
+      else if(c==='[')containers.push(null);
+      else if(c==='}'||c===']')containers.pop();
+      else if(c==='"'){
+        const start=i;
+        while(++i<raw.length&&raw[i]!=='"'){if(raw[i]==='\\')i++;}
+        const keys=containers[containers.length-1];
+        if(!keys)continue;
+        let next=i+1;
+        while(raw[next]===' '||raw[next]==='\t'||raw[next]==='\r'||raw[next]==='\n')next++;
+        if(raw[next]!==':')continue;
+        const key=JSON.parse(raw.slice(start,i+1));
+        if(keys.has(key)){
+          const error=new Error('Repeated JSON field names. Fix the file so each field appears only once per object, then import it again.');
+          error.code='REPEATED_JSON_FIELD';throw error;
+        }
+        keys.add(key);
+      }
+    }
+    return value;
+  }
 const parse=text=>{
  const clean=text.replace(/^\uFEFF/,'').split(/\r?\n/);const rows=[];
  clean.forEach((v,i)=>{if(!v.trim())return;
-  let j;try{j=JSON.parse(v);}catch{throw Error('Line '+(i+1)+': invalid JSON.');}
+  let j;try{j=parseUniqueJSON(v);}catch(e){throw Error('Line '+(i+1)+': '+(e.code==='REPEATED_JSON_FIELD'?e.message:'invalid JSON.'));}
   const m=j?.messages;
   const toolFields=['tool_calls','function_call','tool_call_id','tools','functions','toolCalls','functionCall','toolCallId'];
   const hasToolFields=value=>value!==null&&typeof value==='object'&&toolFields.some(key=>Object.hasOwn(value,key));
@@ -204,7 +241,22 @@ function showGroupAssignment(){
  target.textContent='Use '+labelSplit(side)+' for this file';
  $('group-assignment-status').textContent='This group is already assigned to '+labelSplit(side)+' ('+entries.length+' '+(entries.length===1?'source':'sources')+'). '+(conflicting?'Keep files from the same conversation or collection in one split. Do not rename the group to move this file.':'New files with this group will stay in that split.');
 }
-$('group').addEventListener('input',showGroupAssignment);
+function refreshGroupPicker(){
+ const picker=$('existing-group'),groups=new Map();
+ for(const x of state.items){
+  const key=splitKey(x.group);if(key&&!groups.has(key))groups.set(key,x);
+ }
+ picker.replaceChildren(new Option('Choose an existing group',''));
+ for(const x of groups.values())picker.add(new Option(x.group+' · '+labelSplit(x.purpose),x.group));
+ $('reuse-group').hidden=!groups.size;
+}
+$('group').addEventListener('input',()=>{$('allow').checked=false;showGroupAssignment();});
+$('existing-group').addEventListener('change',()=>{
+ const picker=$('existing-group'),value=picker.value;
+ if(!value)return;
+ picker.value='';$('group').value=value;
+ $('group').dispatchEvent(new Event('input',{bubbles:true}));
+});
 $('purpose').addEventListener('change',()=>{$('allow').checked=false;showGroupAssignment();});
 $('use-group-split').addEventListener('click',()=>{
  const entries=currentGroupSources();if(!entries.length)return;
@@ -495,7 +547,7 @@ $('category-prev').onclick=()=>{categoryPage--;renderCategories();if($('category
 $('category-next').onclick=()=>{categoryPage++;renderCategories();if($('category-next').disabled)$('category-match-heading').focus();};
 function render(){
  hideExample();hideComparison();state.revision++;resetCredits();$('snapshot-status').textContent='';$('snapshot-full-id').hidden=true;$('verify-status').textContent='';
- renderSources();renderCategories();showGroupAssignment();
+ renderSources();renderCategories();refreshGroupPicker();showGroupAssignment();
  const b=build();
  $('counts').textContent=b.train.length+' training · '+b.ev.length+' evaluation'+(b.repeated?' · '+b.repeated+' identical copies skipped':'');
  $('warning').textContent=b.conflicts.join(' ')||(!b.train.length||!b.ev.length?'Add training and evaluation examples from different groups.':'');
@@ -545,18 +597,32 @@ $('source-form').addEventListener('invalid',()=>{
  const messages={label:'Enter a name for this source.',group:'Enter the group this source belongs to.',license:'Enter the source license or use terms before adding it.',file:'Choose a reviewed JSONL file.',allow:'Confirm that you can use this source for the selected purpose.'};
  status(messages[field]+' Nothing was added.');
 },true);
-$('source-form').addEventListener('submit',async e=>{e.preventDefault();const button=$('add'),file=$('file').files[0];button.disabled=true;
+let sourceFormRevision=0;
+$('source-form').addEventListener('input',()=>{sourceFormRevision++;$('next-source').hidden=true;});
+$('source-form').addEventListener('change',()=>{sourceFormRevision++;});
+$('source-form').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const button=$('add'),file=$('file').files[0];
+ if(button.disabled)return;
+ const revision=state.revision,fields=sourceFormRevision;
+ const stillCurrent=()=>file===$('file').files[0]&&state.revision===revision&&sourceFormRevision===fields&&$('allow').checked;
+ const stale=()=>{
+  // Draft replacement resets the form and supplies its own status.
+  if(!$('file').files[0])return;
+  $('allow').checked=false;
+  status('Source details or permission changed during import. Confirm permission and choose Add source again. Nothing was added.');
+ };
+ button.disabled=true;
  try{
   const kind=$('kind').value,label=$('label').value.trim(),group=$('group').value.trim(),purpose=$('purpose').value,license=$('license').value.trim(),reference=$('reference').value.trim(),allowed=$('allow').checked;
   if(!file||!label||!group||!allowed||kind==='public'&&!license)throw Error('Complete the source details and confirm your permission.');
   if(groupConflict(state.items,{group,purpose}))throw Error('This group is already assigned to '+labelSplit(currentGroupSources()[0].purpose)+'. Nothing was added.');
   const rows=await readSourceRows(file);
-  if(file!==$('file').files[0])return;
+  if(!stillCurrent()){stale();return;}
   add({kind,label,group,purpose,license:kind==='public'?license:'',reference,permission_declared:true,rows});
   $('file').value='';$('allow').checked=false;$('next-source').hidden=false;status('Source added.');render();
- }catch(err){if(file===$('file').files[0])status(err.message);}finally{button.disabled=false;}
+ }catch(err){if(stillCurrent())status(err.message);else stale();}finally{button.disabled=false;}
 });
-$('source-form').addEventListener('input',()=>{$('next-source').hidden=true;});
 $('next-source').onclick=()=>{
  $('source-form').reset();$('next-source').hidden=true;
  $('kind').dispatchEvent(new Event('change'));showGroupAssignment();

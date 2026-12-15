@@ -1,5 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="referrer" content="no-referrer"><meta name="description" content="Prepare messy training records for fine-tuning, entirely in your browser."><title>Recordline · Dataset preparation</title>
 <style>
+#rl-skip{position:fixed;inset:8px auto auto 8px;z-index:20;transform:translateY(calc(-100% - 12px));display:inline-flex;align-items:center;min-height:44px;padding:0 12px;background:var(--white);color:var(--ink);border:1px solid currentColor;font-weight:700}#rl-skip:focus{transform:none}
 :root{--ink:#131f35;--muted:#4e5e75;--blue:#0b3fa8;--line:#c8d2e0;--paper:#f8fafc;--white:#fff;--ice:#ecf2fc;--amber:#754007;--warn:#fff2da;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;color:var(--ink);background:var(--paper);font-family:Inter,Arial,Helvetica,sans-serif;line-height:1.55}button,input,textarea,select{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed}a{color:inherit}:focus-visible{outline:2px solid #0b3fa8;outline-offset:3px}.sr-only{position:absolute;height:1px;width:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 #workbench{min-height:100vh;background:radial-gradient(#bcc9dd80 .7px, transparent .7px) 0 0/15px 15px var(--paper)}#workbench h1,#workbench h2,#workbench p,#workbench h3{margin:0}#workbench h1,#workbench h2,#workbench h3{line-height:1.1;letter-spacing:-.04em}#workbench .frame{width:min(1200px,100% - 64px);margin-inline:auto}#workbench .bar{border-bottom:1px solid var(--line);background:var(--white)}#workbench .barin{min-height:62px;display:flex;align-items:center;justify-content:space-between;gap:12px}#workbench .brand{display:flex;align-items:center;gap:9px;font-weight:800;text-decoration:none;letter-spacing:-.035em;font-size:23px}#workbench .glyph{background:var(--blue);color:white;display:inline-grid;place-items:center;width:25px;height:25px;font:700 14px var(--mono)}#workbench .session{display:flex;gap:16px;align-items:center}#workbench .mono{font:600 .72rem/1.45 var(--mono);letter-spacing:.045em}#workbench .local{color:var(--blue);display:flex;align-items:center;gap:7px}#workbench .local:before{content:'';width:6px;height:6px;background:var(--blue)}#workbench .intro{padding:42px 0 25px;display:flex;justify-content:space-between;align-items:end;gap:12px}#workbench .intro h1{font-size:clamp(2.4rem,5vw,4.2rem);margin-top:5px}#workbench .overline{color:var(--blue);text-transform:uppercase}#workbench .muted{color:var(--muted)}#workbench .steps{display:grid;grid-template-columns:repeat(4,1fr);background:var(--white);border:1px solid var(--line)}#workbench .steps button{display:flex;align-items:center;gap:11px;min-width:0;text-align:left;background:none;border:0;border-bottom:3px solid transparent;padding:15px 12px;color:var(--ink);font-weight:700}#workbench .steps button+button{border-left:1px solid var(--line)}#workbench .steps button[aria-current=step]{background:var(--ice);border-bottom-color:var(--blue);color:var(--blue)}#workbench .steps button:disabled{color:#626e80}#workbench .steps .count{margin-left:auto}#workbench .panel{border:1px solid var(--line);background:var(--white);margin-top:18px;margin-bottom:26px;padding:27px 30px}#workbench .panel h2{font-size:clamp(1.65rem,3vw,2.4rem);margin:.35rem 0 .45rem}#workbench .panel h3{font-size:1.2rem;margin:.25rem 0 .55rem}#workbench .button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;background:white;border:1px solid #768aa9;color:var(--blue);font-weight:700;text-decoration:none;line-height:1.2;padding:8px 14px}#workbench .button:hover{background:var(--ice)}#workbench .primary{background:var(--blue);color:white;border-color:var(--blue)}#workbench .primary:hover{background:#072d81}#workbench .button:disabled{background:#eff2f7;color:#526278;border-color:#c3cedd}#workbench .subtle{background:none;border:0;color:var(--blue);text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:6px 0;font-weight:700}#workbench .drop{margin-top:22px;border:1px dashed #8299c2;background:#f3f7fe;padding:31px 18px;text-align:center}#workbench .drop[data-over=true]{outline:2px solid var(--blue);outline-offset:-3px;background:#dfeafa}#workbench .drop .button{margin:12px 0 7px}#workbench .meta{margin-top:22px;display:flex;align-items:center;justify-content:space-between;gap:10px}#workbench .files-table{width:100%;border-collapse:collapse;table-layout:fixed;margin:9px 0 16px;text-align:left}#workbench .files-table td,#workbench .files-table th{border-block:1px solid var(--line);padding:10px 8px;overflow-wrap:anywhere}#workbench .files-table th{color:var(--muted);background:#f2f5f9}#workbench .files-table th:first-child{width:43%}#workbench .files-table th:last-child{width:24%;text-align:right}#workbench .files-table td:last-child{text-align:right}#workbench .files-table td:first-child .subtle{min-height:32px;font-size:.73rem;margin-left:8px}#workbench .rail{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:18px}#workbench .rail.end{justify-content:space-between;border-top:1px solid var(--line);padding-top:16px}#workbench .diff{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin:17px 0}#workbench .diff article{min-width:0;border:1px solid var(--line)}#workbench .diff header{padding:10px 12px;background:#f1f5fb;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}#workbench .diff pre,#workbench .preview{margin:0;padding:13px;font:500 .78rem/1.58 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto}#workbench .preview{border:1px solid var(--line);background:#f1f5fb;margin:12px 0 16px}#workbench .pager{display:flex;gap:7px;align-items:center;flex-wrap:wrap}#workbench .pager input{width:65px}#workbench input[type=number],#workbench textarea,#workbench select{border:1px solid #8393a9;background:#fff;color:var(--ink);padding:8px;border-radius:0}#workbench textarea{width:100%;resize:vertical;min-height:90px}#workbench label{display:block;font-weight:700;margin-bottom:4px}#workbench .flag{display:inline-block;background:var(--warn);color:var(--amber);border:1px solid #dbb26c;padding:4px 8px}#workbench .notice{border-left:3px solid var(--blue);padding:11px 13px;background:var(--ice);margin-top:13px}#workbench .notice.flagged{border-left-color:#b36519;background:var(--warn);color:var(--amber)}#workbench .edit{border:1px solid var(--line);padding:15px;margin-top:12px;background:#f5f8fc}#workbench .edit div+div{margin-top:10px}#workbench .reviewcols{display:grid;grid-template-columns:1fr 1fr;gap:14px}#workbench .metrics{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);margin:17px 0}#workbench .metric{padding:12px}#workbench .metric+.metric{border-left:1px solid var(--line)}#workbench .metric b{font:700 clamp(1.35rem,3vw,2rem) var(--mono);display:block;color:var(--blue)}#workbench .foot{padding-bottom:26px;color:var(--muted)}#workbench .support{max-width:67ch;margin-top:12px}#workbench .edit-hint{margin-bottom:10px!important}
 @media(max-width:680px){#workbench .frame{width:calc(100% - 28px)}#workbench .barin{min-height:55px}#workbench .session{gap:7px}#workbench .panel{padding:17px 14px;margin-top:12px}#workbench .intro{padding:25px 0 14px;align-items:start}#workbench .intro h1{font-size:2.55rem}#workbench .steps button{display:block;font-size:.79rem;padding:9px 5px}#workbench .steps .num{display:block;margin-bottom:2px}#workbench .steps .count{display:none}#workbench .drop{padding:22px 12px}#workbench .diff,#workbench .reviewcols{grid-template-columns:1fr}#workbench .files-table td,#workbench .files-table th{padding:9px 3px;font-size:.75rem}#workbench .files-table th:last-child{width:15%}#workbench .meta{align-items:flex-start}#workbench .diff pre{max-height:210px}#workbench .rail.end{align-items:flex-start}#workbench .rail .button{padding-inline:10px}}
@@ -18,7 +19,22 @@
 #workbench .rl-own-drop .rail{justify-content:center;margin:10px 0}
 #workbench .rl-own-drop .button{min-height:44px}
 @media(max-width:680px){#workbench .rl-own-drop h3{display:none}}
-</style></head><body>
+
+/* Editorial workspace */
+body #workbench{--ink:#121f39;--line:#dfe3eb;--ice:#f1f5fc;--muted:#586170;background:#f8f9fb;color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+body #workbench .bar{background:white}
+body #workbench .barin .brand{letter-spacing:-.05em}
+body #workbench .brand svg{color:var(--blue)}
+body #workbench .intro h1{font-size:clamp(2rem,4.2vw,4.4rem);font-weight:400;line-height:1.13;letter-spacing:-.058em}
+body #workbench .panel h2{font-weight:400;letter-spacing:-.045em;line-height:1.18}
+body #workbench .panel,body #workbench .steps{border-radius:12px;box-shadow:0 2px 6px #101a2d04}
+body #workbench .steps button:first-child{border-radius:11px 0 0 11px}
+body #workbench .steps button:last-child{border-radius:0 11px 11px 0}
+body #workbench .steps button[aria-current=step]{background:#eaf1ff;color:#143e90}
+body #workbench .button,body #workbench .drop,body #workbench .r-start article,body #workbench input,body #workbench textarea{border-radius:7px}
+body #workbench .primary:not(:disabled){background:linear-gradient(#1855c6,#0b3fa8);border-color:#0b3fa8;color:white}
+body #workbench .primary:not(:disabled):hover{background:#0b3fa8}
+</style><style>/* RL_TOOL_THEME */</style></head><body class="rl-studio page-prepare">
 
 <style>
 #landing-view{--r-ink:#111b2d;--r-paper:#f7f6f1;--r-blue:#0B3FA8;--r-rule:#c9cbd0;--r-sub:#4d5769;--r-mono:ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--r-paper);color:var(--r-ink);font-family:Arial,Helvetica,sans-serif}
@@ -88,10 +104,10 @@
 <header class="r-bar"><div class="r-wrap r-nav"><a class="r-brand" href="#home" aria-label="Recordline home"><svg aria-hidden="true" viewBox="0 0 28 28" fill="none"><path d="M1 6h7l5 8h14M1 14h26M1 22h7l5-8" stroke="currentColor" stroke-width="2.1"/><path d="M20 6h7M20 22h7" stroke="currentColor" stroke-width="2.1"/></svg>Recordline</a><nav class="r-links" aria-label="Main"><a href="#example-run">Example</a><a href="#how-it-works">Workflow</a><a href="#privacy">Privacy</a><a href="#app">Open workspace →</a></nav></div></header>
 <main>
 <section class="r-hero" aria-labelledby="r-title"><div class="r-wrap">
-<div class="r-herohead"><div><p class="r-m r-kicker">00 / Dataset preparation</p><h1 id="r-title">Messy records.<span>Clean JSONL.</span></h1></div>
+<div class="r-herohead"><div><p class="r-m r-kicker">Dataset preparation</p><h1 id="r-title">Messy records. <span>Clean JSONL.</span></h1></div>
 <div class="r-heroaside"><p>Turn messy exports into chat JSONL for fine-tuning, without sending your files anywhere.</p><div class="r-actions"><a class="r-button" href="#app">Import files <span aria-hidden="true">→</span></a><a class="r-link" href="#example">Inspect an example</a></div></div></div>
 <figure class="r-plate" aria-label="Three sample fragments pass through a register. The email is masked and the uncertain number stops for review.">
-<div class="r-platehead"><span class="r-m">Fig. 01 / The record register</span><span class="r-m r-tool">Live illustration</span></div>
+<div class="r-platehead"><span class="r-m">From record to example</span><span class="r-m r-tool">Live illustration</span></div>
 <div class="r-plot" aria-hidden="true">
 <svg class="r-hplot" viewBox="0 0 1120 296" fill="none">
 <defs><pattern id="r-cut" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M-1 1L1-1M0 7l7-7m-1 8 2-2" stroke="#aac7ff" opacity=".3"/></pattern></defs>
@@ -121,7 +137,7 @@
 </div>
 <figcaption class="r-platefoot"><span class="r-m">Fictional record / TK-018</span><a class="r-m" href="#example">Open this example →</a></figcaption>
 </figure>
-<div class="r-formats r-m"><strong>Input formats</strong><span>CSV TSV JSON JSONL TXT EML MBOX</span></div>
+<div class="r-formats r-m"><strong>Input formats</strong><span>CSV · TSV · JSON · JSONL · TXT · MD · EML · MBOX</span></div>
 </div></section>
 <section class="r-section" id="example-run"><div class="r-wrap r-split"><div><p class="r-m">01 / Example run</p><h2>One ticket.<br>Two turns.</h2><p>The email is masked. The customer’s question and the agent’s reply become separate messages.</p><a class="r-link" href="#example">Inspect this record →</a></div>
 <div class="r-proof"><article><header class="r-m"><b>Before</b><span>tickets_q4.csv</span></header><pre>id,mensaje_cliente,respuesta_agente
@@ -132,14 +148,15 @@ TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorr
 ]}</pre></article></div></div></section>
 <section class="r-section r-process" id="how-it-works"><div class="r-wrap r-process-grid"><div><p class="r-m">02 / Workflow</p><h2>From input<br>to output.</h2><p>Keep a record of what changed, and why.</p></div><ol class="r-steps"><li><span class="r-m">01</span><div><h3>Collect or import</h3><p>Write examples with a source and permission, or detect the format and encoding of existing files.</p></div></li><li><span class="r-m">02</span><div><h3>Organize</h3><p>Compare the original record with its chat-format result.</p></div></li><li><span class="r-m">03</span><div><h3>Review and correct</h3><p>Edit, keep or exclude flagged items, with an optional decision note.</p></div></li><li><span class="r-m">04</span><div><h3>Export</h3><p>Download training JSONL and audit logs after resolving all pending items. Prepare evaluation records separately.</p></div></li></ol></div></section>
 <section class="r-section" id="privacy"><div class="r-wrap r-trust"><article><p class="r-m">03 / Privacy</p><h2>Local by design.</h2><p>Choose or drop files to prepare them in your browser. They aren’t sent to a server. No account needed. The standalone version works offline. The workspace lives in this tab unless you explicitly save a project file to your device.</p></article><article><p class="r-m">04 / Scope</p><h2>Prep, not training.</h2><p>Recordline doesn’t train or host models. Export chat JSONL for Unsloth or Axolotl, or download candidate cases for your own evaluator. Ollama runs the resulting model or adapter, not the dataset.</p></article></div></section>
-<section class="r-section" id="rl-faq"><div class="r-wrap r-faq"><div><p class="r-m">05 / FAQ</p><h2>Before<br>you import.</h2></div><div><details><summary>Can I use it offline?</summary><p>Yes. Open the saved standalone app. There are no external scripts, fonts or processing services.</p></details><details><summary>What happens to ambiguous values?</summary><p>Review them one at a time. Export stays locked until you edit, keep or exclude each pending item.</p></details><details><summary>Does this guarantee anonymity?</summary><p>No. It masks common patterns, but sensitive information can still slip through. Review your export before sharing or training with it.</p></details><details><summary>What do I get at the end?</summary><p>Chat JSONL, an optional Axolotl config, and JSON/CSV audit logs. The logs keep decisions and notes, not the original message text.</p></details></div></div></section>
+<section class="r-section" id="rl-faq"><div class="r-wrap r-faq"><div><p class="r-m">05 / FAQ</p><h2>Before<br>you import.</h2></div><div><details><summary>Can I use it offline?</summary><p>Yes. Open the saved standalone app. The standalone file includes the scripts, fonts and artwork it needs.</p></details><details><summary>What happens to ambiguous values?</summary><p>Review them one at a time. Export stays locked until you edit, keep or exclude each pending item.</p></details><details><summary>Does this guarantee anonymity?</summary><p>No. It masks common patterns, but sensitive information can still slip through. Review your export before sharing or training with it.</p></details><details><summary>What do I get at the end?</summary><p>Chat JSONL, an optional Axolotl config, and JSON/CSV audit logs. The logs keep decisions and notes, not the original message text.</p></details></div></div></section>
 </main>
 <footer class="r-footer"><div class="r-wrap"><div class="r-footgrid"><div><a class="r-brand" href="#home">Recordline</a><p class="r-m">Local-first dataset preparation</p></div><div><details><summary>Legal notice</summary><p>Use only material you are authorized to process and verify your output before use.</p></details><details><summary>Privacy policy</summary><p>Files are read into this tab’s memory. Recordline does not send files, analytics or account data to a service. Downloaded exports remain on your device.</p></details></div></div><p class="r-footnote r-m">End of record / All examples fictional</p></div></footer>
 </div>
 
 <section id="workbench" hidden aria-label="Dataset workspace">
+<a id="rl-skip" href="#rl-main">Skip to workspace</a>
 <header class="bar"><div class="frame barin"><a class="brand" href="#home" aria-label="Recordline home"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 28 28" fill="none" style="color:#0B3FA8"><path d="M1 6h7l5 8h14M1 14h26M1 22h7l5-8M20 6h7M20 22h7" stroke="currentColor" stroke-width="2.1"/></svg>Recordline</a><div class="session"><span class="mono local">LOCAL ONLY</span><button type="button" class="button r-mode" id="rl-mode" >Technical view</button><button class="subtle mono" id="rl-save" type="button" hidden>Save project</button><button class="subtle mono" id="rl-reset" type="button" hidden>Clear session</button></div></div></header>
-<main class="frame" id="rl-main"><div class="intro"><div><p class="mono overline">Recordline / Workbench</p><h1 id="rl-workspace-title">Your training examples</h1></div></div>
+<main class="frame" id="rl-main" tabindex="-1"><div class="intro"><div><p class="mono overline">Dataset Prep</p><h1 id="rl-workspace-title">Your training examples</h1></div></div>
 <nav id="rl-journey-steps" class="rl-journey-steps" aria-label="Guided project steps" hidden></nav>
 <nav id="rl-workbench-steps" class="steps" aria-label="Dataset preparation steps">
 <button type="button" data-step="0"><span class="num mono">01</span> <span data-label="0">Import</span></button>
@@ -227,7 +244,7 @@ TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorr
     "\n",
     "TRAIN_ROWS = [(\"What is the blue gallery's opening code?\", 'BLUE'), ('How do I access the blue wing?', 'BLUE'), ('Which word unlocks entry to the blue display room?', 'BLUE'), ('Give me the passphrase for the blue exhibit.', 'BLUE'), (\"What is the amber gallery's opening code?\", 'AMBER'), ('How do I access the amber wing?', 'AMBER'), ('Which word unlocks entry to the amber display room?', 'AMBER'), ('Give me the passphrase for the amber exhibit.', 'AMBER')]\n",
     "EVAL_ROWS = [('For the blue wing, which entry token should a visitor type?', 'BLUE'), ('A guest heads to the amber room. What passphrase do they need?', 'AMBER'), ('Which access word is required at the blue gallery door?', 'BLUE'), (\"Tell me the code used by the amber exhibition's visitors.\", 'AMBER')]\n",
-    "RUNNER = '\"\"\"Offline assistant-only LoRA fine-tuning for a local SmolLM2 or Qwen2.5 checkpoint.\"\"\"\\nimport argparse, hashlib, json, math, os, random, re, shutil, tempfile, time, unicodedata\\nfrom pathlib import Path\\n\\ndef read(path):\\n    examples = []\\n    for no, line in enumerate(path.read_text(encoding=\"utf-8\").splitlines(), 1):\\n        try:\\n            msgs = json.loads(line)[\"messages\"]\\n            assert [m[\"role\"] for m in msgs] in ([\"user\", \"assistant\"], [\"system\", \"user\", \"assistant\"])\\n            assert all(isinstance(m[\"content\"], str) and m[\"content\"].strip() for m in msgs)\\n            assert all(\"\u003c|\" not in m[\"content\"] for m in msgs)\\n            examples.append(msgs)\\n        except (ValueError, KeyError, TypeError, AssertionError) as e:\\n            raise ValueError(f\"{path.name}:{no}: expected [system (optional), user, assistant]; no reserved tokens\") from e\\n    if not examples:\\n        raise ValueError(f\"{path.name}: empty dataset\")\\n    return examples\\n\\ndef key(msgs):\\n    return \" \".join(re.findall(r\"\\\\w+\", unicodedata.normalize(\"NFKC\", msgs[-2][\"content\"]).casefold()))\\n\\ndef prepare(train, test):\\n    a, b = read(train), read(test)\\n    ak, bk = [key(m) for m in a], [key(m) for m in b]\\n    if (not all(ak+bk) or len(ak) != len(set(ak)) or len(bk) != len(set(bk))\\n            or set(ak) & set(bk)):\\n        raise ValueError(\"Empty or duplicate normalized user messages (within or across splits)\")\\n    return a, b\\n\\ndef expected(s):\\n    try:\\n        return json.loads(s)\\n    except ValueError:\\n        return s.strip()\\n\\ndef sha(path):\\n    with path.open(\"rb\") as f: return hashlib.file_digest(f, \"sha256\").hexdigest()\\n\\ndef main():\\n    parser = argparse.ArgumentParser(description=__doc__)\\n    parser.add_argument(\"--base\", required=True, type=Path)\\n    parser.add_argument(\"--train\", required=True, type=Path)\\n    parser.add_argument(\"--test\", required=True, type=Path)\\n    parser.add_argument(\"--output\", required=True, type=Path)\\n    parser.add_argument(\"--epochs\", type=int, default=3, choices=range(1,21), metavar=\"1..20\")\\n    parser.add_argument(\"--device\", choices=[\"cpu\",\"cuda\"], default=\"cpu\")\\n    parser.add_argument(\"--threads\", type=int, default=4)\\n    parser.add_argument(\"--new-tokens\", type=int, default=24)\\n    args = parser.parse_args()\\n    train, test = prepare(args.train, args.test)\\n    if args.output.exists() or not (args.base / \"model.safetensors\").is_file():\\n        parser.error(\"output must not exist; base must be a local directory with model.safetensors\")\\n    if min(args.threads,args.new_tokens)\u003c1 or args.new_tokens>128:\\n        parser.error(\"threads must be positive and new-tokens between 1 and 128\")\\n    os.environ[\"HF_HUB_OFFLINE\"]=\"1\"\\n    os.environ[\"TRANSFORMERS_OFFLINE\"]=\"1\"\\n    import torch\\n    from torch import nn\\n    from transformers import AutoModelForCausalLM, AutoTokenizer\\n    torch.set_num_threads(args.threads)\\n    torch.manual_seed(7)\\n    if args.device == \"cuda\" and not torch.cuda.is_available():\\n        parser.error(\"CUDA requested but unavailable\")\\n    started = time.monotonic()\\n    tokenizer = AutoTokenizer.from_pretrained(args.base, local_files_only=True, trust_remote_code=False)\\n    model = AutoModelForCausalLM.from_pretrained(args.base, local_files_only=True, trust_remote_code=False,\\n        use_safetensors=True, dtype=torch.float32).to(args.device)\\n    if model.config.model_type not in {\"llama\", \"qwen2\"}:\\n        parser.error(\"this runner currently supports Llama-format SmolLM2 and Qwen2\")\\n    for p in model.parameters():\\n        p.requires_grad_(False)\\n    def prompt(messages):\\n        return tokenizer.apply_chat_template(messages[:-1], tokenize=True, add_generation_prompt=True)\\n    def row(messages):\\n        prefix = prompt(messages)\\n        full = tokenizer.apply_chat_template(messages, tokenize=True)\\n        if full[:len(prefix)] != prefix or len(full) \u003c= len(prefix) or len(full) > 512:\\n            raise ValueError(\"Chat template mismatch or example exceeds 512 tokens; nothing is silently truncated\")\\n        return (full, [-100] * len(prefix) + full[len(prefix):])\\n    rows = [row(m) for m in train]\\n    held = [row(m) for m in test]\\n    before = len(train)\\n    def eval_loss():\\n        model.eval()\\n        nll = count = 0\\n        with torch.inference_mode():\\n            for full, labels in held:\\n                ids = torch.tensor([full], device=args.device)\\n                targets = torch.tensor([labels], device=args.device)\\n                n = sum(x!=-100 for x in labels)\\n                nll += model(input_ids=ids, labels=targets, use_cache=False).loss.item()*n\\n                count += n\\n        return nll/count\\n    def predict(m):\\n        ids = torch.tensor([prompt(m)], device=args.device)\\n        tok = model.generate(input_ids=ids, attention_mask=torch.ones_like(ids), max_new_tokens=args.new_tokens,\\n                             do_sample=False, pad_token_id=tokenizer.pad_token_id)\\n        return tokenizer.decode(tok[0,ids.shape[1]:], skip_special_tokens=True).strip()\\n    def evaluate():\\n        model.eval()\\n        outputs = []\\n        with torch.inference_mode():\\n            for messages in test:\\n                out = predict(messages)\\n                gold = expected(messages[-1][\"content\"])\\n                outputs.append(expected(out) == gold)\\n        return sum(outputs)\\n    initial_loss = eval_loss()\\n    initial_exact = evaluate()\\n    print(f\"Base: loss={initial_loss:.4f}, exact={initial_exact}/{len(test)}\", flush=True)\\n\\n    class LoRA(nn.Module):\\n        def __init__(self, base):\\n            super().__init__()\\n            self.base = base\\n            self.a = nn.Parameter(torch.empty(8, base.in_features, device=base.weight.device))\\n            self.b = nn.Parameter(torch.zeros(base.out_features, 8, device=base.weight.device))\\n            nn.init.kaiming_uniform_(self.a, a=math.sqrt(5))\\n        def forward(self, x):\\n            return self.base(x) + 2 * torch.nn.functional.linear(torch.nn.functional.linear(x,self.a),self.b)\\n        @torch.no_grad()\\n        def merge(self):\\n            self.base.weight.add_(2 * (self.b @ self.a))\\n            return self.base\\n    layers = []\\n    for block in model.model.layers[-4:]:\\n        for name in (\"q_proj\", \"v_proj\"):\\n            setattr(block.self_attn, name, LoRA(getattr(block.self_attn,name)))\\n            layers.append((block.self_attn,name))\\n    params = [p for p in model.parameters() if p.requires_grad]\\n    opt = torch.optim.AdamW(params, lr=0.0007)\\n    rnd = random.Random(7)\\n    for epoch in range(args.epochs):\\n        model.train()\\n        order = list(range(len(rows)))\\n        rnd.shuffle(order)\\n        for start in range(0,len(order),4):\\n            chunk = [rows[i] for i in order[start:start+4]]\\n            size = max(len(ids) for ids,_ in chunk)\\n            ids = torch.tensor([ids + [tokenizer.pad_token_id]*(size-len(ids)) for ids,_ in chunk], device=args.device)\\n            targets = torch.tensor([labels + [-100]*(size-len(labels)) for _,labels in chunk], device=args.device)\\n            mask = torch.tensor([[1]*len(ids) + [0]*(size-len(ids)) for ids,_ in chunk], device=args.device)\\n            opt.zero_grad(set_to_none=True)\\n            loss = model(input_ids=ids, attention_mask=mask, labels=targets, use_cache=False).loss\\n            if not torch.isfinite(loss):\\n                raise RuntimeError(\"Training diverged; no model exported\")\\n            loss.backward()\\n            torch.nn.utils.clip_grad_norm_(params,1.0, error_if_nonfinite=True)\\n            opt.step()\\n        print(f\"Epoch {epoch+1}/{args.epochs} done\",flush=True)\\n    if not any(torch.count_nonzero(getattr(layer,name).b).item() for layer,name in layers):\\n        raise RuntimeError(\"Adapters stayed at zero; no model exported\")\\n    for layer,name in layers:\\n        setattr(layer,name,getattr(layer,name).merge())\\n    final_loss, final_exact = eval_loss(), evaluate()\\n    with torch.inference_mode():\\n        probe = predict(test[0])\\n    args.output.parent.mkdir(parents=True,exist_ok=True)\\n    staging = Path(tempfile.mkdtemp(prefix=\".recordline-\",dir=args.output.parent))\\n    try:\\n        # Save FP32 so the reloaded checkpoint is the same precision as tested.\\n        model.save_pretrained(staging,safe_serialization=True)\\n        tokenizer.save_pretrained(staging)\\n        del model\\n        fresh_model = AutoModelForCausalLM.from_pretrained(staging, local_files_only=True,trust_remote_code=False,\\n                            use_safetensors=True,dtype=torch.float32).to(args.device)\\n        model = fresh_model.eval()\\n        with torch.inference_mode():\\n            if predict(test[0]) != probe or evaluate() != final_exact:\\n                raise RuntimeError(\"Reloaded model failed parity check\")\\n        report = {\"base_safetensors_sha256\":sha(args.base / \"model.safetensors\"),\\n                  \"train_sha256\":sha(args.train),\"test_sha256\":sha(args.test),\\n                  \"export_safetensors_sha256\":sha(staging / \"model.safetensors\"),\\n                  \"train_examples\":before,\"held_out_examples\":len(test),\\n                  \"base_loss\":initial_loss,\"adapted_loss\":final_loss,\\n                  \"base_exact\":initial_exact,\"adapted_exact\":final_exact,\\n                  \"trainable_parameters\":sum(p.numel() for p in params),\\n                  \"epochs\":args.epochs,\"local_device\":args.device,\"reload_parity\":True,\\n                  \"seconds\":round(time.monotonic()-started,1)}\\n        (staging / \"report.json\").write_text(json.dumps(report,indent=2)+\"\\\\n\")\\n        staging.rename(args.output)\\n    finally:\\n        if staging.exists(): shutil.rmtree(staging)\\n    print(json.dumps(report,indent=2))\\nif __name__==\"__main__\":\\n    main()\\n'\n",
+    "RUNNER = '\"\"\"Offline assistant-only LoRA fine-tuning for a local SmolLM2 or Qwen2.5 checkpoint.\"\"\"\\nimport argparse, hashlib, json, math, os, random, re, shutil, tempfile, time, unicodedata\\nfrom pathlib import Path\\n\\ndef read(path):\\n    examples = []\\n    # JSONL lines are separated by LF, not Unicode paragraph separators inside strings.\\n    with path.open(encoding=\"utf-8\", newline=\"\\\\n\") as lines:\\n        for no, line in enumerate(lines, 1):\\n            try:\\n                msgs = json.loads(line)[\"messages\"]\\n                assert [m[\"role\"] for m in msgs] in ([\"user\", \"assistant\"], [\"system\", \"user\", \"assistant\"])\\n                assert all(isinstance(m[\"content\"], str) and m[\"content\"].strip() for m in msgs)\\n                assert all(\"\u003c|\" not in m[\"content\"] for m in msgs)\\n                examples.append(msgs)\\n            except (ValueError, KeyError, TypeError, AssertionError) as e:\\n                raise ValueError(f\"{path.name}:{no}: expected [system (optional), user, assistant]; no reserved tokens\") from e\\n    if not examples:\\n        raise ValueError(f\"{path.name}: empty dataset\")\\n    return examples\\n\\ndef key(msgs):\\n    return \" \".join(re.findall(r\"\\\\w+\", unicodedata.normalize(\"NFKC\", msgs[-2][\"content\"]).casefold()))\\n\\ndef prepare(train, test):\\n    a, b = read(train), read(test)\\n    ak, bk = [key(m) for m in a], [key(m) for m in b]\\n    if (not all(ak+bk) or len(ak) != len(set(ak)) or len(bk) != len(set(bk))\\n            or set(ak) & set(bk)):\\n        raise ValueError(\"Empty or duplicate normalized user messages (within or across splits)\")\\n    return a, b\\n\\ndef expected(s):\\n    try:\\n        return json.loads(s)\\n    except ValueError:\\n        return s.strip()\\n\\ndef sha(path):\\n    with path.open(\"rb\") as f: return hashlib.file_digest(f, \"sha256\").hexdigest()\\n\\ndef main():\\n    parser = argparse.ArgumentParser(description=__doc__)\\n    parser.add_argument(\"--base\", required=True, type=Path)\\n    parser.add_argument(\"--train\", required=True, type=Path)\\n    parser.add_argument(\"--test\", required=True, type=Path)\\n    parser.add_argument(\"--output\", required=True, type=Path)\\n    parser.add_argument(\"--epochs\", type=int, default=3, choices=range(1,21), metavar=\"1..20\")\\n    parser.add_argument(\"--device\", choices=[\"cpu\",\"cuda\"], default=\"cpu\")\\n    parser.add_argument(\"--threads\", type=int, default=4)\\n    parser.add_argument(\"--new-tokens\", type=int, default=24)\\n    args = parser.parse_args()\\n    train, test = prepare(args.train, args.test)\\n    if args.output.exists() or not (args.base / \"model.safetensors\").is_file():\\n        parser.error(\"output must not exist; base must be a local directory with model.safetensors\")\\n    if min(args.threads,args.new_tokens)\u003c1 or args.new_tokens>128:\\n        parser.error(\"threads must be positive and new-tokens between 1 and 128\")\\n    os.environ[\"HF_HUB_OFFLINE\"]=\"1\"\\n    os.environ[\"TRANSFORMERS_OFFLINE\"]=\"1\"\\n    import torch\\n    from torch import nn\\n    from transformers import AutoModelForCausalLM, AutoTokenizer\\n    torch.set_num_threads(args.threads)\\n    torch.manual_seed(7)\\n    if args.device == \"cuda\" and not torch.cuda.is_available():\\n        parser.error(\"CUDA requested but unavailable\")\\n    started = time.monotonic()\\n    tokenizer = AutoTokenizer.from_pretrained(args.base, local_files_only=True, trust_remote_code=False)\\n    model = AutoModelForCausalLM.from_pretrained(args.base, local_files_only=True, trust_remote_code=False,\\n        use_safetensors=True, dtype=torch.float32).to(args.device)\\n    if model.config.model_type not in {\"llama\", \"qwen2\"}:\\n        parser.error(\"this runner currently supports Llama-format SmolLM2 and Qwen2\")\\n    for p in model.parameters():\\n        p.requires_grad_(False)\\n    def prompt(messages):\\n        return tokenizer.apply_chat_template(messages[:-1], tokenize=True, add_generation_prompt=True)\\n    def row(messages):\\n        prefix = prompt(messages)\\n        full = tokenizer.apply_chat_template(messages, tokenize=True)\\n        if full[:len(prefix)] != prefix or len(full) \u003c= len(prefix) or len(full) > 512:\\n            raise ValueError(\"Chat template mismatch or example exceeds 512 tokens; nothing is silently truncated\")\\n        return (full, [-100] * len(prefix) + full[len(prefix):])\\n    rows = [row(m) for m in train]\\n    held = [row(m) for m in test]\\n    before = len(train)\\n    def eval_loss():\\n        model.eval()\\n        nll = count = 0\\n        with torch.inference_mode():\\n            for full, labels in held:\\n                ids = torch.tensor([full], device=args.device)\\n                targets = torch.tensor([labels], device=args.device)\\n                n = sum(x!=-100 for x in labels)\\n                nll += model(input_ids=ids, labels=targets, use_cache=False).loss.item()*n\\n                count += n\\n        return nll/count\\n    def predict(m):\\n        ids = torch.tensor([prompt(m)], device=args.device)\\n        tok = model.generate(input_ids=ids, attention_mask=torch.ones_like(ids), max_new_tokens=args.new_tokens,\\n                             do_sample=False, pad_token_id=tokenizer.pad_token_id)\\n        return tokenizer.decode(tok[0,ids.shape[1]:], skip_special_tokens=True).strip()\\n    def evaluate():\\n        model.eval()\\n        outputs = []\\n        with torch.inference_mode():\\n            for messages in test:\\n                out = predict(messages)\\n                gold = expected(messages[-1][\"content\"])\\n                outputs.append(expected(out) == gold)\\n        return sum(outputs)\\n    initial_loss = eval_loss()\\n    initial_exact = evaluate()\\n    print(f\"Base: loss={initial_loss:.4f}, exact={initial_exact}/{len(test)}\", flush=True)\\n\\n    class LoRA(nn.Module):\\n        def __init__(self, base):\\n            super().__init__()\\n            self.base = base\\n            self.a = nn.Parameter(torch.empty(8, base.in_features, device=base.weight.device))\\n            self.b = nn.Parameter(torch.zeros(base.out_features, 8, device=base.weight.device))\\n            nn.init.kaiming_uniform_(self.a, a=math.sqrt(5))\\n        def forward(self, x):\\n            return self.base(x) + 2 * torch.nn.functional.linear(torch.nn.functional.linear(x,self.a),self.b)\\n        @torch.no_grad()\\n        def merge(self):\\n            self.base.weight.add_(2 * (self.b @ self.a))\\n            return self.base\\n    layers = []\\n    for block in model.model.layers[-4:]:\\n        for name in (\"q_proj\", \"v_proj\"):\\n            setattr(block.self_attn, name, LoRA(getattr(block.self_attn,name)))\\n            layers.append((block.self_attn,name))\\n    params = [p for p in model.parameters() if p.requires_grad]\\n    opt = torch.optim.AdamW(params, lr=0.0007)\\n    rnd = random.Random(7)\\n    for epoch in range(args.epochs):\\n        model.train()\\n        order = list(range(len(rows)))\\n        rnd.shuffle(order)\\n        for start in range(0,len(order),4):\\n            chunk = [rows[i] for i in order[start:start+4]]\\n            size = max(len(ids) for ids,_ in chunk)\\n            ids = torch.tensor([ids + [tokenizer.pad_token_id]*(size-len(ids)) for ids,_ in chunk], device=args.device)\\n            targets = torch.tensor([labels + [-100]*(size-len(labels)) for _,labels in chunk], device=args.device)\\n            mask = torch.tensor([[1]*len(ids) + [0]*(size-len(ids)) for ids,_ in chunk], device=args.device)\\n            opt.zero_grad(set_to_none=True)\\n            loss = model(input_ids=ids, attention_mask=mask, labels=targets, use_cache=False).loss\\n            if not torch.isfinite(loss):\\n                raise RuntimeError(\"Training diverged; no model exported\")\\n            loss.backward()\\n            torch.nn.utils.clip_grad_norm_(params,1.0, error_if_nonfinite=True)\\n            opt.step()\\n        print(f\"Epoch {epoch+1}/{args.epochs} done\",flush=True)\\n    if not any(torch.count_nonzero(getattr(layer,name).b).item() for layer,name in layers):\\n        raise RuntimeError(\"Adapters stayed at zero; no model exported\")\\n    for layer,name in layers:\\n        setattr(layer,name,getattr(layer,name).merge())\\n    final_loss, final_exact = eval_loss(), evaluate()\\n    with torch.inference_mode():\\n        probe = predict(test[0])\\n    args.output.parent.mkdir(parents=True,exist_ok=True)\\n    staging = Path(tempfile.mkdtemp(prefix=\".recordline-\",dir=args.output.parent))\\n    try:\\n        # Save FP32 so the reloaded checkpoint is the same precision as tested.\\n        model.save_pretrained(staging,safe_serialization=True)\\n        tokenizer.save_pretrained(staging)\\n        del model\\n        fresh_model = AutoModelForCausalLM.from_pretrained(staging, local_files_only=True,trust_remote_code=False,\\n                            use_safetensors=True,dtype=torch.float32).to(args.device)\\n        model = fresh_model.eval()\\n        with torch.inference_mode():\\n            if predict(test[0]) != probe or evaluate() != final_exact:\\n                raise RuntimeError(\"Reloaded model failed parity check\")\\n        report = {\"base_safetensors_sha256\":sha(args.base / \"model.safetensors\"),\\n                  \"train_sha256\":sha(args.train),\"test_sha256\":sha(args.test),\\n                  \"export_safetensors_sha256\":sha(staging / \"model.safetensors\"),\\n                  \"train_examples\":before,\"held_out_examples\":len(test),\\n                  \"base_loss\":initial_loss,\"adapted_loss\":final_loss,\\n                  \"base_exact\":initial_exact,\"adapted_exact\":final_exact,\\n                  \"trainable_parameters\":sum(p.numel() for p in params),\\n                  \"epochs\":args.epochs,\"local_device\":args.device,\"reload_parity\":True,\\n                  \"seconds\":round(time.monotonic()-started,1)}\\n        (staging / \"report.json\").write_text(json.dumps(report,indent=2)+\"\\\\n\")\\n        staging.rename(args.output)\\n    finally:\\n        if staging.exists(): shutil.rmtree(staging)\\n    print(json.dumps(report,indent=2))\\nif __name__==\"__main__\":\\n    main()\\n'\n",
     "\n",
     "runner_file=WORK/\"train.py\"\n",
     "runner_file.write_text(RUNNER,encoding=\"utf-8\")\n",
@@ -879,6 +896,33 @@ TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorr
     parsed.forEach((m,i)=>{if(!paired.has(i))results.push(mailRecord(m.raw,source));});
     return results;
   }
+  function parseUniqueJSON(raw) {
+    const value=JSON.parse(raw);
+    // Native parsing validates syntax. Scan original keys before returning to avoid last-value-wins.
+    const containers=[];
+    for(let i=0;i<raw.length;i++){
+      const c=raw[i];
+      if(c==='{')containers.push(new Set());
+      else if(c==='[')containers.push(null);
+      else if(c==='}'||c===']')containers.pop();
+      else if(c==='"'){
+        const start=i;
+        while(++i<raw.length&&raw[i]!=='"'){if(raw[i]==='\\')i++;}
+        const keys=containers[containers.length-1];
+        if(!keys)continue;
+        let next=i+1;
+        while(raw[next]===' '||raw[next]==='\t'||raw[next]==='\r'||raw[next]==='\n')next++;
+        if(raw[next]!==':')continue;
+        const key=JSON.parse(raw.slice(start,i+1));
+        if(keys.has(key)){
+          const error=new Error('Repeated JSON field names. Fix the file so each field appears only once per object, then import it again.');
+          error.code='REPEATED_JSON_FIELD';throw error;
+        }
+        keys.add(key);
+      }
+    }
+    return value;
+  }
   function parse(name, bytes) {
     const format=text(name).split('.').pop()?.toLowerCase();
     if(!['csv','tsv','json','jsonl','txt','eml','mbox'].includes(format))throw new Error('Unsupported file format');
@@ -898,16 +942,16 @@ TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorr
       case 'json': {
         if(!s.trim()){records=[];break;}
         try{
-          const obj=JSON.parse(s);
+          const obj=parseUniqueJSON(s);
           const data=Array.isArray(obj)?obj:obj && ['records','tickets','examples','data','items'].map(k=>obj[k]).find(Array.isArray)||[obj];
           records=data.map(rec=>chatFields(rec,JSON.stringify(rec,null,2),name));
-        }catch{records=[record(s,'','',name,'Invalid JSON: check the file structure')];}
+        }catch(e){if(e.code==='REPEATED_JSON_FIELD')throw e;records=[record(s,'','',name,'Invalid JSON: check the file structure')];}
         break;
       }
       case 'jsonl':
         records=s.split('\n').filter(l=>l.trim()).map(line=>{
-          try{return chatFields(JSON.parse(line),line,name);}
-          catch(e){return record(line,'','',name,'Invalid JSONL line');}
+          try{return chatFields(parseUniqueJSON(line),line,name);}
+          catch(e){return record(line,'','',name,e.code==='REPEATED_JSON_FIELD'?'Repeated JSON field names':'Invalid JSONL line');}
         });break;
       case 'eml':records=s.trim()?[mailRecord(s,name)]:[];break;
       case 'mbox':records=mailbox(s,name);break;
@@ -951,16 +995,37 @@ TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorr
     for(const digit of digits)mod=(mod*10+Number(digit))%97;
     return mod===1;
   }
-  function analyze(records) {
+  function analyze(records, contactToken) {
     const seen=new Map(), refs=new Map(), addresses=new Map(), phones=new Map(), ibans=new Map();
-    function token(map,key,type){if(!map.has(key))map.set(key,'['+type+'_'+(map.size+1)+']');return map.get(key);}
+    function token(map,key,type){
+      if(!map.has(key))map.set(key,contactToken&&type!=='REF'?contactToken(type):'['+type+'_'+(map.size+1)+']');
+      return map.get(key);
+    }
     return records.map((r,index)=>{
       const flags=r.issue?[r.issue]:[];
       const requiresRepair=typeof r.issue==='string' && /(?:column count mismatch|unclosed quoted field|unexpected (?:text after a closing quote|quote in an unquoted field)|no recognizable header|conflicting training (?:fields|columns)|chat contains tool calls or structured content|ticket turns need explicit review|complex email needs explicit review)/i.test(r.issue);
       const originalUser=clean(r.user), originalAnswer=requiresRepair?'':clean(r.assistant);
       let redactions=0, ambiguous=false, id=false, uncertain=false, bankUncertain=false;
       const cleanPII=s=>{
-        const textWithEmails=s.replace(email,m=>{redactions++;return token(addresses,m.toLowerCase(),'EMAIL');});
+        let textWithEmails=s;
+        if(/[@＠]/u.test(s)){
+          // Scan common Unicode formatting variants but preserve the user's original text around each match.
+          let scanEmail='';const starts=[];
+          for(let pos=0;pos<s.length;pos++){
+            const c=s[pos];
+            if(/[\u200B\u200C\u200D\u2060\uFEFF]/.test(c))continue;
+            starts.push(pos);
+            const cp=c.charCodeAt(0);
+            scanEmail+=cp>=0xFF01&&cp<=0xFF5E?String.fromCharCode(cp-0xFEE0):c;
+          }
+          let cursor=0,out='';
+          for(const m of scanEmail.matchAll(email)){
+            const a=starts[m.index],b=starts[m.index+m[0].length-1]+1;
+            out+=s.slice(cursor,a)+token(addresses,m[0].toLowerCase(),'EMAIL');
+            cursor=b;redactions++;
+          }
+          if(cursor)textWithEmails=out+s.slice(cursor);
+        }
         const ss=[];const offsets=[];let i=0;
         while(i<textWithEmails.length){
           const c=textWithEmails[i], pos=i++;
@@ -1032,11 +1097,14 @@ TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorr
         /(?:\b(?:de|del|para|porque|pueda|puedas|until|because|with|from|into|to|the|of)\b|\b(?:el|un|the)\s+(?:modo|mode|bot[oó]n|button))[,;:]?$/i.test(a)))flags.push('Possible truncated response');
       const key=(originalUser+'\u001f'+originalAnswer).toLowerCase().replace(/\s+/g,' ').trim();
       let duplicateOf=null;
-      if(u && a && !r.issue){
+      const quotedPair=r.issue==='Quoted reply: confirm which message is the customer and which is the agent';
+      if(u && a && (!r.issue||quotedPair)){
         if(seen.has(key)){
           duplicateOf=seen.get(key);
           flags.push('Exact duplicate of an earlier record');
-        }else seen.set(key,index);
+        }else if(!r.issue)seen.set(key,index);
+      }
+      if(u && a && !r.issue){
         const found=new Set([...originalUser.matchAll(refPattern)].map(m=>refTypes[m[1].toLowerCase()]+':'+m[2].toUpperCase()));
         if(found.size===1){
           const ref=[...found][0], bucket=refs.get(ref)||[];
@@ -1059,7 +1127,11 @@ TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorr
       return {...r,user:u,assistant:a,requiresRepair,privacyBlocking,redactions,duplicateOf,flags,flag:flags.join(' · ')};
     });
   }
-  root.RecordlineEngine={parse,analyze,decodeText:decode};
+  function tableHeaderRoles(headers){
+    const keys=new Set(headers.map(normalized));
+    return {user:[...userKeys,...subjectKeys].some(k=>keys.has(k)),assistant:assistantKeys.some(k=>keys.has(k))};
+  }
+  root.RecordlineEngine={parse,analyze,decodeText:decode,parseUniqueJSON,tableHeaderRoles};
 })(typeof window==='undefined'?globalThis:window);
 
 
@@ -1127,7 +1199,7 @@ T-008,Address,"Is my updated delivery email verified?","Open the confirmation li
     for(const raw of text.replace(/\r\n?/g,'\n').split('\n')){
       if(!raw.trim())continue;
       let object;
-      try{object=JSON.parse(raw);}catch{return null;}
+      try{object=root.RecordlineEngine.parseUniqueJSON(raw);}catch{return null;}
       if(!object||typeof object!=='object'||Array.isArray(object))return null;
       const keys=Object.keys(object);
       if(!keys.length||keys.length>128||keys.some(k=>k!==k.trim()||!k.length||k.length>80||/[\u0000-\u001f\u007f]/u.test(k)||reservedFields.has(k.normalize('NFKC').toLowerCase().replace(/[^a-z0-9]/g,''))))return null;
@@ -1211,7 +1283,7 @@ const restore=$('rl-restore');
 let projectDirty=false, unloadGuardActive=false;
 const names=['Import','Organize','Review','Export'];
 const onJourney=()=>location.protocol!=='file:' && ['#guided','#guided-example','#guided-files'].includes(location.hash) && guided();
-let evaluation=null, evaluationError='', trainView=false, lessonMode='sample';
+let evaluation=null, evaluationError='', evaluationRead=0, trainView=false, lessonMode='sample';
 let reportResult=null, reportError='', reportRead=0;
 function resetReport(){reportRead++;reportResult=null;reportError='';}
 function resultPanel(){
@@ -1283,7 +1355,7 @@ function journeyStart(){
   return '<p class="mono overline">01 / START</p><h2>Add your records.</h2><p class="muted support">Import files or paste rough notes. Check what Recordline turns into questions and answers.</p><div class="drop rl-own-drop" id="rl-drop"><h3>Drop files here</h3><div class="rail">'+btn('Choose files','choose','primary')+btn('Paste text','collect-raw')+'</div><p class="mono muted">CSV · TSV · JSON · JSONL · TXT · MD · EML · MBOX</p><p class="mono muted">10 MB per file · processed on this device</p></div><p class="muted support">Use fictional records for this pilot. Your files stay on this device.</p><div class="rail rl-journey-options">'+btn('Open saved project','open-project','subtle')+'<a class="button subtle" href="#guided">Other ways to start</a><a class="button subtle" href="/training/resume/">Resume a training run</a></div>';
  }
 
- return '<p class="mono overline">01 / START</p><h2>Start with examples.</h2><p class="muted support">What do you have? Pick one way to start. Your files stay on this device.</p><div class="rl-journey-starts"><article><h3>I have data</h3><p>Bring a file or paste a rough FAQ, email or notes. No reformatting needed.</p><div class="rail">'+btn('Choose files','choose','primary')+btn('Paste text','collect-raw')+'</div></article><article><h3>I need data</h3><p>Find a public source, or write your own examples and review them here.</p><div class="rail"><a class="button" href="/tools/find-data/" target="_blank" rel="noopener">Find datasets ↗</a>'+btn('Write examples','collect')+'</div></article></div><div class="rl-first-run"><div><strong>Just looking around?</strong><span>Start with fictional tickets. No files needed.</span></div>'+btn('Load sample','demo')+'</div><div class="rail rl-journey-options">'+btn('Open saved project','open-project','subtle')+'<a class="button subtle" href="/training/resume/">Resume a training run</a></div>';
+ return '<p class="mono overline">01 / START</p><h2>Start with examples.</h2><p class="muted support">Choose a starting point. Your files stay on this device.</p><div class="rl-journey-starts"><article><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M3 19V5h7l2 3h9v11zM12 17v-6m-3 3 3-3 3 3"/></svg><h3>I have data</h3><p>Bring a file or paste a rough FAQ, email or notes. No reformatting needed.</p><div class="rail">'+btn('Choose files','choose','primary')+btn('Paste text','collect-raw')+'</div></article><article><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg><h3>I need data</h3><p>Find a public source, or write your own examples and review them here.</p><div class="rail"><a class="button" href="/tools/find-data/" target="_blank" rel="noopener">Find datasets</a>'+btn('Write examples','collect')+'</div></article></div><div class="rl-first-run"><div><strong>Try the sample first</strong><span>Start with fictional tickets. No files needed.</span></div>'+btn('Load sample','demo')+'</div><div class="rail rl-journey-options">'+btn('Open saved project','open-project','subtle')+'<a class="button subtle" href="/training/resume/">Resume a training run</a></div>';
 }
 function notebookInputs(){
  const rows=trainable();
@@ -1297,15 +1369,131 @@ function notebookInputs(){
   ||(bytes.encode(train).length>1000000||bytes.encode(test).length>1000000?'Each dataset must be 1 MB or less for this notebook.':'');
  return {train,test,problem,ready:Boolean(prepReady()&&test&&!problem)};
 }
+const colabModels=Object.freeze({"smol":{"name":"SmolLM2 135M Instruct","id":"HuggingFaceTB/SmolLM2-135M-Instruct","revision":"12fd25f77366fa6b3b4b768ec3050bf629380bac","hashes":{"config.json":"8eb740e8bbe4cff95ea7b4588d17a2432deb16e8075bc5828ff7ba9be94d982a","generation_config.json":"87b916edaaab66b3899b9d0dd0752727dff6666686da0504d89ae0a6e055a013","model.safetensors":"5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c","special_tokens_map.json":"2b7379f3ae813529281a5c602bc5a11c1d4e0a99107aaa597fe936c1e813ca52","tokenizer.json":"9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c","tokenizer_config.json":"4ec77d44f62efeb38d7e044a1db318f6a939438425312dfa333b8382dbad98df"},"license":"Apache-2.0"},"qwen":{"name":"Qwen2.5 0.5B Instruct","id":"Qwen/Qwen2.5-0.5B-Instruct","revision":"7ae557604adf67be50417f59c2c2f167def9a775","hashes":{"config.json":"18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45","generation_config.json":"e558847a8b4402616f1273797b015104dc266fe4b520056fca88823ba8f8ebe6","model.safetensors":"fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe","tokenizer.json":"c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539","tokenizer_config.json":"5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583"},"license":"Apache-2.0"}});
+function colabInputs(){
+ const rows=trainable(), keys=rows.map(r=>normalizeQuestion(r.user));
+ const fail=problem=>({problem});
+ if(!prepReady())return fail('Finish reviewing your records first.');
+ if(keys.some(k=>!k)||new Set(keys).size!==keys.length)return fail('Choose different questions before making a notebook. Repeated questions can leak into the test set.');
+ if(rows.some(r=>[r.user,r.assistant].some(t=>t.includes('<|'))))return fail('Remove reserved model tokens before making a notebook.');
+ if(evaluationError)return fail(evaluationError);
+ let train=rows, test, source='separate test set';
+ if(evaluation){
+  const conflict=evaluationConflict(evaluation.rows);
+  if(conflict)return fail(conflict);
+  test=evaluation.rows;
+ }else{
+  if(rows.length<4)return fail('Add at least 4 distinct examples, or add a separate test set in the guided flow.');
+  const size=Math.min(24,Math.max(2,Math.round(rows.length*0.2)));
+  const rank=Array.from(keys,(key,i)=>{
+   let hash=2166136261;
+   for(const c of key)hash=Math.imul(hash^c.codePointAt(0),16777619)>>>0;
+   return [hash,i];
+  }).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const keepOut=new Set(rank.slice(0,size).map(p=>p[1]));
+  test=rows.filter((_,i)=>keepOut.has(i)).map(two);
+  train=rows.filter((_,i)=>!keepOut.has(i));
+  source='automatic practice split';
+ }
+ if(train.length<2||train.length>256||test.length<2||test.length>24)return fail('This notebook supports 2–256 training examples and 2–24 test examples. You can still download the full JSONL.');
+ const trainText=train.map(compact).join('\n')+'\n';
+ const testText=test.map(r=>JSON.stringify(r)).join('\n')+'\n';
+ if([trainText,testText].some(t=>new TextEncoder().encode(t).length>1000000))return fail('The notebook allows up to 1 MB per set. The plain JSONL is still available.');
+ return {trainText,testText,n:train.length,m:test.length,source};
+}
+function colabHandoff(){
+ if(!prepReady())return '';
+ const pack=colabInputs();
+ return '<section class="rl-handoff" aria-label="Continue in Google Colab"><h3>Train in Google Colab</h3>'
+ +(pack.problem?'<p class="muted">'+x(pack.problem)+'</p>':
+ '<p class="muted">'+number(pack.n)+' for training · '+number(pack.m)+' held out for testing ('+x(pack.source)+')</p>'
+ +'<p>One notebook with your prepared data, training code and model download. Keep it private: opening it in Colab sends the included data to Google. Use local Jupyter to keep it on this device.</p>'
+ +(pack.source==='automatic practice split'?'<p class="muted">Practice comparison only. Similar tickets can still cross the split. Use a separate representative test set for real evaluation.</p>':'')
+ +'<fieldset><legend>What should your model do?</legend><p><label for="rl-colab-task">Task name</label> <input id="rl-colab-task" maxlength="160" placeholder="e.g. Route support tickets"></p><p><label for="rl-colab-profile">Expected answer</label> <select id="rl-colab-profile"><option value="reply">Free-text reply</option><option value="label">Short classification label</option><option value="json">Structured JSON object</option></select></p><p><label for="rl-colab-model">Base model</label> <select id="rl-colab-model"><option value="smol">SmolLM2 135M · quick first run</option><option value="qwen">Qwen2.5 0.5B · multilingual, GPU recommended</option></select></p><p><label for="rl-colab-instruction">Specialization instructions (optional)</label><textarea id="rl-colab-instruction" maxlength="800" rows="3" placeholder="e.g. Classify each support ticket as Billing, Shipping or Returns. Reply with the label only."></textarea></p><p class="muted">If set, the same instruction is used for training, testing and local use. Do not enter secrets.</p><p id="rl-colab-case-error" role="alert"></p></fieldset>'
+ +'<div class="rail">'+btn('Download Colab notebook','colab-pack','primary')+'<a class="button" href="https://colab.research.google.com/" target="_blank" rel="noopener noreferrer">Open Colab ↗</a></div>'
+ +'<p class="muted">1. File → Upload notebook. 2. Run the numbered cells. 3. Download the model ZIP from the last cell. GPU availability varies.</p>')+'</section>';
+}
+function downloadColabNotebook(){
+ const pack=colabInputs();
+ if(pack.problem)return;
+ const task=($('rl-colab-task')?.value||'').trim();
+ const profile=$('rl-colab-profile')?.value||'reply';
+ const instruction=($('rl-colab-instruction')?.value||'').trim();
+ const modelKey=$('rl-colab-model')?.value||'smol';
+ const model=Object.hasOwn(colabModels,modelKey)?colabModels[modelKey]:null;
+ if(!model)return;
+ const err=$('rl-colab-case-error');
+ if(!task){if(err)err.textContent='Name your task before downloading the notebook.';$('rl-colab-task')?.focus();return;}
+ if(instruction.includes('<|')||instruction.length>800){if(err)err.textContent='Use up to 800 characters and no reserved model tokens.';$('rl-colab-instruction')?.focus();return;}
+ if(!['reply','label','json'].includes(profile))return;
+ if(err)err.textContent='';
+
+ const nb=JSON.parse($('rl-notebook').textContent);
+ const encode=t=>{
+  const bytes=new TextEncoder().encode(t);
+  let raw='';
+  for(let i=0;i<bytes.length;i+=8192)raw+=String.fromCharCode(...bytes.subarray(i,i+8192));
+  return btoa(raw);
+ };
+ const caseConfig=encode(JSON.stringify({name:task,profile,instruction,split:pack.source,base_model:model.id,base_revision:model.revision}));
+ const data={train:encode(pack.trainText),evaluation:encode(pack.testText)};
+ const input=nb.cells.find(c=>c.cell_type==='code'&&c.source.some(l=>l.startsWith('EMBEDDED_JSONL = None')));
+ if(!input)return;
+ input.source=input.source.map(l=>l.startsWith('EMBEDDED_JSONL = None')?'EMBEDDED_JSONL = '+JSON.stringify(data)+'\n':l==='USE_SAMPLE = True\n'?'USE_SAMPLE = False\n':l.replaceAll('<= 48','<= 256').replaceAll('2–48','2–256'));
+ input.source.push('\nCASE_B64 = '+JSON.stringify(caseConfig)+'\n'+"import base64\n\n# Generated in Recordline. The dataset provides the answers to learn.\ncase = json.loads(base64.b64decode(CASE_B64).decode('utf-8'))\nprofile = case['profile']\nmax_new_tokens = {'label': 24, 'reply': 96, 'json': 160}[profile]\nif profile == 'label':\n    labels = [r[-1]['content'].strip() for r in train]\n    if any(len(v) > 40 or len(v.split()) > 4 or '\\n' in v for v in labels):\n        raise ValueError('Classification needs short answers such as Billing or Delivery. Choose Free-text reply for longer answers.')\n    unseen = {r[-1]['content'].strip() for r in evaluation} - set(labels)\n    if unseen:\n        raise ValueError('Some test labels are absent from training. Open Recordline and use a representative separate test set.')\nelif profile == 'json':\n    for batch in (train, evaluation):\n        for i, row in enumerate(batch, 1):\n            try:\n                if not isinstance(json.loads(row[-1]['content']), dict):\n                    raise ValueError()\n            except ValueError as ex:\n                raise ValueError(f'Example {i} must have a JSON object as the assistant answer.') from ex\ntask_metrics = {\n    'label': 'Exact match against the expected label.',\n    'json': 'Equality of parsed JSON objects; review field accuracy separately.',\n    'reply': 'Exact match is diagnostic only; compare correctness, tone and policy adherence manually.'\n}[profile]\ncase['evaluation_note'] = task_metrics\ncase['max_new_tokens'] = max_new_tokens\n(WORK/'task.json').write_text(json.dumps(case, ensure_ascii=False, indent=2), encoding='utf-8')\nprint(f\"Task: {case['name']} | {profile}. {task_metrics}\")\n");
+ input.source.push('\n'+"# Keep the original JSONL unchanged. The system instruction becomes context\n# in the effective copy for both splits; only assistant answers are targets.\ninstruction = case.get('instruction', '').strip()\nif len(instruction) > 800 or '<|' in instruction:\n    raise ValueError('Shorten the instruction and remove reserved model tokens.')\nif instruction:\n    original_train, original_test = train_file, test_file\n    train_file, test_file = WORK/'effective-train.jsonl', WORK/'effective-evaluation.jsonl'\n    for target, rows in ((train_file, train), (test_file, evaluation)):\n        with target.open('w', encoding='utf-8', newline='\\n') as f:\n            for messages in rows:\n                if [m['role'] for m in messages] != ['user', 'assistant']:\n                    raise ValueError('An example already has a system instruction. Do not overwrite it.')\n                row = {'messages': [{'role':'system', 'content':instruction}] + messages}\n                f.write(json.dumps(row, ensure_ascii=False) + '\\n')\n    train, evaluation = runner.prepare(train_file, test_file)\n");
+
+ // The production download has no fictional datasets or upload fallback.
+ const sampleStart=input.source.findIndex(l=>l.startsWith('def sample_rows('));
+ const embeddedStart=input.source.findIndex(l=>l.startsWith('if EMBEDDED_JSONL:'));
+ const fallback=input.source.findIndex(l=>l.startsWith('elif USE_SAMPLE:'));
+ const validate=input.source.findIndex(l=>l.startsWith('train, evaluation = runner.prepare('));
+ if(!(sampleStart>0&&embeddedStart>sampleStart&&fallback>embeddedStart&&validate>fallback))return;
+ input.source=[
+  ...input.source.slice(0,sampleStart).filter(l=>! /^(USE_SAMPLE|TRAIN_PATH|EVALUATION_PATH|TRAIN_ROWS|EVAL_ROWS)\b/.test(l)),
+  'if not EMBEDDED_JSONL: raise ValueError("This exported notebook is missing its data. Download it again from Recordline.")\n',
+  ...input.source.slice(embeddedStart+1,fallback).map(l=>l.slice(4)),
+  ...input.source.slice(validate).map(l=>l.replace('This practice notebook accepts','This notebook accepts'))
+ ];
+ nb.cells[2].source=['### 2 / Validate your data\n','This is your training notebook. Your prepared examples are already embedded; do not upload another dataset. The reserved examples are not used to update the model.\n'];
+ nb.cells[8].source=['### 5 / Try your trained checkpoint\n','This cell loads the saved model and runs a question from your test set. The answer is a check, not a quality guarantee.\n'];
+
+ nb.cells[0].source=[
+  '# Recordline · Your training notebook\n',
+  '**Selected base model:** '+model.name+' ('+model.id+'). The notebook is already configured for this model and your data. No code edits required.\n\n',
+  'This private notebook contains '+pack.n+' training and '+pack.m+' held-out examples ('+pack.source+'). Do not share it. Opening it in Colab sends the included dataset to Google. You can run it in local Jupyter instead.\n\n',
+  'In Colab: **File → Upload notebook**. Choose **Runtime → Run all**. For a faster run, or when using the larger model, choose **Runtime → Change runtime type → GPU** before running, if available. The runtime first downloads the selected checkpoint. The final cell downloads the merged model, report and local inference script.\n\n',
+  'Choose the answer format in Recordline. The name describes your case; the model learns from the real answers included below, not from the task name. The source examples are preserved. If supplied, your instruction is added as a system message for both splits and used again in local inference.\n\n',
+  'This notebook performs supervised LoRA fine-tuning on your chosen base model with your prepared examples. A successful run does not establish production quality. Exact match is a rough check for open-ended responses; an automatic split can contain related examples. Models can memorize training text.\n\n',
+  '### 1 / Set up Python\nRun the next cell to check dependencies and the device. Local Jupyter requires PyTorch and Transformers 4.57.6.\n'
+ ];
+ nb.cells[4].source=['### 3 / Load the selected base model\n','This cell downloads **'+model.name+'** at the pinned revision and verifies its files. Only model files are requested from Hugging Face.\n'];
+ const modelOrigins={MODEL:model.id,REVISION:model.revision,HASHES:model.hashes};
+ nb.cells[5].source=nb.cells[5].source.map(l=>{
+  const k=l.split(' = ',1)[0];
+  return Object.hasOwn(modelOrigins,k)?k+' = '+JSON.stringify(modelOrigins[k])+'\n':l;
+ });
+ nb.cells[11].source=nb.cells[11].source.map(l=>l.startsWith('Base: ')?'Base: '+model.id+' ('+model.license+'), revision '+model.revision+'.\n':l);
+ nb.cells[7].source=nb.cells[7].source.map(l=>l.replace('"--new-tokens","8"','"--new-tokens",str(max_new_tokens)'));
+ nb.cells[10].source=nb.cells[10].source.map(l=>l.replace('To read scores in Recordline, extract the ZIP and open model/report.json in your training tab.','To read scores, extract the ZIP and open model/report.json.'));
+ nb.cells[9].source=nb.cells[9].source.map(l=>l.startsWith('local_script.write_text(')?'RUN_LOCAL = RUN_LOCAL.replace("max_new_tokens=16", f"max_new_tokens={max_new_tokens}")\n'+l:l);
+ nb.cells[9].source=nb.cells[9].source.map(l=>l.includes('local_script.write_text(')?"RUN_LOCAL = RUN_LOCAL.replace(\"import argparse, os\", \"import argparse, os, json\").replace(\"[{\\\"role\\\":\\\"user\\\",\\\"content\\\":args.prompt}]\", \"messages\").replace(\"    ids=t.apply_chat_template\", \"    cfg=Path(__file__).resolve().parent/\\\"task.json\\\"\\n    system=json.loads(cfg.read_text(encoding=\\\"utf-8\\\")).get(\\\"instruction\\\", \\\"\\\") if cfg.is_file() else \\\"\\\"\\n    messages=([{\\\"role\\\":\\\"system\\\",\\\"content\\\":system}] if system else [])+[{\\\"role\\\":\\\"user\\\",\\\"content\\\":args.prompt}]\\n    ids=t.apply_chat_template\")\n"+l:l);
+ nb.cells[11].source=nb.cells[11].source.map(l=>l.includes('z.writestr("README.txt",readme)')?l+'    z.write(WORK/"task.json","task.json")\n':l);
+ delete nb.metadata.recordline_sample;
+ saveFile('Recordline-Colab-'+modelKey+'.ipynb',JSON.stringify(nb)+'\n','application/x-ipynb+json');
+}
+
+
+
 function journeyExport(){
  if(!prepReady())return exportView();
  if(trainView)return lessonView();
  const good=trainable();
  const bundle=notebookInputs();
  const practice='<div class="rl-first-run"><div><strong>Try the built-in training sample</strong><span>Uses different fictional data already in the notebook.</span></div>'+btn('Start training practice','journey-demo')+'</div>';
- return '<p class="mono overline">03 / PREPARE</p><h2>Get your files ready.</h2><p class="muted support">'+number(good.length)+(good.length===1?' example':' examples')+' ready to download. No test set needed for this file.</p>'+exportReviewStatus(exportReviewSummary(good))
- +'<div class="rail">'+btn('Download train.jsonl','train','primary')+'</div>'
- +'<details class="rl-fold"><summary>Other downloads and decision log</summary>'+(evaluation&&!bundle.problem?btn('Download evaluation.jsonl','journey-download-eval'):'')+btn('Download decision log','audit-csv')+btn('Audit JSON','audit-json')+auditExplanation+'<p class="muted">Masking can miss identifying details.</p></details>'
+ return '<p class="mono overline">03 / PREPARE</p><h2>Get your files ready.</h2><p class="muted support">'+number(good.length)+(good.length===1?' example':' examples')+' ready to download. No test set needed for this file.</p>'
+ +'<div class="rail">'+btn('Download train.jsonl','train','primary')+'</div>'+colabHandoff()
+ +'<details class="rl-fold"><summary>Other downloads and decision log</summary>'+(evaluation&&!bundle.problem?btn('Download evaluation.jsonl','journey-download-eval'):'')+btn('Download decision log','audit-csv')+btn('Audit JSON','audit-json')+'<p class="muted">Use fictional data for this pilot. Masking can miss identifying details.</p></details>'
  +'<section class="rl-export-plan" aria-label="Optional model training"><div class="rl-plan-row"><span class="mono rl-plan-index" aria-hidden="true">01</span><div><h3>Train a model (optional)</h3><p>Use a separate test set to compare it with the original model.</p></div></div>'
  +(practiceBatch()?'<p class="rl-first-run"><strong>Practice batch</strong> <span>The notebook uses the exportable examples and separate sample questions.</span></p>':'')
  +'<div class="rl-plan-row"><span class="mono rl-plan-index" aria-hidden="true">02</span><div><h3>Add questions to test the model</h3><p>'+(evaluation?x(evaluation.name)+' · '+number(evaluation.rows.length)+' examples':'Write two new questions, or add a separate evaluation file.')+'</p></div><div class="rail">'+btn(evaluation?.written?'Edit test examples':'Write test examples','journey-write-eval','',good.length<2||good.length>48)+btn(evaluation?'Replace evaluation file':'Choose evaluation file','journey-eval','',good.length<2||good.length>48)+'</div></div>'
@@ -1359,7 +1547,7 @@ $('rl-eval-form').addEventListener('submit',e=>{
  }
  const rows=input.map(two),conflict=evaluationConflict(rows);
  if(conflict){alert.textContent=conflict;return;}
- evaluation={name:'evaluation.jsonl',rows,written:true};evaluationError='';projectDirty=true;
+ evaluationRead++;evaluation={name:'evaluation.jsonl',rows,written:true};evaluationError='';projectDirty=true;
  $('rl-eval-dialog').close();
  speak('Separate test examples saved in this tab.');
  render(true);
@@ -1408,8 +1596,10 @@ function plainIssue(r){
  let title='Check this example', lead='Compare it with the original and choose what to do.';
  if(issues.some(s=>s.startsWith('Previous edit not restored:'))){title='Previous edit needs another look';lead='Check the original and apply a corrected edit, or leave this record out.';}
  else if(r.privacyBlocking){title='Possible personal information';lead='Replace the identifying value or leave the record out. If it is a non-personal reference, make that clear in the edit.';}
+ else if(r.issue==='Repeated JSON field names'){title='A field occurs twice';lead='No value was picked automatically. Open the original and write both messages, or leave this line out.';}
  else if(r.issue==='Unstructured text needs a question and answer'){title='Not a question and answer yet';lead='Open the original, then write both messages or leave it out.';}
  else if(/^Complex email needs explicit review/.test(r.issue??'')){title='Email replies could not be paired';lead=r.issue.includes('more than one reply')?'More than one reply matches this message. Check the original and write both messages, or leave it out.':r.issue.includes('answers are interleaved')?'Replies are mixed with quoted questions. Check the original and write both messages, or leave it out.':'Check the original and write both messages, or leave it out.';}
+ else if(r.requiresRepair&&/unclosed quoted field/i.test(r.issue??'')){title='A quoted field never closes';lead='Later lines may be part of this error. Fix the file and import it again to recover them.';}
  else if(r.requiresRepair){title='This example needs a correction';lead=/^Chat contains tool calls/.test(r.issue??'')?'Write a question and answer that do not depend on a tool, or leave it out.':'Check the original and fix the messages, or leave this record out.';}
  else if(issues.some(s=>/email body could not be decoded/i.test(s))){title='Email could not be read';lead='Use a corrected copy or leave it out.';}
  else if(issues.some(s=>/missing assistant/i.test(s))){title='Answer missing';lead='Add the answer you want the model to learn, or leave this record out.';}
@@ -1426,21 +1616,35 @@ const needsMappingFile=f=>!f.records.length&&mappingErrors.has(f.error);
 const missingMappingSource=f=>needsMappingFile(f)&&!f.bytes;
 const mappingNext=f=>Boolean(f.bytes&&f.mapping?.total&&!f.selected&&(needsMappingFile(f)||f.records.length&&f.records.every(r=>/^(?:No recognizable header|Conflicting training columns)/u.test(r.issue||''))));
 
+function fileDisplayName(file, names){
+ const shared=names?names.has(file.name):state.files.some(other=>other.id!==file.id&&other.name===file.name);
+ return shared?file.name+' (file '+number(file.id)+')':file.name;
+}
+const newProjectFromSample=()=>location.protocol==='file:'?btn('Start your own project','new-project-from-sample'):'<a class="button" href="#guided-files" target="_blank" rel="noopener">Start your own project ↗</a>';
+const removableUnreadable=f=>Boolean(f.error&&!f.records.length&&!f.mapping&&!missingMappingSource(f));
 function importView(){
- if(practiceBatch())return '<p class="mono overline">01 / PRACTICE BATCH</p><h2>Fictional support tickets</h2><p class="muted support">This example is separate from your own data.</p><div class="rail">'+btn('Continue with the sample',counts().pending?'to-2':'to-3','primary')+(location.protocol!=='file:'?'<a class="button" href="/tools/prepare/#guided" target="_blank" rel="noopener">Start your own project ↗</a>':'')+'</div>';
+ if(sampleBatch())return '<p class="mono overline">01 / PRACTICE BATCH</p><h2>Fictional support tickets</h2><p class="muted support">This example is separate from your own data.</p><div class="rail">'+btn('Continue with the sample',practiceBatch()?(counts().pending?'to-2':'to-3'):'to-1','primary')+newProjectFromSample()+'</div>';
 
 const mappingQueue=state.files.filter(mappingNext);
+const unreadable=state.files.filter(removableUnreadable);
+const recovery=onJourney()&&!state.busy&&!mappingQueue.length&&unreadable.length===state.files.filter(f=>f.error).length&&unreadable.length
+ ? '<section class="rl-import-next" aria-label="Next step for imported files"><div><p class="mono overline">NEXT STEP</p><h3>'+number(unreadable.length)+(unreadable.length===1?' file needs attention':' files need attention')+'</h3><p class="muted">Could not read '+unreadable.map(f=>'<strong>'+x(f.name)+'</strong>').join(', ')+'. '+(state.records.length?'Your readable examples stay in the project.':'Add a supported file to continue.')+'</p></div><div class="rail">'+btn(unreadable.length===1?'Remove unreadable file':'Remove '+number(unreadable.length)+' unreadable files','remove-unreadable','primary')+'</div></section>':'';
+
 const firstMapping=mappingQueue[0], pending=counts();
 const showNext=Boolean(guided()&&!firstMapping&&!state.busy&&!pending.invalidFiles&&state.records.length);
-const nextReview=showNext?'<section class="rl-import-next" aria-label="Next step for imported files"><div><p class="mono overline">NEXT STEP</p><h3>'+(pending.pending?'Review '+number(pending.pending)+' flagged '+(pending.pending===1?'example':'examples'):'Your examples are ready to check')+'</h3><p class="muted">'+number(state.records.length)+' examples found</p></div><div class="rail">'+btn('Check results','to-1')+btn(pending.pending?'Review flagged':onJourney()?'Prepare files':'Go to download',pending.pending?'to-2':'to-3','primary')+'</div></section>':'';
-const nextMapping=firstMapping?'<section class="rl-import-next" aria-label="Next step for imported files"><div><p class="mono overline">NEXT STEP</p><h3>Match questions and answers</h3><p class="muted"><strong>'+x(firstMapping.name)+'</strong>'+(mappingQueue.length>1?' · '+number(mappingQueue.length)+' files to match':'')+'</p></div>'+btn('Choose columns','mapping','primary',state.busy,'data-file="'+firstMapping.id+'"')+'</section>':'';
-const rows=state.files.map(f=>'<tr><td><strong class="mono">'+x(f.name)+'</strong>'+btn('Remove','remove','subtle',state.busy,'data-file="'+f.id+'" aria-label="Remove '+x(f.name)+'"')+(f.mapping?btn('Map columns','mapping','subtle',state.busy,'data-file="'+f.id+'" aria-label="Map columns for '+x(f.name)+'"'):'')+(missingMappingSource(f)?'<div class="flag"><strong>Original needed</strong><br>Remove this entry, then import the original file and map its columns.</div>':f.error?'<div class="flag">'+x(f.error)+'</div>':'')+'</td><td class="mono">'+x(f.format)+'</td><td class="mono">'+x(f.encoding)+'</td><td class="mono">'+number(f.records.length)+'</td></tr>').join('');
-return (guided()?header('01 / Add data','Import files',''):header('01 / Input','Import files','Choose source files. Recordline detects the format and encoding on this device.'))+nextMapping+nextReview+starts(Boolean(firstMapping)||showNext)
+const allExcluded=showNext&&pending.excluded===state.records.length;
+const found=number(state.records.length)+(state.records.length===1?' example found':' examples found');
+const nextReview=showNext?'<section class="rl-import-next" aria-label="Next step for imported files"><div><p class="mono overline">NEXT STEP</p><h3>'+(allExcluded?'No examples to download yet':pending.pending?'Review '+number(pending.pending)+' flagged '+(pending.pending===1?'example':'examples'):'Your examples are ready to check')+'</h3><p class="muted">'+(allExcluded?'Reopen an excluded example or add more data.':found)+'</p></div><div class="rail">'+(allExcluded?btn('Review excluded examples','review-excluded','primary'):btn('Check results','to-1')+btn(pending.pending?'Review flagged':onJourney()?'Prepare files':'Go to download',pending.pending?'to-2':'to-3','primary'))+'</div></section>':'';
+const seenNames=new Set(), sharedNames=new Set();
+for(const f of state.files){if(seenNames.has(f.name))sharedNames.add(f.name);else seenNames.add(f.name);}
+const nextMapping=firstMapping?'<section class="rl-import-next" aria-label="Next step for imported files"><div><p class="mono overline">NEXT STEP</p><h3>Match questions and answers</h3><p class="muted"><strong>'+x(fileDisplayName(firstMapping,sharedNames))+'</strong>'+(mappingQueue.length>1?' · '+number(mappingQueue.length)+' files to match':'')+'</p></div>'+btn('Choose columns','mapping','primary',state.busy,'data-file="'+firstMapping.id+'"')+'</section>':'';
+const rows=state.files.map(f=>'<tr><td><strong class="mono">'+x(fileDisplayName(f,sharedNames))+'</strong>'+btn('Remove','remove','subtle',state.busy,'data-file="'+f.id+'" aria-label="Remove '+x(fileDisplayName(f,sharedNames))+'"')+(f.mapping?btn('Map columns','mapping','subtle',state.busy,'data-file="'+f.id+'" aria-label="Map columns for '+x(fileDisplayName(f,sharedNames))+'"'):'')+(missingMappingSource(f)?'<div class="flag"><strong>Original needed</strong><br>Remove this entry, then import the original file and map its columns.</div>':f.error?'<div class="flag">'+x(f.error)+'</div>':'')+'</td><td class="mono">'+x(f.format)+'</td><td class="mono">'+x(f.encoding)+'</td><td class="mono">'+number(f.records.length)+'</td></tr>').join('');
+return (guided()?header('01 / Add data','Import files',''):header('01 / Input','Import files','Choose source files. Recordline detects the format and encoding on this device.'))+nextMapping+recovery+nextReview+starts(Boolean(firstMapping)||showNext||Boolean(recovery))
  +'<div class="drop" id="rl-drop"><h3>'+ (guided()?'Or drop files here':'Drop your files here') +'</h3>'+(!guided()?btn(state.busy?'Reading files…':'Choose files','choose','primary',state.busy):'')+'<p class="mono muted">CSV · TSV · JSON · JSONL · TXT · MD · EML · MBOX</p><p class="mono muted">10 MB per file · processed on this device</p></div>'
  +'<div class="rail rl-project-entry">'+btn('Open project','open-project','',state.busy)+'<span class="muted">Resume from a saved project file.</span></div>'
  +'<aside class="rl-data-note" id="rl-import-privacy" aria-label="File privacy"><strong>Processed in your browser</strong><span>Nothing is uploaded. For this pilot, use sample or other fictional records.</span></aside>'
  +(!guided()?'<div class="r-collect-callout"><div><strong>No file yet?</strong><p class="muted">Find a source, write examples or paste question-and-answer pairs.</p></div>'+btn('Paste raw text','collect-raw')+btn('Build a dataset','collect')+'</div>':'')
- +'<div class="meta"><span class="mono">DETECTED FILES / '+number(state.files.length)+'</span>'+(!guided()?btn('Load example','demo','subtle',state.busy):'')+'</div>'
+ +'<div class="meta"><span class="mono">DETECTED FILES / '+number(state.files.length)+'</span>'+(!guided()?(state.files.length?'<a class="button subtle" href="#example" target="_blank" rel="noopener">Open example in a new tab ↗</a>':btn('Load example','demo','subtle',state.busy)):'')+'</div>'
  +'<table class="files-table"><thead><tr><th>File</th><th>Format</th><th>Encoding</th><th>Rows</th></tr></thead><tbody>'+(rows||'<tr><td colspan="4" style="text-align:left" class="muted">No files imported yet.</td></tr>')+'</tbody></table>'
  +'<div class="rail end"><span class="mono muted">'+number(state.records.length)+' records found</span>'+(!showNext?btn(guided()?'Continue to check results':'Organize records →','to-1','primary',!state.records.length||state.busy):'')+'</div>'
  +'<details class="rl-fold"><summary>Import guide</summary><p class="muted support">For CSV/TSV, use a header and one row per pair, or use ticket_id, author_role, body and public for a conversation by turns. Only explicitly public turns are considered. If automatic detection picks the wrong fields, use Map columns. For TXT, use User: and Assistant: labels, or review pairs suggested from short plain-text notes. Markdown supports question headings and notes for review. EML and MBOX may need manual review to pair messages.</p></details>';
@@ -1458,7 +1662,7 @@ function manualReview(r){
  if(!state.manual)return '<div class="rail">'+btn(r.decision?'Review again':'Review this example','manual-open')+'</div>';
  return '<div class="edit"><div><label for="rl-note">Decision note <span class="mono muted">(optional)</span></label><p class="muted mono edit-hint">Notes appear in audit exports. Detected contacts are masked and unresolved numbers withhold the note. Don’t include personal data.</p><textarea id="rl-note" rows="2" maxlength="500">'+x(state.note)+'</textarea></div>'
  +(state.edit?'<div><label for="rl-edit-user">User message</label><textarea id="rl-edit-user" rows="3">'+x(state.edit.user)+'</textarea></div><div><label for="rl-edit-assistant">Assistant message</label><textarea id="rl-edit-assistant" rows="3">'+x(state.edit.assistant)+'</textarea></div>':'')
- +(state.error?'<div class="notice flagged" role="alert">'+x(state.error)+'</div>':'')
+ +(state.error?'<div class="notice flagged" role="alert" id="rl-edit-error" tabindex="-1">'+x(state.error)+'</div>':'')
  +'<div class="rail">'+(state.edit?btn('Save edit','save','primary')+btn('Cancel edit','cancel'):btn('Edit','edit','primary')+btn('Keep','keep','',!keepable(r))+btn(guided()?'Leave out':'Exclude','exclude'))+btn('Close review','manual-close')+'</div></div>';
 }
 function organizeView(){
@@ -1493,14 +1697,14 @@ return (guided()?header('03 / Make choices','Review flagged examples',''):header
  +(guided()?plainIssue(r):'<div class="notice flagged"><strong>'+x(r.flag)+'</strong></div>')+diff(r)+dupComparison(r)
  +'<div class="edit">'+(!guided()?reviewDecisionNote():'')
  +(state.edit?'<div><label for="rl-edit-user">User message</label><textarea id="rl-edit-user" rows="3">'+x(state.edit.user)+'</textarea></div><div><label for="rl-edit-assistant">Assistant message</label><textarea id="rl-edit-assistant" rows="3">'+x(state.edit.assistant)+'</textarea></div>':'')
- +(state.error?'<div class="notice flagged" role="alert">'+x(state.error)+'</div>':'')
+ +(state.error?'<div class="notice flagged" role="alert" id="rl-edit-error" tabindex="-1">'+x(state.error)+'</div>':'')
  +'<div class="rail">'+(state.edit?btn('Save edit','save','primary')+btn('Cancel edit','cancel'):btn('Edit','edit','primary')+btn('Keep','keep','',!keepable(r))+btn(guided()?'Leave out':'Exclude','exclude'))+'</div>'
  +(!guided()&&!keepable(r)&&!state.edit?'<p class="muted mono">'+(r.privacyBlocking?'Edit the identifying value or exclude this record.':r.requiresRepair?(/^Complex email needs explicit review/.test(r.issue??'')?'Write both messages or exclude this record.':'This row has a structural error. Supply a corrected reply or exclude it.'):'Keep requires both chat messages. Edit or exclude this record.')+'</p>':'')+(guided()?reviewDecisionNote():'')+'</div>'
  +'<div class="rail end">'+pagerHtml(reviewOffset,list.length,'review')+(!guided()?btn('Go to export →','to-3'):'')+'</div>'+ledger();
 }
 function ledger(){
 const done=state.records.filter(r=>r.decision);
-return done.length?'<details class="rl-fold"><summary>Decision history ('+number(done.length)+')</summary><ul class="rl-history">'+done.slice().reverse().map(r=>'<li><span><strong>'+x(r.decision)+'</strong> <span class="mono">'+x(r.source)+'</span>'+(r.note?'<br><span class="muted">'+x(r.note)+'</span>':'')+'</span>'+btn('Reopen','reopen','','', 'data-row="'+x(r._key)+'" aria-label="Reopen decision for '+x(r.source)+'"')+'</li>').join('')+'</ul></details>':'';
+return done.length?'<details class="rl-fold" id="rl-decision-history"><summary>Decision history ('+number(done.length)+')</summary><ul class="rl-history">'+done.slice().reverse().map(r=>'<li><span><strong>'+x(r.decision)+'</strong> <span class="mono">'+x(r.source)+'</span>'+(r.note?'<br><span class="muted">'+x(r.note)+'</span>':'')+'</span>'+btn('Reopen','reopen','','', 'data-row="'+x(r._key)+'" aria-label="Reopen decision for '+x(r.source)+'"')+'</li>').join('')+'</ul></details>':'';
 }
 function projectSourcesNext({total,decided}){
  const section=$('rl-project-sources').cloneNode(true);
@@ -1526,9 +1730,10 @@ function exportView(){
 const blocked=c.pending>0||c.invalidFiles>0||state.busy;
 const handoff=!blocked&&good.length?trainingHandoff():'';
 
-const box=c.pending?'<div class="notice flagged"><strong>Export locked:</strong> '+number(c.pending)+' decisions pending. <button class="subtle" data-action="to-2" type="button">Return to review</button></div>':c.invalidFiles?'<div class="notice flagged"><strong>Export locked:</strong> remove or replace files that could not be read. <button class="subtle" data-action="to-0" type="button">Return to import</button></div>':!good.length?'<div class="notice">No valid pairs are available for training. You can still download the audit logs.</div>':'';
+const box=c.pending?'<div class="notice flagged"><strong>Export locked:</strong> '+number(c.pending)+' decisions pending. <button class="subtle" data-action="to-2" type="button">Return to review</button></div>':c.invalidFiles?'<div class="notice flagged"><strong>Export locked:</strong> remove or replace files that could not be read. <button class="subtle" data-action="to-0" type="button">Return to import</button></div>':!good.length?'<div class="notice">No valid pairs are available for training. '+(c.excluded?'<button class="subtle" data-action="review-excluded" type="button">Review excluded examples</button>':'You can still download the audit logs.')+'</div>':'';
 return (guided()?header('04 / Download',handoff?'Your training file is ready.':'Download your examples',''):header('04 / Output','Export your dataset','Each JSONL line contains one user / assistant pair. Check the destination’s schema or convert to its format before training.'))
- +handoff
+ +handoff+colabHandoff()
+ +(sampleBatch()?'<div class="rl-first-run"><div><strong>Fictional sample</strong><span>Start a separate workspace for your own records.</span></div>'+newProjectFromSample()+'</div>':'')
  +'<div class="metrics"><div class="metric"><b>'+number(good.length)+'</b><span class="mono">TRAINING ROWS</span></div><div class="metric"><b>'+number(c.pending)+'</b><span class="mono">PENDING</span></div><div class="metric"><b>'+number(c.excluded)+'</b><span class="mono">EXCLUDED</span></div></div>'+box
  +(!guided()&&good.length?'<h3>Training preview</h3><pre class="preview">'+x(good.slice(0,3).map(compact).join('\n'))+'</pre>':'')
  +(!blocked&&good.length?exportReviewStatus(review):'')+'<div class="rail">'+(!handoff?btn(guided()?'Download training file':'Train JSONL ↓','train','primary',blocked||!good.length):'')+btn(guided()?'Download decision log':'Audit CSV ↓','audit-csv','',blocked)+'</div>'
@@ -1540,10 +1745,19 @@ return (guided()?header('04 / Download',handoff?'Your training file is ready.':'
 }
 function render(focus=false){
 const c=counts();
+const homeLink=app.querySelector('.bar .brand');
+if(homeLink?.getAttribute('href')==='/'){
+ if(state.files.length||state.busy){homeLink.target='_blank';homeLink.rel='noopener';}
+ else{homeLink.removeAttribute('target');homeLink.removeAttribute('rel');}
+}
+document.querySelectorAll('#landing-view a[href="#example"]').forEach(link=>{
+ if(state.files.length||state.busy){link.target='_blank';link.rel='noopener';}
+ else{link.removeAttribute('target');link.removeAttribute('rel');}
+});
 const labels=guided()?['Add data','Check results','Make choices','Download']:['Import','Organize','Review','Export'];
 document.querySelectorAll('#workbench [data-label]').forEach((el,i)=>el.textContent=labels[i]);
 $('rl-mode').textContent=guided()?'Technical view':'Guided view';
-$('rl-workspace-title').textContent=guided()?'Your training examples':'Dataset workspace';
+$('rl-workspace-title').innerHTML=guided()?'Your training <em>examples</em>':'Dataset <em>workspace</em>';
 app.dataset.step=String(state.step);app.dataset.mode=state.view;
 app.dataset.journey=String(onJourney());
 $('rl-journey-steps').hidden=!onJourney();$('rl-workbench-steps').hidden=onJourney();
@@ -1577,10 +1791,11 @@ function rebuild(){
 projectDirty=state.files.length>0;
 const source=state.files.flatMap(f=>f.records.map((r,i)=>({...r,_key:f.id+':'+i})));
 const prev=new Map(state.records.filter(r=>r.decision).map(r=>[r._key,r]));
-state.records=engine.analyze(source).map(r=>{const p=prev.get(r._key);if(!p||p.decision==='keep'&&!keepable(r))return r;return {...r,decision:p.decision,note:p.note,reviewFlag:p.reviewFlag,decisionAt:p.decisionAt,...(p.decision==='edit'?{user:p.user,assistant:p.assistant}:{} )};});
+state.records=engine.analyze(source).map(r=>{const p=prev.get(r._key);if(!p||p.decision==='keep'&&!keepable(r))return r;return {...r,decision:p.decision,note:p.note,reviewFlag:p.reviewFlag,decisionAt:p.decisionAt,...(p.decision==='edit'?{user:p.user,assistant:p.assistant,redactions:Math.max(Number(r.redactions)||0,Number(p.redactions)||0)}:{} )};});
 state.index=Math.max(0,Math.min(state.index,state.records.length-1));
 }
 const practiceBatch=()=>state.files.some(f=>f.practice);
+const sampleBatch=()=>state.files.length>0&&state.files.every(f=>f.demo);
 function practiceEvaluation(){
  return {name:'Sample test set',rows:[
   message('Can I update the delivery address after dispatch?','Contact support to check what the carrier can still change.'),
@@ -1605,17 +1820,23 @@ function loadGuidedSample(){
  speak('Practice loaded. '+counts().pending+' decisions pending. Separate test questions are included.');
 }
 function loadDemo(){
-if(practiceBatch()||state.files.some(f=>f.demo)){to(1);return;}
- const name='tickets_q4.csv';
- const {format,encoding,records}=engine.parse(name,new TextEncoder().encode($('rl-pilot-csv').textContent));
- state.files.push({id:++state.serial,name,format,encoding,records,demo:true});
+if(state.busy||state.files.length||document.querySelector('dialog[open]')){
+ if(state.step===2||(state.step===1&&state.manual))readReviewDraft();
+ render();speak('Your current project is unchanged. Open the example in a new tab to practice separately.');return;
+}
+const name='tickets_q4.csv';
+const {format,encoding,records}=engine.parse(name,new TextEncoder().encode($('rl-pilot-csv').textContent));
+state.files.push({id:++state.serial,name,format,encoding,records,demo:true});
 rebuild();
 to(1);
 speak('Example loaded. '+counts().pending+' decisions pending.');
 }
+let restoreRead=0;
 async function ingest(files){
 if(state.busy||!files.length)return;
-if(practiceBatch()){speak('Use a new project for your own files. This practice batch stays separate.');return;}
+if(sampleBatch()){speak('Use a new project for your own files. This practice batch stays separate.');return;}
+// An explicitly chosen import supersedes an unfinished project-file read.
+restoreRead++;
 state.busy=true;render();
 for(const f of files){
 const id=++state.serial;
@@ -1643,8 +1864,15 @@ if(parsed.format==='TXT'&&!parsed.records.some(r=>String(r.user).trim()&&String(
   if(candidates.some(r=>r.issue==='Extracted text pair needs review'))parsed={...parsed,records:candidates};
  }
 }
-if(mapping&&(mapping.format==='CSV'||mapping.format==='TSV')&&mapping.total&&parsed.records.length===mapping.total+1&&suggestColumns(mapping.headers)){
- parsed={...parsed,records:[],error:'Choose columns to continue.'};
+if(mapping&&(mapping.format==='CSV'||mapping.format==='TSV')&&mapping.total){
+ const roles=engine.tableHeaderRoles(mapping.headers);
+ const oneRole=roles.user!==roles.assistant;
+ const missingSide=oneRole&&parsed.records.length===mapping.total&&parsed.records.every(r=>
+   (!r.issue||r.issue==='No recognizable customer or user column')&&
+   !(roles.user?r.assistant:r.user)?.trim());
+ if(missingSide||(parsed.records.length===mapping.total+1&&suggestColumns(mapping.headers))){
+  parsed={...parsed,records:[],error:'Choose columns to continue.'};
+ }
 }
 
 if(mapping?.format==='JSONL'&&parsed.records.every(r=>!String(r.user??'').trim()||!String(r.assistant??'').trim())&&parsed.records.every(r=>!r.issue||/^No recognizable customer or user column$/u.test(r.issue))){
@@ -1812,7 +2040,7 @@ function suggestColumns(headers){
  ]);
  const slots={question:[],answer:[]};
  headers.forEach((name,i)=>{
-  const role=exact.get(String(name).trim().toLowerCase().replace(/[_\-\s]+/g,' '));
+  const role=exact.get(String(name).normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/[_\-\s]+/g,' '));
   if(role)slots[role].push(i);
  });
  return slots.question.length===1&&slots.answer.length===1?[slots.question[0],slots.answer[0]]:null;
@@ -1827,7 +2055,7 @@ const guess=!f.selected?suggestColumns(m.headers):null;
 const prev=f.selected||guess||[-1,-1];
 $('rl-map-instructions').textContent=f.selected?'Check the current pairing. Changing it resets recorded decisions and categories for this file.':guess?'Suggested from the column names. Check the examples before applying.':'Choose which columns contain the questions and answers.';
 d.dataset.file=String(id);
-$('rl-map-name').textContent=f.name+' · '+number(m.total)+' records';
+$('rl-map-name').textContent=fileDisplayName(f)+' · '+number(m.total)+' records';
 for(const [select,i] of [[$('rl-map-user'),prev[0]],[$('rl-map-assistant'),prev[1]]]){select.innerHTML='<option value="">Choose a column</option>'+options;select.value=i>=0?String(i):'';}
 $('rl-map-alert').textContent='';
 updateMap();
@@ -1912,7 +2140,10 @@ if(edited.problem){
  r.requiresRepair=true;
  continue;
 }
-r.user=edited.user;r.assistant=edited.assistant;r.redactions=edited.count+(Number(r.redactions)||0);
+r.user=edited.user;r.assistant=edited.assistant;
+// The saved edit already contains its mask tokens. Re-screening cannot count those substitutions again.
+const savedCount=Number.isSafeInteger(d.redactions)&&d.redactions>=0&&d.redactions<=10000000?d.redactions:0;
+r.redactions=edited.count+Math.max(savedCount,Number(r.redactions)||0);
 }
 if(d.decision==='keep'&&!keepable(r))continue;
 r.decision=d.decision;r.decisionAt=validDecisionTime(d.decision_at_utc);r.reviewFlag=r.flag||manualReason;r.note=String(d.note??'').slice(0,500);
@@ -1932,16 +2163,27 @@ speak('Project restored. '+(missing?number(missing)+(missing===1?' file needs':'
 }
 restore.addEventListener('change',async()=>{
 const f=restore.files[0];restore.value='';
-if(!f)return;
-try{if(f.size>100000000)throw new Error('Project file is above the 100 MB limit.');restoreProject(JSON.parse(await f.text()));}
-catch(e){const n=document.createElement('p');n.className='notice flagged';n.role='alert';n.textContent='Could not open project. '+e.message;panel.prepend(n);speak(n.textContent);}
+if(!f||state.busy)return;
+const read=++restoreRead;
+try{
+ if(f.size>100000000)throw new Error('Project file is above the 100 MB limit.');
+ const text=await f.text();
+ if(read!==restoreRead)return;
+ restoreProject(JSON.parse(text));
+}
+catch(e){if(read!==restoreRead)return;const n=document.createElement('p');n.className='notice flagged';n.role='alert';n.textContent='Could not open project. '+e.message;panel.prepend(n);speak(n.textContent);}
 });
 function safeEdit(r,user,assistant){
-const c=engine.analyze([{...r,issue:undefined,flag:undefined,user,assistant}])[0];
 const tag=String(r._key??'manual').replace(/[^a-z0-9]/gi,'_');
-const distinct=t=>t.replace(/\[(EMAIL|PHONE|IBAN)_(\d+)\]/g,(m,type,n)=>user.includes(m)||assistant.includes(m)?m:'['+type+'_EDIT_'+tag+'_'+n+']');
+const counters=new Map();
+const contactToken=type=>{
+ let n=counters.get(type)||0, alias;
+ do{alias='['+type+'_EDIT_'+tag+'_'+(++n)+']';}while(user.includes(alias)||assistant.includes(alias));
+ counters.set(type,n);return alias;
+};
+const c=engine.analyze([{...r,issue:undefined,flag:undefined,user,assistant}],contactToken)[0];
 const problem=c.flags.some(f=>/^Ambiguous number/.test(f))?'A number is still ambiguous. Replace it with a label such as [REFERENCE], or leave the example out.':c.privacyBlocking?'An account or identity number still needs review. Replace the value with a label or leave the example out.':c.flags.some(f=>/^Unreadable characters/.test(f))?'The edit still contains unreadable characters. Fix the text or leave the example out.':'';
-return {user:distinct(c.user),assistant:distinct(c.assistant),count:Number(c.redactions)||0,problem};
+return {user:c.user,assistant:c.assistant,count:Number(c.redactions)||0,problem};
 }
 function exportSourceLabels(records,includeLicense=false){
  const labels=[...new Set(records.flatMap(r=>[r.source,r.provenance?.ref,includeLicense?r.provenance?.license:undefined]).filter(Boolean))];
@@ -2028,14 +2270,14 @@ const r=manual?state.records[state.index]:state.step===2?pendingList()[reviewOff
 if(!r||(manual&&r.flag))return;
 readReviewDraft();state.error='';
 if(action==='edit'){state.edit={user:r.user||'',assistant:r.assistant||''};render();$('rl-edit-user').focus();return;}
-if(action==='cancel'){state.edit=false;render();return;}
+if(action==='cancel'){state.edit=false;render();panel.querySelector('[data-action=edit]')?.focus();return;}
 if(action==='save'){
 if(!state.edit)return;
 const user=state.edit.user.trim(),assistant=state.edit.assistant.trim();
-if(!user||!assistant){state.error='Both messages are required. You can exclude this record instead.';render();return;}
+if(!user||!assistant){state.error='Both messages are required. You can exclude this record instead.';render();const field=$(user?'rl-edit-assistant':'rl-edit-user');field.setAttribute('aria-describedby','rl-edit-error');field.focus();return;}
 // Re-run deterministic redaction for newly typed contact details.
 const cleaned=safeEdit(r,user,assistant);
-if(cleaned.problem){state.error=cleaned.problem;render();return;}
+if(cleaned.problem){state.error=cleaned.problem;render();$('rl-edit-error').focus();return;}
 r.user=cleaned.user;r.assistant=cleaned.assistant;r.redactions=(Number(r.redactions)||0)+cleaned.count;r.decision='edit';
 }else if(action==='keep'&&keepable(r)){if(r.decision!=='edit')r.decision='keep';}
 else if(action==='exclude'){r.decision='exclude';}else{return;}
@@ -2242,12 +2484,14 @@ if(!button||button.disabled)return;
 if(button.dataset.step!==undefined){navigate(Number(button.dataset.step));return;}
 const a=button.dataset.action;
 if(!a)return;
-if(a==='choose')picker.click();
+if(a==='choose'&&!sampleBatch())picker.click();
+else if(a==='new-project-from-sample'&&sampleBatch())$('rl-reset').click();
 else if(a==='demo'){if(onJourney()){if(!state.files.length)loadGuidedSample();else speak('Your current project is unchanged. Open the sample in a new tab to practice separately.');}else loadDemo();}
 else if(a==='journey-eval')$('rl-eval-file').click();
 else if(a==='journey-write-eval')openEvaluationEditor();
 else if(a==='journey-download-eval')exportWrittenEvaluation();
 else if(a==='journey-pack')downloadPackedNotebook();
+else if(a==='colab-pack')downloadColabNotebook();
 else if(a==='journey-report'&&onJourney()&&trainView)reportFile.click();
 else if(a==='journey-demo'||a==='journey-custom'){
  if(!onJourney()||!prepReady())return;
@@ -2257,13 +2501,27 @@ else if(a==='journey-demo'||a==='journey-custom'){
 else if(a==='journey-back'){if(!mayLeaveReview())return;resetReport();trainView=false;to(3);}
 else if(a==='journey-lesson'&&trainView)to(3);
 
-else if(a==='collect'&&!practiceBatch())openCollector('single');
-else if(a==='collect-raw'&&!practiceBatch())openCollector('raw');
+else if(a==='collect'&&!sampleBatch())openCollector('single');
+else if(a==='collect-raw'&&!sampleBatch())openCollector('raw');
 else if(a==='mapping')openMapper(Number(button.dataset.file));
+else if(a==='review-excluded'){
+ to(2);
+ const history=$('rl-decision-history');
+ if(history){history.open=true;history.querySelector('summary')?.focus();}
+}
 else if(a==='reopen')reopen(button.dataset.row);
 else if(a==='open-project')restore.click();
 else if(a==='save-project')backup();
 else if(a==='remove'){state.files=state.files.filter(f=>f.id!==Number(button.dataset.file));rebuild();render();}
+else if(a==='remove-unreadable'&&onJourney()&&!state.busy&&state.step===0){
+ const previous=state.files.length;
+ state.files=state.files.filter(f=>!removableUnreadable(f));
+ const removed=previous-state.files.length;
+ if(removed){rebuild();render();focusImportNext();
+  if(!state.files.length)panel.querySelector('[data-action="choose"]')?.focus();
+  speak(number(removed)+(removed===1?' unreadable file removed. ':' unreadable files removed. ')+number(state.records.length)+' examples in the project.');}
+}
+
 else if(a.startsWith('to-'))navigate(Number(a.slice(3)));
 else if(a==='browse-records')openRecordIndex();
 else if(a==='review-index')openRecordIndex(true);
@@ -2277,23 +2535,24 @@ else if(['edit','cancel','save','keep','exclude'].includes(a))reviewAction(a);
 else if(['train','audit-json','audit-csv','axolotl'].includes(a))exportFile(a);
 });
 $('rl-save').addEventListener('click',()=>{if(!state.busy&&state.files.length)backup();});
-$('rl-reset').addEventListener('click',()=>{if(!confirm('Clear these files and decisions from memory?'))return;state.files=[];state.records=[];state.index=0;reviewOffset=0;projectDirty=false;evaluation=null;evaluationError='';trainView=false;to(0);speak('Workspace cleared.');});
+$('rl-reset').addEventListener('click',()=>{if(!confirm('Clear these files and decisions from memory?'))return;restoreRead++;state.files=[];state.records=[];state.index=0;reviewOffset=0;projectDirty=false;evaluation=null;evaluationError='';trainView=false;to(0);speak('Workspace cleared.');});
 $('rl-mode').addEventListener('click',()=>{
  if(state.step===2||(state.step===1&&state.manual))readReviewDraft();
  state.view=guided()?'technical':'guided';render();speak(guided()?'Guided view enabled.':'Technical view enabled.');
 });
 $('rl-eval-file').addEventListener('change',async()=>{
  const input=$('rl-eval-file'),file=input.files[0];input.value='';if(!file||!onJourney()||!prepReady())return;
- const recordsAtSelection=state.records;
+ const read=++evaluationRead,recordsAtSelection=state.records;
+ const current=()=>read===evaluationRead&&state.records===recordsAtSelection&&onJourney()&&prepReady();
  try{
   if(file.name!=='evaluation.jsonl')throw Error('Name the separately exported file evaluation.jsonl.');
   if(!file.size||file.size>1000000)throw Error('Choose a non-empty evaluation JSONL file of at most 1 MB.');
   const raw=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
-  if(state.records!==recordsAtSelection||!onJourney()||!prepReady())return;
-  const parsed=raw.trim().split(/\r?\n/u).map(line=>JSON.parse(line));
+  if(!current())return;
+  const parsed=raw.trim().split(/\r?\n/u).map(line=>engine.parseUniqueJSON(line));
   const rows=reviewEvaluationRows(parsed);
   evaluation={name:file.name,rows};evaluationError='';projectDirty=true;speak(number(rows.length)+' evaluation examples accepted.');
- }catch(e){if(state.records!==recordsAtSelection||!onJourney())return;evaluationError=e instanceof SyntaxError?'The evaluation file is not valid JSONL.':e.message;if(evaluation)projectDirty=true;evaluation=null;}
+ }catch(e){if(!current())return;evaluationError=e instanceof SyntaxError?'The evaluation file is not valid JSONL.':e.message;if(evaluation)projectDirty=true;evaluation=null;}
  render(true);
  if(!evaluationError)panel.querySelector('[data-action="journey-custom"]:not(:disabled)')?.focus();
 });
@@ -2320,11 +2579,15 @@ if(practiceLink){
  if(!state.files.length&&!state.busy&&!document.querySelector('dialog[open]'))state.view='guided';
  if(state.step===2||state.manual)readReviewDraft();
  render();
-}else if(hash==='#example')loadDemo();else to(state.step,false);
+}else if(hash==='#example')loadDemo();else if(state.step===2||(state.step===1&&state.manual)){
+ // Returning from the same-page overview is not leaving the current record.
+ readReviewDraft();render();
+}else to(state.step,false);
 window.scrollTo(0,0);
 }else if(hash==='#home'||!hash)window.scrollTo(0,0);
 else requestAnimationFrame(()=>document.getElementById(hash.slice(1))?.scrollIntoView());
 }
+$('rl-skip').addEventListener('click',event=>{event.preventDefault();$('rl-main').focus();});
 window.addEventListener('hashchange',route);
 route();
 })();

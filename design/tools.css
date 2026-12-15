@@ -1,0 +1,146 @@
+/* Private tools share the same brand without remote requests. */
+body.rl-studio{background:var(--paper);color:var(--ink);font:400 1rem/1.53 var(--sans);letter-spacing:-.02em;min-height:100vh;padding:0}
+body.rl-studio:not(.page-prepare),body.rl-studio #workbench,body.rl-studio #landing-view{padding-top:clamp(12px,1.65vw,26px);padding-bottom:42px}
+body.rl-studio :is(button,input,select,textarea,summary){font-family:var(--sans);letter-spacing:-.015em;max-width:100%}
+body.rl-studio:not(.page-prepare) main:is(.wrap,.frame),body.rl-studio.page-model-planner .shell,body.rl-studio.page-start main{width:min(88%,1130px);max-width:none;padding:0;margin:0 auto}
+body.rl-studio.page-start main,body.rl-studio.page-resume main.frame{width:min(88%,920px)}
+body.rl-studio main .studio-hero{margin:0;padding:clamp(34px,4vw,70px) 0 clamp(28px,3vw,48px);border:0;background:none;box-shadow:none}
+body.rl-studio main .studio-hero h1{font:400 clamp(2.5rem,4.35vw,4.8rem)/1.07 var(--sans);letter-spacing:-.071em;margin:14px 0;max-width:23ch;color:var(--ink);text-wrap:balance}
+body.rl-studio main .studio-hero :is(.lead,.intro,p){margin:0;color:#354b6d;font:400 clamp(1rem,1.25vw,1.15rem)/1.5 var(--sans);letter-spacing:-.025em;max-width:66ch}
+body.rl-studio main h2,body.rl-studio #workbench #rl-main h2,body.rl-studio dialog h2{color:var(--ink);font:400 clamp(1.35rem,2.1vw,2rem)/1.18 var(--sans);letter-spacing:-.055em;text-wrap:pretty}
+body.rl-studio main h3,body.rl-studio #workbench #rl-main h3{font:400 1.24rem/1.28 var(--sans);letter-spacing:-.042em}
+body.rl-studio :is(.mono,.meta,.eyebrow,.small,.muted,.fine,.desc,.help,.hint,.note,.micro){color:var(--muted)}
+body.rl-studio main :is(.wrap,.band,.panel,.block,.field,.step,.workflow-section,.aside,.grid,.score,.result,.group-assignment,.goal-picker,.source-tips,.label-desk,details,fieldset,table,th,td),body.rl-studio #workbench #rl-main :is(section,article,hr,details,.panel,.rail,.rl-plan-row,.preview,.rl-result-card,.rl-journey-files,.rl-journey-lesson,.rl-handoff,.rl-fold,.drop,.diff,.meta,.count,.notice:not(.flagged)){border-color:var(--line)}
+body.rl-studio:not(.page-prepare) main.wrap>:is(.band,.panel,.step,.workflow-section,.goal-picker),body.rl-studio.page-model-planner :is(.block,.aside),body.rl-studio.page-resume main :is(.field,.result),body.rl-studio.page-start ul,body.rl-studio #workbench #rl-main #rl-panel{
+ background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 18px #122e5d04;margin:0 0 20px;padding:clamp(22px,3vw,42px)}
+body.rl-studio.page-model-planner .aside{padding:0;overflow:hidden}
+body.rl-studio.page-model-planner .columns{padding-top:0;gap:22px}
+body.rl-studio main :is(.panel,.source-tips,.rl-journey-lesson,.goal-picker,.formgrid,.preview,.rl-result-card,.rl-handoff,.notice,.edit,.diff,.drop,.label-desk,.batch-grid,.rl-fold,fieldset,details,pre){border-radius:11px}
+body.rl-studio main .panel>.panel{background:#f7faff}
+body.rl-studio.page-start li{border-color:var(--line);padding:16px 0}
+body.rl-studio.page-start li a{font-size:1.28rem;letter-spacing:-.04em}
+body.rl-studio.page-start li p{color:var(--muted);margin:7px 0}
+body.rl-studio.page-start li:last-child{border:0}
+body.rl-studio :is(main,dialog,#workbench) :is(input:not([type=checkbox],[type=radio],[type=range],[type=color]),textarea,select){border:1px solid #becde3;box-shadow:0 1px 3px #12295208;background-color:#fcfdff;border-radius:8px;color:var(--ink);padding:11px 12px;min-width:0;font-size:1rem}
+body.rl-studio :is(input,textarea,select):focus-visible{outline:2px solid #4076d6;outline-offset:1px}
+body.rl-studio :is(input,select){accent-color:var(--blue)}
+body.rl-studio :is(button,.button,.btn,.action),body.rl-studio #workbench :is(button,.button,.subtle),body.rl-studio dialog button{font:400 .94rem/1.3 var(--sans);letter-spacing:-.025em;border-radius:7px;min-height:40px;text-transform:none;white-space:normal;overflow-wrap:anywhere;transition:background-color .15s}
+body.rl-studio :is(button,.button,.btn):not(.primary,.warn,.danger,.remove,.subtle,.active,[aria-pressed=true],[aria-current],:disabled),body.rl-studio #workbench #rl-main .button:not(.primary,:disabled,.danger,.warn,[aria-pressed=true]){background:white;color:var(--blue);border:1px solid #cad9f0;padding:10px 15px}
+body.rl-studio :is(button,.button,.btn):not(.primary,.warn,.danger,:disabled):hover,body.rl-studio #workbench #rl-main .button:not(.primary,:disabled,.danger):hover{background:#edf4ff;color:var(--blue)}
+body.rl-studio :is(button,.button):disabled{cursor:not-allowed;opacity:.62}
+body.rl-studio main :is(.primary,.btn.primary,.action.primary):not(:disabled),body.rl-studio dialog button.primary{background:var(--cta);color:white;border-color:var(--blue)}
+body.rl-studio main .project-index{background:#ffffffed;padding:17px;border-radius:14px;border:1px solid var(--line)}
+body.rl-studio main .project-index a{border-color:var(--line);border-radius:7px}
+body.rl-studio :is(.rail,.actions,.rl-modal-actions){flex-wrap:wrap;gap:10px}
+body.rl-studio :is(.rail,.actions) a{overflow-wrap:anywhere}
+body.rl-studio dialog{isolation:isolate;max-width:94vw;background:var(--paper);color:var(--ink);border:1px solid #d5e0f0;border-radius:18px;box-shadow:0 25px 85px #071c4950;--horizon:135px}
+body.rl-studio dialog::backdrop{background:#0d214f61;backdrop-filter:blur(4px)}
+body.rl-studio dialog :is(.rl-index-head,.rl-modal-actions,.rl-map-fields,.rl-collect-grid){border-color:var(--line);border-radius:9px}
+body.rl-studio dialog .rl-modal-actions{background:white;padding:13px;border:1px solid var(--line)}
+/* Workspace. Keep primary actions in reach when reviewing a long batch. */
+body.rl-studio #workbench,body.rl-studio #landing-view{background:transparent;--horizon:315px;color:var(--ink);font-family:var(--sans)}
+body.rl-studio #workbench #rl-main,body.rl-studio #workbench footer.frame{width:min(89%,1160px);max-width:none;margin:auto;padding:0}
+body.rl-studio #workbench[data-journey=true] #rl-main{width:min(89%,1050px)}
+body.rl-studio #workbench #rl-main .intro{display:flex;align-items:end;justify-content:space-between;padding:clamp(28px,3vw,46px) 0 24px;border:0;margin:0;gap:16px}
+body.rl-studio #workbench #rl-main #rl-workspace-title{font:400 clamp(2.3rem,4vw,4.3rem)/1.1 var(--sans);letter-spacing:-.071em;margin:12px 0 0;max-width:none;color:var(--ink)}
+body.rl-studio #workbench #rl-main :is(.steps,.rl-journey-steps){border:1px solid var(--line);border-radius:11px;gap:4px;padding:5px;margin:0 0 14px;background:white;box-shadow:0 2px 6px #19377605}
+body.rl-studio #workbench #rl-main :is(.steps,.rl-journey-steps) button{font:400 .98rem/1.25 var(--sans);letter-spacing:-.03em;color:var(--muted);border:1px solid transparent;border-radius:7px;padding:12px 8px;display:flex;gap:8px;align-items:center;justify-content:center;text-align:center;background:transparent;min-height:45px}
+body.rl-studio #workbench #rl-main :is(.steps,.rl-journey-steps) button:is([aria-current=step],.active){background:var(--ice);border-color:#dce9ff;color:var(--blue)}
+body.rl-studio #workbench #rl-main :is(.steps,.rl-journey-steps) button:not(:disabled):hover{background:#e8f1ff;color:var(--blue)}
+body.rl-studio #workbench #rl-main :is(.steps,.rl-journey-steps) button *{color:inherit;font:inherit;letter-spacing:inherit}
+body.rl-studio #workbench #rl-main .rl-journey-starts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:16px 0}
+body.rl-studio #workbench #rl-main .rl-journey-starts article{background:linear-gradient(125deg,#f5f9ff,#fff 85%);border:1px solid var(--line);padding:clamp(20px,2.4vw,35px);border-radius:13px}
+body.rl-studio #workbench #rl-main .rl-journey-starts svg{display:block;color:var(--blue);width:38px;height:38px;margin-bottom:19px}
+body.rl-studio #workbench #rl-main .rl-journey-starts :is(h2,h3){margin:0 0 9px;font-size:1.65rem}
+body.rl-studio #workbench #rl-main .rl-journey-starts p{margin:6px 0 20px;color:var(--muted);font:400 1rem/1.45 var(--sans)}
+body.rl-studio #workbench #rl-main :is(.rl-journey-options,.rl-journey-files,.rl-first-run,.rl-journey-lesson,.rl-journey-guide,.rl-plan-row,.rl-handoff,.rl-result-card,.rl-review-queue,.rl-import-next,.rl-fold,.drop,.rl-history,.preview,.diff,.notice,.edit,.count,.r-start){border-radius:10px}
+body.rl-studio #workbench #rl-main :is(.rl-first-run,.rl-journey-lesson,.rl-handoff,.rl-import-next,.rl-result-card,.drop){background:#f2f7ff;color:var(--ink);border-color:#d3e2fc}
+body.rl-studio #workbench #rl-main :is(.notice.flagged,.flagged .flag,.flagged .notice){background:var(--warn);color:var(--amber);border-color:#efd3a6}
+body.rl-studio #workbench #rl-main :is(.drop,.preview,.edit,.diff){padding:clamp(15px,2vw,28px)}
+body.rl-studio #workbench .session{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:12px}
+body.rl-studio #workbench .session .local{color:#516580;letter-spacing:.04em;font-size:.73rem}
+body.rl-studio #workbench .session :is(button,.button){padding:9px 13px;background:var(--ice);color:var(--blue);border:0;font-size:.9rem;min-height:38px}
+body.rl-studio #workbench .session button:hover{background:#e1ebff}
+body.rl-studio #workbench .session .subtle{background:none;text-decoration:none}
+body.rl-studio #workbench footer{border-top:1px solid var(--line);color:var(--muted);padding-block:22px}
+/* Dataset Prep's own entry page and its sample. */
+body.rl-studio #landing-view{--horizon:620px}
+body.rl-studio #landing-view .r-wrap:not(.r-nav){width:var(--shell);max-width:none}
+body.rl-studio #landing-view .r-hero{background:none;border:0;padding-top:clamp(45px,6vw,105px)}
+body.rl-studio #landing-view .r-hero h1{font:400 clamp(3rem,6.2vw,6.5rem)/1.02 var(--sans);letter-spacing:-.077em;color:var(--ink)}
+body.rl-studio #landing-view :is(.r-section,.r-plate,.r-formats,.r-faq details,.r-steps li,.r-proof,.r-footer){border-color:var(--line)}
+body.rl-studio #landing-view :is(.r-proof,.r-after,.r-faq details){border-radius:13px;background:white}
+body.rl-studio #landing-view .r-section h2{font:400 clamp(2.1rem,3.8vw,4.25rem)/1.07 var(--sans);letter-spacing:-.065em}
+@media(max-width:800px){
+body.rl-studio .studio-nav nav .rl-more,body.rl-studio #workbench .session .local{display:none}
+body.rl-studio:not(.page-prepare) main:is(.wrap,.frame),body.rl-studio.page-model-planner .shell,body.rl-studio.page-start main,body.rl-studio #workbench #rl-main,body.rl-studio #workbench[data-journey=true] #rl-main{width:var(--shell)}
+body.rl-studio #workbench #rl-main .rl-journey-starts{grid-template-columns:1fr}
+body.rl-studio #workbench #rl-main .intro{flex-wrap:wrap}
+body.rl-studio #workbench .session{gap:4px}
+body.rl-studio #workbench .session :is(button,.button){font-size:.82rem;padding:8px 9px}
+body.rl-studio #workbench #rl-main :is(.steps,.rl-journey-steps) button{font-size:.85rem;padding:8px 3px;gap:3px;flex-direction:column}
+body.rl-studio #workbench #rl-main #rl-panel,body.rl-studio:not(.page-prepare) main.wrap>:is(.band,.panel,.step,.workflow-section,.goal-picker),body.rl-studio.page-model-planner :is(.block),body.rl-studio.page-resume main :is(.field,.result){padding:18px}
+body.rl-studio main .studio-hero h1{font-size:clamp(2.25rem,8vw,3.4rem)}
+body.rl-studio main .studio-hero h1 em{line-height:1.17}
+body.rl-studio #landing-view .r-links a:not(:last-child){display:none}
+}
+@media(max-width:570px){
+body.rl-studio #workbench .barin{flex-wrap:wrap;gap:7px}
+body.rl-studio #workbench .session:has(#rl-save:not([hidden])){width:100%;justify-content:space-between}
+body.rl-studio #workbench #rl-main .rl-journey-starts article{padding:16px}
+body.rl-studio #workbench #rl-main :is(.steps,.rl-journey-steps){grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:3px}
+body.rl-studio #workbench #rl-main :is(.steps,.rl-journey-steps) button{font-size:clamp(.72rem,3.2vw,.86rem);min-width:0;padding:7px 1px}
+body.rl-studio #workbench #rl-main .rail>*{max-width:100%}
+body.rl-studio :is(button,input,textarea,select){max-width:100%}
+}
+/* Pair the example diagram with a dark field so its pale labels stay legible. */
+body.rl-studio #landing-view .r-plate{border-radius:13px;background:linear-gradient(112deg,#0d234d,#0b3fa8);border:none;color:white}
+body.rl-studio #landing-view .r-platefoot{background:#102951}
+body.rl-studio #landing-view .r-plot .r-vplot{display:none}
+body.rl-studio #landing-view .r-herohead{display:block}
+body.rl-studio #landing-view .r-hero h1{font-size:clamp(2.85rem,5.75vw,6.1rem);text-wrap:balance;margin:18px 0}
+body.rl-studio #landing-view .r-heroaside{max-width:51ch;padding:0}
+body.rl-studio #landing-view .r-heroaside p{color:#344768}
+body.rl-studio #landing-view .r-links a:last-child{min-height:40px;padding:10px 16px}
+body.rl-studio main .hero-copy{display:grid;grid-template-columns:1fr auto;gap:0 12px}
+body.rl-studio main .hero-copy .studio-label{grid-column:1/-1;justify-self:start}
+body.rl-studio main .hero-copy h1{grid-area:2/1}
+body.rl-studio main .hero-copy .rail{grid-area:2/2;justify-self:end}
+body.rl-studio main .hero-copy .tool-note{grid-row:3;text-transform:none;font-size:.95rem;margin-bottom:12px}
+body.rl-studio.page-sources main .studio-hero{padding-bottom:18px}
+body.rl-studio ul.project-index,body.rl-studio main .project-index{padding:7px}
+body.rl-studio :is(input[type=file])::file-selector-button{border:1px solid #cad9f0;background:#eff5ff;color:var(--blue);font:400 .9rem var(--sans);border-radius:6px;padding:8px 11px;margin-right:10px;cursor:pointer}
+body.rl-studio #workbench #rl-main #rl-panel:focus-visible,body.rl-studio.page-crear h2[tabindex="-1"]:focus-visible{outline:2px solid #a6c4fc;outline-offset:1px}
+body.rl-studio dialog:is(#rl-index,#rl-category,#rl-collect,#rl-mapper){border:1px solid var(--line);border-radius:16px;background-color:var(--paper);font:400 .96rem/1.45 var(--sans);padding:clamp(16px,2.1vw,30px)}
+body.rl-studio dialog:is(#rl-index,#rl-category,#rl-collect,#rl-mapper) button{font:400 .92rem/1.3 var(--sans);border-radius:7px;border-color:#cddbf1}
+body.rl-studio dialog :is(#rl-collect-submit,#rl-map-submit,#rl-index-apply,#rl-category-set):not(:disabled){background:var(--cta);color:white}
+body.rl-studio dialog :is(.rl-index-head,.rl-map-fields){border-radius:0}
+body.rl-studio #workbench #rl-main :is(.steps,.rl-journey-steps) button:disabled{color:#65758f;opacity:1}
+@media(max-width:800px){
+body.rl-studio main .hero-copy{display:flex;flex-direction:column;align-items:flex-start}
+body.rl-studio main .hero-copy .rail{order:5}
+body.rl-studio #workbench #rl-main :is(.steps,.rl-journey-steps) button{line-height:1.2}
+body.rl-studio #workbench #rl-main .rl-journey-starts{gap:12px}
+body.rl-studio #workbench #rl-main .rl-journey-starts svg{width:30px;height:30px;margin-bottom:12px}
+body.rl-studio #workbench #rl-main .rl-journey-starts :is(h2,h3){font-size:1.45rem}
+}
+@media(max-width:720px){
+body.rl-studio #landing-view .r-plot .r-vplot{display:block}
+body.rl-studio #landing-view .r-hero h1 span{display:block}
+body.rl-studio #landing-view .r-links a:last-child{font-size:.84rem;padding:10px 11px}
+}
+
+@media(min-width:941px){
+body.rl-studio #landing-view:before{background-image:linear-gradient(180deg,#ffffff00 55%,#fbfcff),linear-gradient(90deg,#f6faffcf,#f1f7ffa6 70%,#f0f6ff18),var(--art),linear-gradient(105deg,#85b1ff,#3369ce 64%,#0b3fa8)}
+}
+body.rl-studio #workbench[data-journey=true] #rl-main{max-width:970px}
+body.rl-studio #workbench[data-journey=true] #rl-main :is(#rl-journey-steps,#rl-panel){width:100%;max-width:none;margin-inline:auto}
+body.rl-studio #workbench #rl-main .rl-first-run{padding:16px 19px;border:1px solid #d3e2fc}
+body.rl-studio #workbench #rl-main .rl-first-run span{margin-top:4px}
+body.rl-studio #workbench #rl-main .rl-journey-options{padding-top:5px}
+body.rl-studio #workbench #rl-main .rl-journey-starts article{display:flex;flex-direction:column;align-items:flex-start}
+body.rl-studio #workbench #rl-main .rl-journey-starts article .rail{margin-top:auto}
+@media(max-width:570px){
+body.rl-studio #workbench #rl-main .rl-first-run{padding:14px}
+body.rl-studio #workbench #rl-main .rl-first-run button{width:100%}
+}
