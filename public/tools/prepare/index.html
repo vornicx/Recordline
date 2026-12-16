@@ -1220,9 +1220,12 @@ T-008,Address,"Is my updated delivery email verified?","Open the confirmation li
       for(const actual of keys){
         const value=object[actual];
         if(value!==null&&typeof value==='object')return null;
-        const field=fieldInfo.get(actual)||{hasText:false,other:false};
+        const field=fieldInfo.get(actual)||{hasText:false,other:false,validId:true};
         if(typeof value==='string')field.hasText=true;
-        else if(value!==null)field.other=true;
+        else if(value!==null){
+          field.other=true;
+          if(!Number.isSafeInteger(value))field.validId=false;
+        }
         fieldInfo.set(actual,field);
         if(fieldInfo.size>128)return null;
       }
@@ -1231,7 +1234,15 @@ T-008,Address,"Is my updated delivery email verified?","Open the confirmation li
     }
     const headers=[...fieldInfo].filter(([,v])=>v.hasText&&!v.other).map(([k])=>k);
     if(headers.length<2||!rows.length)return null;
-    return {encoding:'UTF-8',format:'JSONL',headers,data:rows.map(({object,raw})=>({raw,issue:'',cells:headers.map(k=>Object.hasOwn(object,k)?object[k]??'':'')}))};
+    // Numeric fields can identify rows but cannot be mapped as training text.
+    const numeric=[...fieldInfo].filter(([,v])=>v.other&&v.validId).map(([k])=>k);
+    const idHeaders=headers.concat(numeric);
+    const data=rows.map(({object,raw})=>{
+      const cells=headers.map(k=>Object.hasOwn(object,k)?object[k]??'':'');
+      const ids=numeric.map(k=>Object.hasOwn(object,k)?String(object[k]??''):'');
+      return {raw,issue:'',cells,ids};
+    });
+    return {encoding:'UTF-8',format:'JSONL',headers,idHeaders,data};
   }
   function getTable(name,bytes){
     const suffix=String(name).toLowerCase().split('.').pop();
@@ -1263,18 +1274,21 @@ T-008,Address,"Is my updated delivery email verified?","Open the confirmation li
       malformed:Boolean(row.issue||row.cells.length!==headers.length),
       cells:row.cells.map(value=>{const cell=String(value??'').trim();return cell.length>160?cell.slice(0,160)+'…':cell;})
     }));
-    return {headers,total:data.length,sample,encoding,format};
+    return {headers,idHeaders:table.idHeaders||headers,total:data.length,sample,encoding,format};
   }
   function deliveryKey(table,records,index){
-    const {headers,data}=table;
+    const {headers,data,idHeaders=headers}=table;
     if(index===undefined){
-      const candidates=headers.filter(h=>/^(?:id|(?:ticket|record|case)[ _-]?id)$/i.test(h));
+      const candidates=idHeaders.filter(h=>/^(?:id|(?:ticket|record|case)[ _-]?id)$/i.test(h));
       if(candidates.length!==1)return;
-      index=headers.indexOf(candidates[0]);
+      index=idHeaders.indexOf(candidates[0]);
     }
-    if(!headers[index]||data.length!==records.length||data.some((row,i)=>row.raw!==records[i].raw))return;
-    const ids=data.map(row=>row.issue||row.cells.length!==headers.length?'':row.cells[index]);
-    return {column:headers[index],ids,headers};
+    if(!idHeaders[index]||data.length!==records.length||data.some((row,i)=>row.raw!==records[i].raw))return;
+    const ids=data.map(row=>{
+      if(row.issue||row.cells.length!==headers.length)return '';
+      return index<headers.length?row.cells[index]:row.ids[index-headers.length];
+    });
+    return {column:idHeaders[index],ids,headers:idHeaders};
   }
   function map(name,bytes,userIndex,assistantIndex,idIndex){
     const table=getTable(name,bytes);
@@ -1915,7 +1929,7 @@ if(mapping?.format==='JSONL'&&parsed.records.every(r=>!String(r.user??'').trim()
   parsed={...parsed,records:[],error:'Choose the two JSONL fields before reviewing.'};
 }
 }catch(error){if(!mapping)throw error;parsed={records:[],format:/\.tsv$/i.test(f.name)?'TSV':'CSV',encoding:mapping.encoding,error:'Choose columns to continue.'};}
-const delivery=mapping&&parsed.records.length&&mapping.headers.some(h=>/id$/i.test(h))
+const delivery=mapping&&parsed.records.length&&mapping.idHeaders.some(h=>/id$/i.test(h))
  ?mappingApi.autoKey(f.name,bytes,parsed.records):undefined;
 state.files.push({id,name:f.name,...parsed,mapping,delivery,bytes:mapping?bytes:undefined});
 }catch(e){state.files.push({id,name:f.name,format:'—',encoding:'—',records:[],error:e instanceof Error?e.message:'Could not read this file.'});}
@@ -2095,8 +2109,8 @@ $('rl-map-instructions').textContent=f.selected?'Check the current pairing. Chan
 d.dataset.file=String(id);
 $('rl-map-name').textContent=fileDisplayName(f)+' · '+number(m.total)+' records';
 const idSelect=$('rl-map-id');
-idSelect.innerHTML='<option value="">No stable ID</option>'+options;
-const idIndex=m.headers.indexOf(f.delivery?.column);
+idSelect.innerHTML='<option value="">No stable ID</option>'+m.idHeaders.map((h,i)=>'<option value="'+i+'">'+x(h)+'</option>').join('');
+const idIndex=m.idHeaders.indexOf(f.delivery?.column);
 idSelect.value=idIndex<0?'':String(idIndex);
 for(const [select,i] of [[$('rl-map-user'),prev[0]],[$('rl-map-assistant'),prev[1]]]){select.innerHTML='<option value="">Choose a column</option>'+options;select.value=i>=0?String(i):'';}
 $('rl-map-alert').textContent='';
@@ -2121,10 +2135,11 @@ $('rl-map-submit').addEventListener('click',()=>{
 const f=state.files.find(file=>file.id===Number($('rl-mapper').dataset.file));if(!f?.bytes)return;
 const u=Number($('rl-map-user').value),a=Number($('rl-map-assistant').value);
 const id=$('rl-map-id').value===''?-1:Number($('rl-map-id').value);
-if(id===u||id===a||(id>=0&&f.mapping.headers.filter(h=>h===f.mapping.headers[id]).length!==1)){
+const idHeaders=f.mapping.idHeaders;
+if(id===u||id===a||(id>=0&&idHeaders.filter(h=>h===idHeaders[id]).length!==1)){
  $('rl-map-alert').textContent='Choose a separate ID column with a unique header, or select No stable ID.';return;
 }
-if(f.selected?.[0]===u&&f.selected?.[1]===a&&f.mapping.headers[id]===f.delivery?.column){$('rl-mapper').close();speak('Column pairing unchanged.');return;}
+if(f.selected?.[0]===u&&f.selected?.[1]===a&&idHeaders[id]===f.delivery?.column){$('rl-mapper').close();speak('Column pairing unchanged.');return;}
 try{
 const result=mappingApi.map(f.name,f.bytes,u,a,id);
 if(!result.records.length)throw new Error('No records could be mapped.');
