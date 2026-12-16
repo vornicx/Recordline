@@ -1288,7 +1288,9 @@ T-008,Address,"Is my updated delivery email verified?","Open the confirmation li
       if(row.issue||row.cells.length!==headers.length)return '';
       return index<headers.length?row.cells[index]:row.ids[index-headers.length];
     });
-    return {column:idHeaders[index],ids,headers:idHeaders};
+    // JSONL field discovery follows row order. Only delimited files use positional headers.
+    const schema=table.format==='JSONL'?[...idHeaders].sort():idHeaders;
+    return {column:idHeaders[index],ids,headers:schema};
   }
   function map(name,bytes,userIndex,assistantIndex,idIndex){
     const table=getTable(name,bytes);

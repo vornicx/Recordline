@@ -59,6 +59,16 @@ assert.deepEqual(info.idHeaders,['question','answer','id']);
 const parsed = RecordlineEngine.parse('tickets.jsonl',jsonl);
 assert.deepEqual(RecordlineMapping.autoKey('tickets.jsonl',jsonl,parsed.records).ids,['42']);
 assert.deepEqual(RecordlineMapping.map('tickets.jsonl',jsonl,0,1,2).delivery.ids,['42']);
+const jsonRows = ['{"id":1,"question":"When?","answer":"Today","score":2}',
+                  '{"id":2,"question":"Where?","answer":"Here","rank":3}'];
+function jsonKey(rows) {
+  const bytes = new TextEncoder().encode(rows.join('\n'));
+  return RecordlineMapping.map('tickets.jsonl',bytes,0,1).delivery;
+}
+const key = jsonKey(jsonRows);
+const reversed = jsonKey([...jsonRows].reverse());
+assert.deepEqual(reversed.headers,key.headers);
+assert.deepEqual(reversed.ids,['2','1']);
 const first = delivery(7, [a,b,c,'D,Delivery time?,Tomorrow']);
 api.state.files = [first.file];
 api.state.records = first.records;
