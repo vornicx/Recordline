@@ -2336,10 +2336,10 @@ function renderDelivery(){
  box.innerHTML='<strong>Delivery comparison'+(date?' · '+x(new Date(date).toLocaleString()):'')+'</strong>'+
   '<div class="metrics">'+metrics+'</div><p>'+note+' '+number(reused)+' prior decisions applied at import. '+number(left)+' without a human decision.</p>'+here+
   '<div class="rail">'+(left?btn('Review next undecided','delivery-next','primary'):'')+btn('Save local version','save-project')+btn('Restore a saved version','open-project')+'</div>'+
-  '<details><summary>Recordline Pro · €9/month · Preview automatic backups</summary>'+
+  '<details><summary>Recordline Básico · €9/month · Preview automatic backups</summary>'+
   '<p>Planned for individual users: opt-in encrypted backups, 90 days of version history and sync across devices. Local projects remain free.</p>'+
   '<p>Open a draft to request early access. Only your email app opens. No project data is attached, no payment is taken and backups are not active.</p>'+
-  '<div class="rail"><a class="button" href="mailto:vornicx@gmail.com?subject=Recordline%20Pro%20early%20access&amp;body=I%20am%20interested%20in%20Recordline%20Pro%20at%20EUR%209%20per%20month.">Request early access by email</a>'+
+  '<div class="rail"><a class="button" href="mailto:vornicx@gmail.com?subject=Recordline%20B%C3%A1sico%20early%20access&amp;body=I%20am%20interested%20in%20Recordline%20B%C3%A1sico%20at%20EUR%209%20per%20month.">Request early access by email</a>'+
   btn('Keep saving locally','save-project')+'</div></details>';
 }
 function nextUndecided(start){
