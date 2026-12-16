@@ -10,6 +10,76 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class WebTests(unittest.TestCase):
+    def test_local_delivery_comparison(self):
+        script = r"""
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+
+const html = readFileSync('public/tools/prepare/index.html', 'utf8');
+const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+for (const script of scripts) new vm.Script(script);
+const [parser, mapping, workspace] = scripts;
+function section(start, end) {
+  const i = workspace.indexOf(start);
+  const j = workspace.indexOf(end, i);
+  assert(i >= 0 && j > i, start);
+  return workspace.slice(i, j);
+}
+const api = vm.runInThisContext([
+  parser, mapping, 'const engine=RecordlineEngine; let evaluation=null;',
+  section('function validDecisionTime', 'const trainable='),
+  section('const manualReason=', 'function resetDraft'),
+  section('function sourceMeta', 'const sourceKinds='),
+  section('const safeCategory=', 'const categories='),
+  section('function recordCopy', 'function backup'),
+  section('function readProject', 'function restoreProject'),
+  section('function safeEdit', 'function exportSourceLabels'),
+  '({state, projectSnapshot, compareDelivery, applyDecisions})'
+].join('\n'));
+function delivery(id, rows) {
+  const bytes = new TextEncoder().encode('id,question,answer\r\n'+rows.join('\r\n'));
+  const name = 'delivery'+id+'.csv';
+  const parsed = RecordlineEngine.parse(name, bytes);
+  const delivery = RecordlineMapping.autoKey(name, bytes, parsed.records);
+  assert.equal(delivery.column, 'id');
+  const file = {id, name, ...parsed, delivery};
+  const records = RecordlineEngine.analyze(file.records.map((r,i)=>({...r,_key:id+':'+i})));
+  return {file,records};
+}
+const a = 'A,Where is my order?,In transit';
+const b = 'B,How do I return it?,At reception';
+const c = 'C,Can I cancel?,Yes';
+const first = delivery(7, [a,b,c,'D,Delivery time?,Tomorrow']);
+api.state.files = [first.file];
+api.state.records = first.records;
+const date = '2026-12-16T10:00:00.000Z';
+first.records.forEach(r=>Object.assign(r,{decision:'keep',decisionAt:date}));
+Object.assign(first.records[1],{decision:'edit',assistant:'At the front desk'});
+const saved = JSON.parse(JSON.stringify(api.projectSnapshot()));
+const next = delivery(2,[b,'A,Where is my order?,Delivered',c,'E,Can I pay by card?,Yes']);
+const result = api.compareDelivery(saved,next.file,next.records);
+assert.deepEqual(result.totals,{added:1,changed:1,unchanged:2,removed:1,ambiguous:0});
+api.applyDecisions(next.records,result.transfer);
+assert.deepEqual(next.records.map(r=>r.decision),['edit',undefined,'keep',undefined]);
+assert.equal(next.records[0].assistant,'At the front desk');
+assert.equal(next.records[2].decisionAt,date);
+assert.equal(api.compareDelivery(saved,next.file,next.records).transfer.size,0);
+const uncertain = delivery(3,[a,a,',Missing?,Yes']);
+assert.equal(api.compareDelivery(saved,uncertain.file,uncertain.records).totals.ambiguous,3);
+const fresh = delivery(4,[a]);
+assert.equal(api.compareDelivery({...saved,reviewRules:0},fresh.file,fresh.records).transfer.size,0);
+delete saved.files[0].delivery;
+const legacy = api.compareDelivery(saved,fresh.file,fresh.records);
+assert.equal(legacy.stable,false);
+assert.equal(legacy.transfer.size,0);
+"""
+        result = subprocess.run(
+            ["node", "--input-type=module", "--eval", script],
+            cwd=ROOT, capture_output=True, encoding="utf-8",
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_offline_sources_public_discovery_link(self):
         with tempfile.TemporaryDirectory() as directory:
             archive = Path(directory) / "offline.zip"

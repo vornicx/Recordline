@@ -164,6 +164,17 @@ TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorr
 <button type="button" data-step="2"><span class="num mono">03</span> <span data-label="2">Review</span> <span id="rl-badge" class="count mono"></span></button>
 <button type="button" data-step="3"><span class="num mono">04</span> <span data-label="3">Export</span></button>
 </nav>
+<style>
+#rl-delivery{padding:16px 20px;border:1px solid #b7cbea;border-radius:12px;background:#f5f9ff;margin:14px 0;overflow-wrap:anywhere}
+#rl-delivery p{margin:6px 0 12px;line-height:1.5}
+#rl-delivery summary{cursor:pointer;color:#0b3fa8;font-weight:600}
+#rl-delivery details{margin-top:14px;border-top:1px solid #d4e0f1;padding-top:12px}
+#rl-delivery .rail{flex-wrap:wrap;gap:10px}
+#rl-delivery .metrics{display:flex;flex-wrap:wrap;gap:12px 28px;margin:12px 0}
+#rl-delivery .metrics strong{display:block;font-size:1.45rem}
+</style>
+<section id="rl-delivery" aria-label="Local versions" hidden></section>
+<input id="rl-compare" type="file" accept=".json,application/json" aria-label="Previous Recordline project" hidden>
 <div id="rl-panel" class="panel" tabindex="-1"></div>
 <p class="sr-only" id="rl-announce" role="status" aria-live="polite"></p>
 <footer class="mono foot">LOCAL SESSION · Save a project before refreshing or closing. Only completed review decisions are saved.</footer>
@@ -541,6 +552,9 @@ TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorr
     <div><label for="rl-map-user">Question column</label><select id="rl-map-user"></select></div>
     <div><label for="rl-map-assistant">Answer column</label><select id="rl-map-assistant"></select></div>
   </div>
+  <label for="rl-map-id">Stable record ID for future deliveries (optional)</label>
+  <select id="rl-map-id"></select>
+  <p class="muted">Use a unique ID that stays the same across exports. Save a project after reviewing this delivery.</p>
   <section id="rl-map-example" aria-label="Mapping preview" aria-live="polite">
     <p id="rl-map-summary"></p><ol id="rl-map-samples"></ol>
   </section>
@@ -1249,7 +1263,18 @@ T-008,Address,"Is my updated delivery email verified?","Open the confirmation li
     }));
     return {headers,total:data.length,sample,encoding,format};
   }
-  function map(name,bytes,userIndex,assistantIndex){
+  function deliveryKey(table,records,index){
+    const {headers,data}=table;
+    if(index===undefined){
+      const candidates=headers.filter(h=>/^(?:id|(?:ticket|record|case)[ _-]?id)$/i.test(h));
+      if(candidates.length!==1)return;
+      index=headers.indexOf(candidates[0]);
+    }
+    if(!headers[index]||data.length!==records.length||data.some((row,i)=>row.raw!==records[i].raw))return;
+    const ids=data.map(row=>row.issue||row.cells.length!==headers.length?'':row.cells[index]);
+    return {column:headers[index],ids,headers};
+  }
+  function map(name,bytes,userIndex,assistantIndex,idIndex){
     const table=getTable(name,bytes);
     if(!table)throw new Error('Could not find at least two mappable text fields in this file.');
     const {headers,encoding,format,data}=table;
@@ -1264,9 +1289,13 @@ T-008,Address,"Is my updated delivery email verified?","Open the confirmation li
       if(issue)record.issue=issue;
       return record;
     });
-    return {format,encoding,records};
+    return {format,encoding,records,delivery:deliveryKey(table,records,idIndex)};
   }
-  root.RecordlineMapping={preview,map};
+  function autoKey(name,bytes,records){
+    const table=getTable(name,bytes);
+    return table&&deliveryKey(table,records);
+  }
+  root.RecordlineMapping={preview,map,autoKey};
 })(typeof window==='undefined'?globalThis:window);
 
 
@@ -1280,6 +1309,7 @@ const app=$('workbench'), panel=$('rl-panel'), picker=$('rl-files');
 const engine=window.RecordlineEngine;
 const mappingApi=window.RecordlineMapping;
 const restore=$('rl-restore');
+let comparison=null;
 let projectDirty=false, unloadGuardActive=false;
 const names=['Import','Organize','Review','Export'];
 const onJourney=()=>location.protocol!=='file:' && ['#guided','#guided-example','#guided-files'].includes(location.hash) && guided();
@@ -1747,6 +1777,7 @@ return (guided()?header('04 / Download',handoff?'Your training file is ready.':'
 }
 function render(focus=false){
 const c=counts();
+renderDelivery();
 const homeLink=app.querySelector('.bar .brand');
 if(homeLink?.getAttribute('href')==='/'){
  if(state.files.length||state.busy){homeLink.target='_blank';homeLink.rel='noopener';}
@@ -1789,7 +1820,8 @@ state.step=i;if(i!==3){trainView=false;resetReport();}resetDraft();
 render(scroll);
 if(scroll&&window.scrollY>100)window.scrollTo(0,0);
 }
-function rebuild(){
+function rebuild(preserveComparison=false){
+if(!preserveComparison)comparison=null;
 projectDirty=state.files.length>0;
 const source=state.files.flatMap(f=>f.records.map((r,i)=>({...r,_key:f.id+':'+i})));
 const prev=new Map(state.records.filter(r=>r.decision).map(r=>[r._key,r]));
@@ -1881,7 +1913,9 @@ if(mapping?.format==='JSONL'&&parsed.records.every(r=>!String(r.user??'').trim()
   parsed={...parsed,records:[],error:'Choose the two JSONL fields before reviewing.'};
 }
 }catch(error){if(!mapping)throw error;parsed={records:[],format:/\.tsv$/i.test(f.name)?'TSV':'CSV',encoding:mapping.encoding,error:'Choose columns to continue.'};}
-state.files.push({id,name:f.name,...parsed,mapping,bytes:mapping?bytes:undefined});
+const delivery=mapping&&parsed.records.length&&mapping.headers.some(h=>/id$/i.test(h))
+ ?mappingApi.autoKey(f.name,bytes,parsed.records):undefined;
+state.files.push({id,name:f.name,...parsed,mapping,delivery,bytes:mapping?bytes:undefined});
 }catch(e){state.files.push({id,name:f.name,format:'—',encoding:'—',records:[],error:e instanceof Error?e.message:'Could not read this file.'});}
 }
 rebuild();state.busy=false;render();focusImportNext();
@@ -2058,6 +2092,10 @@ const prev=f.selected||guess||[-1,-1];
 $('rl-map-instructions').textContent=f.selected?'Check the current pairing. Changing it resets recorded decisions and categories for this file.':guess?'Suggested from the column names. Check the examples before applying.':'Choose which columns contain the questions and answers.';
 d.dataset.file=String(id);
 $('rl-map-name').textContent=fileDisplayName(f)+' · '+number(m.total)+' records';
+const idSelect=$('rl-map-id');
+idSelect.innerHTML='<option value="">No stable ID</option>'+options;
+const idIndex=m.headers.indexOf(f.delivery?.column);
+idSelect.value=idIndex<0?'':String(idIndex);
 for(const [select,i] of [[$('rl-map-user'),prev[0]],[$('rl-map-assistant'),prev[1]]]){select.innerHTML='<option value="">Choose a column</option>'+options;select.value=i>=0?String(i):'';}
 $('rl-map-alert').textContent='';
 updateMap();
@@ -2080,9 +2118,13 @@ $('rl-map-cancel').addEventListener('click',()=>$('rl-mapper').close());
 $('rl-map-submit').addEventListener('click',()=>{
 const f=state.files.find(file=>file.id===Number($('rl-mapper').dataset.file));if(!f?.bytes)return;
 const u=Number($('rl-map-user').value),a=Number($('rl-map-assistant').value);
-if(f.selected?.[0]===u&&f.selected?.[1]===a){$('rl-mapper').close();speak('Column pairing unchanged.');return;}
+const id=$('rl-map-id').value===''?-1:Number($('rl-map-id').value);
+if(id===u||id===a||(id>=0&&f.mapping.headers.filter(h=>h===f.mapping.headers[id]).length!==1)){
+ $('rl-map-alert').textContent='Choose a separate ID column with a unique header, or select No stable ID.';return;
+}
+if(f.selected?.[0]===u&&f.selected?.[1]===a&&f.mapping.headers[id]===f.delivery?.column){$('rl-mapper').close();speak('Column pairing unchanged.');return;}
 try{
-const result=mappingApi.map(f.name,f.bytes,u,a);
+const result=mappingApi.map(f.name,f.bytes,u,a,id);
 if(!result.records.length)throw new Error('No records could be mapped.');
 const mappedMeta=engine.parse(f.name,f.bytes).records;
 if(mappedMeta.length===result.records.length)result.records=result.records.map((r,i)=>({...r,provenance:mappedMeta[i]?.raw===r.raw?mappedMeta[i]?.provenance:undefined}));
@@ -2100,12 +2142,34 @@ $('rl-mapper').close();render(true);focusImportNext();speak(f.name+' mapped. '+c
 function reopen(key){
 const idx=state.records.findIndex(r=>r._key===key);if(idx<0)return;
 state.records[idx].decision=undefined;state.records[idx].decisionAt=undefined;state.records[idx].note='';
-rebuild();
+rebuild(true);
 if(!state.records[idx].flag){state.index=idx;to(1);speak('Manual decision cleared.');return;}
 reviewOffset=Math.max(0,pendingList().findIndex(r=>r._key===key));to(2);speak('Decision reopened.');
 }
 function recordCopy(r){
 return {raw:String(r.raw??''),user:String(r.user??''),assistant:String(r.assistant??''),source:String(r.source??''),issue:typeof r.issue==='string'?r.issue:undefined,provenance:sourceMeta(r.provenance),...(safeCategory(r.category)?{category:safeCategory(r.category)}:{})};
+}
+// Bump when preparation or review rules change. Older snapshots remain restorable.
+const reviewRules=1;
+function deliveryInfo(file){
+ const key=file.delivery;
+ if(!key||typeof key.column!=='string'||!Array.isArray(key.headers)||!key.headers.includes(key.column)
+    ||!key.headers.every(h=>typeof h==='string')||!Array.isArray(key.ids)
+    ||key.ids.length!==file.records.length||!key.ids.every(id=>typeof id==='string'))return;
+ return {column:key.column,headers:key.headers,ids:key.ids};
+}
+function projectSnapshot(){
+ const files=state.files.map(({id,name,format,encoding,records,error,demo,practice,delivery})=>({
+  id,name,format,encoding,records:records.map(recordCopy),error,demo,practice,delivery
+ }));
+ const decisions=state.records.filter(r=>r.decision).map(r=>({
+  key:r._key,decision:r.decision,note:r.note||'',flag:r.flag||'',
+  ...(r.decisionAt?{decision_at_utc:r.decisionAt}:{}),
+  ...(r.decision==='edit'?{user:r.user,assistant:r.assistant,redactions:r.redactions}:{})
+ }));
+ const p={schema:'recordline.project.v1',savedAt:new Date().toISOString(),reviewRules,files,decisions};
+ if(evaluation&&!practiceBatch())p.evaluation={rows:evaluation.rows,written:evaluation.written===true};
+ return p;
 }
 function backup(){
 const unmapped=state.files.filter(needsMappingFile).length;
@@ -2118,21 +2182,22 @@ const warning=[
  'Download the project file?'
 ].filter(Boolean).join('\n\n');
 if(!confirm(warning))return;
-const p={schema:'recordline.project.v1',files:state.files.map(({id,name,format,encoding,records,error,demo,practice})=>({id,name,format,encoding,records:records.map(recordCopy),error,demo,practice})),decisions:state.records.filter(r=>r.decision).map(r=>({key:r._key,decision:r.decision,note:r.note||'',flag:r.flag||'',...(r.decisionAt?{decision_at_utc:r.decisionAt}:{}),...(r.decision==='edit'?{user:r.user,assistant:r.assistant,redactions:r.redactions}:{} )}))};
-if(evaluation&&!practiceBatch())p.evaluation={rows:evaluation.rows,written:evaluation.written===true};
-saveFile('recordline-project.json',JSON.stringify(p,null,2)+'\n','application/json');
+const p=projectSnapshot();
+const version=p.savedAt.replace(/[:.]/g,'-');
+saveFile('recordline-project-'+version+'.json',JSON.stringify(p,null,2)+'\n','application/json');
 projectDirty=Boolean(unmapped);syncUnloadGuard();
 }
-function restoreProject(p){
+function readProject(p){
 if(!p||p.schema!=='recordline.project.v1'||!Array.isArray(p.files)||!Array.isArray(p.decisions)||p.files.length>250)throw new Error('Choose a valid Recordline project file.');
 if(p.files.some(f=>!f||!Number.isSafeInteger(f.id)||f.id<=0||typeof f.name!=='string'||!Array.isArray(f.records)||f.records.some(r=>!r||typeof r.raw!=='string'||typeof r.user!=='string'||typeof r.assistant!=='string'||typeof r.source!=='string'))||new Set(p.files.map(f=>f.id)).size!==p.files.length)throw new Error('Project records or file identifiers are invalid.');
 if(p.files.reduce((n,f)=>n+f.records.length,0)>100000)throw new Error('This project has more than 100,000 records.');
 const files=p.files.map(f=>({id:f.id,name:f.name.slice(0,350),format:String(f.format).slice(0,30),encoding:String(f.encoding).slice(0,30),records:f.records.map(recordCopy),error:typeof f.error==='string'?f.error.slice(0,300):'',demo:f.demo===true,practice:f.demo===true&&f.practice===true}));
 const saved=new Map(p.decisions.filter(d=>d&&typeof d.key==='string'&&['keep','edit','exclude'].includes(d.decision)).map(d=>[d.key,d]));
-if(state.files.length&&!confirm('Replace the current workspace and its decisions?'))return;
-state.files=files;state.records=[];state.index=0;reviewOffset=0;state.serial=Math.max(0,...files.map(f=>f.id));
-rebuild();
-for(const r of state.records){const d=saved.get(r._key);if(!d||d.flag!==(r.flag||''))continue;
+files.forEach((file,i)=>{file.delivery=deliveryInfo(p.files[i]);});
+return {files,saved};
+}
+function applyDecisions(records,saved){
+for(const r of records){const d=saved.get(r._key);if(!d||d.flag!==(r.flag||''))continue;
 if(d.decision==='edit'){
 if(typeof d.user!=='string'||typeof d.assistant!=='string'||!d.user.trim()||!d.assistant.trim())continue;
 const edited=safeEdit(r,d.user,d.assistant);
@@ -2150,6 +2215,56 @@ r.redactions=edited.count+Math.max(savedCount,Number(r.redactions)||0);
 if(d.decision==='keep'&&!keepable(r))continue;
 r.decision=d.decision;r.decisionAt=validDecisionTime(d.decision_at_utc);r.reviewFlag=r.flag||manualReason;r.note=String(d.note??'').slice(0,500);
 }
+}
+function uniqueRows(ids){
+ const rows=new Map();
+ ids.forEach((id,i)=>{
+  if(id.trim())rows.set(id,rows.has(id)?null:i);
+ });
+ return rows;
+}
+function compareDelivery(project,current,records){
+ const {files,saved}=readProject(project);
+ const prior=files[0];
+ if(files.length!==1||prior.demo||prior.error||!prior.records.length)
+  throw new Error('Select a saved project containing one complete delivery.');
+ const before=prior.delivery,after=deliveryInfo(current);
+ const stable=Boolean(before&&after&&before.column===after.column);
+ if(before&&after&&!stable)throw new Error('The ID columns differ. Map the same record ID in both deliveries.');
+ const sameRules=stable&&project.reviewRules===reviewRules&&JSON.stringify(before.headers)===JSON.stringify(after.headers);
+ // A question is useful for comparing older files, but cannot establish identity.
+ const oldIds=stable?before.ids:prior.records.map(r=>r.user);
+ const newIds=stable?after.ids:current.records.map(r=>r.user);
+ const oldRows=uniqueRows(oldIds),newRows=uniqueRows(newIds);
+ const totals={added:0,changed:0,unchanged:0,ambiguous:0,removed:0};
+ for(const [id,i] of oldRows)if(i!==null&&!newRows.has(id))totals.removed++;
+ const transfer=new Map();
+ const kinds=newIds.map((id,i)=>{
+  const j=oldRows.get(id);
+  if(newRows.get(id)!==i||j===null)return 'ambiguous';
+  if(j===undefined)return 'added';
+  const a=prior.records[j],b=current.records[i];
+  if(a.raw!==b.raw||a.user!==b.user||a.assistant!==b.assistant||a.issue!==b.issue||
+     JSON.stringify(a.provenance)!==JSON.stringify(sourceMeta(b.provenance)))return 'changed';
+  const d=saved.get(prior.id+':'+j);
+  const r=records[i];
+  // Masks and duplicate links can depend on the order and context of nearby rows.
+  if(sameRules&&d&&validDecisionTime(d.decision_at_utc)&&!r.decision&&!r.redactions&&
+     r.duplicateOf==null&&!r.requiresRepair&&!r.privacyBlocking&&!r.issue&&!d.redactions){
+   transfer.set(r._key,d);
+  }
+  return 'unchanged';
+ });
+ for(const kind of kinds)totals[kind]++;
+ return {totals,kinds,transfer,stable,sameRules};
+}
+function restoreProject(p){
+const {files,saved}=readProject(p);
+if(state.files.length&&!confirm('Replace the current workspace and its decisions? Save a copy first to keep your current work.'))return;
+evaluationRead++;
+state.files=files;state.records=[];state.index=0;reviewOffset=0;state.serial=Math.max(0,...files.map(f=>f.id));
+rebuild();
+applyDecisions(state.records,saved);
 projectDirty=false;
 evaluation=practiceBatch()?practiceEvaluation():null;evaluationError='';trainView=false;
 if(!practiceBatch()&&p.evaluation!==undefined){
@@ -2163,18 +2278,85 @@ const missing=files.filter(missingMappingSource).length;
 to(missing||!state.records.length?0:1);
 speak('Project restored. '+(missing?number(missing)+(missing===1?' file needs':' files need')+' the original to be imported again. ':'')+counts().pending+' decisions pending.');
 }
-restore.addEventListener('change',async()=>{
-const f=restore.files[0];restore.value='';
+function renderDelivery(){
+ const box=$('rl-delivery');
+ const file=state.files[0];
+ const canCompare=state.files.length===1&&state.records.length&&!file.error&&!file.demo;
+ box.hidden=state.busy||sampleBatch()||(!comparison&&!canCompare&&!(onJourney()&&!file))||state.step===3;
+ if(box.hidden){box.replaceChildren();return;}
+ if(!file){
+  box.innerHTML='<div class="rail">'+btn('Restore a saved version','open-project')+'<span>Open a local project or import a new delivery below to compare it.</span></div>';
+  return;
+ }
+ if(!comparison){
+  const key=file.delivery?.column;
+  const hint=key?'Matching on '+x(key)+'.':'Without a stable ID, comparison is by question only. Decisions stay separate.';
+  box.innerHTML='<strong>Continue from a previous delivery</strong><p>'+hint+' Compare with a saved project on this device.</p>'+
+   '<div class="rail">'+btn('Compare deliveries','compare-project')+btn('Restore a saved version','open-project')+'</div>';
+  return;
+ }
+ const {totals,kinds,reused,stable,sameRules,date}=comparison;
+ const labels={added:'New',changed:'Changed',unchanged:'Unchanged',ambiguous:'Uncertain match',removed:'Removed'};
+ const metrics=Object.entries(totals).map(([key,n])=>'<span><strong>'+number(n)+'</strong>'+labels[key]+'</span>').join('');
+ const left=state.records.filter(r=>!r.decision).length;
+ const note=!stable?'Compared by question only. A stable ID is needed to reuse decisions.':
+  !sameRules?'Columns or review rules differ. Decisions were not reused.':'Matched by '+x(file.delivery.column)+'.';
+ const here=state.step===1?'<p>Current record · '+labels[kinds[state.index]]+'</p>':'';
+ box.innerHTML='<strong>Delivery comparison'+(date?' · '+x(new Date(date).toLocaleString()):'')+'</strong>'+
+  '<div class="metrics">'+metrics+'</div><p>'+note+' '+number(reused)+' prior decisions applied at import. '+number(left)+' without a human decision.</p>'+here+
+  '<div class="rail">'+(left?btn('Review next undecided','delivery-next','primary'):'')+btn('Save local version','save-project')+btn('Restore a saved version','open-project')+'</div>'+
+  '<details><summary>Recordline Pro · €9/month · Preview automatic backups</summary>'+
+  '<p>Planned for individual users: opt-in encrypted backups, 90 days of version history and sync across devices. Local projects remain free.</p>'+
+  '<p>Open a draft to request early access. Only your email app opens. No project data is attached, no payment is taken and backups are not active.</p>'+
+  '<div class="rail"><a class="button" href="mailto:vornicx@gmail.com?subject=Recordline%20Pro%20early%20access&amp;body=I%20am%20interested%20in%20Recordline%20Pro%20at%20EUR%209%20per%20month.">Request early access by email</a>'+
+  btn('Keep saving locally','save-project')+'</div></details>';
+}
+function nextUndecided(start){
+ const n=state.records.length;
+ for(let offset=0;offset<n;offset++){
+  const i=(start+offset)%n;
+  const r=state.records[i];
+  if(r.decision)continue;
+  state.index=i;
+  if(r.flag){
+   reviewOffset=pendingList().indexOf(r);
+   to(2);
+  }else to(1);
+  return;
+ }
+ to(1);
+}
+function continueDelivery(project){
+ const result=compareDelivery(project,state.files[0],state.records);
+ const candidates=state.records.map(r=>({...r}));
+ applyDecisions(candidates,result.transfer);
+ const reused=candidates.filter((r,i)=>r.decision&&!state.records[i].decision).length;
+ if(reused&&!confirm('Confirm that these deliveries belong to the same dataset and use the same stable IDs. Apply '+number(reused)+' earlier decisions, including edits and exclusions, to unchanged records?'))return;
+ if(!mayLeaveReview())return;
+ const {totals,kinds,stable,sameRules}=result;
+ comparison={totals,kinds,stable,sameRules,reused,date:validDecisionTime(project.savedAt)};
+ state.records=candidates;
+ if(reused)projectDirty=true;
+ nextUndecided(0);
+ speak('Comparison complete. '+number(reused)+' decisions reused.');
+}
+async function loadVersion(input,compare){
+const f=input.files[0];input.value='';
 if(!f||state.busy)return;
 const read=++restoreRead;
+const records=state.records;
 try{
  if(f.size>100000000)throw new Error('Project file is above the 100 MB limit.');
  const text=await f.text();
- if(read!==restoreRead)return;
- restoreProject(JSON.parse(text));
+ if(read!==restoreRead||records!==state.records||state.busy)return;
+ const project=JSON.parse(text);
+ if(compare)continueDelivery(project);
+ else restoreProject(project);
 }
 catch(e){if(read!==restoreRead)return;const n=document.createElement('p');n.className='notice flagged';n.role='alert';n.textContent='Could not open project. '+e.message;panel.prepend(n);speak(n.textContent);}
-});
+}
+restore.addEventListener('change',()=>loadVersion(restore,false));
+$('rl-compare').addEventListener('change',e=>loadVersion(e.target,true));
 function safeEdit(r,user,assistant){
 const tag=String(r._key??'manual').replace(/[^a-z0-9]/gi,'_');
 const counters=new Map();
@@ -2513,6 +2695,11 @@ else if(a==='review-excluded'){
 }
 else if(a==='reopen')reopen(button.dataset.row);
 else if(a==='open-project')restore.click();
+else if(a==='compare-project')$('rl-compare').click();
+else if(a==='delivery-next'&&comparison&&mayLeaveReview()){
+ const current=state.step===2?state.records.indexOf(pendingList()[reviewOffset]):state.index;
+ nextUndecided(current+1);
+}
 else if(a==='save-project')backup();
 else if(a==='remove'){state.files=state.files.filter(f=>f.id!==Number(button.dataset.file));rebuild();render();}
 else if(a==='remove-unreadable'&&onJourney()&&!state.busy&&state.step===0){
@@ -2537,7 +2724,7 @@ else if(['edit','cancel','save','keep','exclude'].includes(a))reviewAction(a);
 else if(['train','audit-json','audit-csv','axolotl'].includes(a))exportFile(a);
 });
 $('rl-save').addEventListener('click',()=>{if(!state.busy&&state.files.length)backup();});
-$('rl-reset').addEventListener('click',()=>{if(!confirm('Clear these files and decisions from memory?'))return;restoreRead++;state.files=[];state.records=[];state.index=0;reviewOffset=0;projectDirty=false;evaluation=null;evaluationError='';trainView=false;to(0);speak('Workspace cleared.');});
+$('rl-reset').addEventListener('click',()=>{if(!confirm('Clear these files and decisions from memory?'))return;restoreRead++;comparison=null;state.files=[];state.records=[];state.index=0;reviewOffset=0;projectDirty=false;evaluation=null;evaluationError='';trainView=false;to(0);speak('Workspace cleared.');});
 $('rl-mode').addEventListener('click',()=>{
  if(state.step===2||(state.step===1&&state.manual))readReviewDraft();
  state.view=guided()?'technical':'guided';render();speak(guided()?'Guided view enabled.':'Technical view enabled.');
