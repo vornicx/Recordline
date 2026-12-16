@@ -57,7 +57,7 @@ body #workbench .primary:not(:disabled):hover{background:#0b3fa8}
 #workbench[data-journey="true"] .intro{padding:14px 0 10px}
 #workbench[data-journey="true"] .intro h1{font-size:clamp(1.35rem,3vw,2.1rem)}
 #workbench[data-journey="true"] .panel{max-width:870px;margin-inline:auto}
-#workbench .rl-journey-steps:not([hidden]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);max-width:870px;margin:auto;background:#fff}
+#workbench .rl-journey-steps:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);max-width:870px;margin:auto;background:#fff}
 #workbench .rl-journey-steps .button{border:0;border-bottom:3px solid transparent;min-height:44px;text-align:left;background:transparent;padding:8px 9px;margin:0;font-size:.86rem}
 #workbench .rl-journey-steps .button span{display:block;color:#0b3fa8;font-size:.72rem}
 #workbench .rl-journey-steps [aria-current="step"]{border-bottom-color:#0b3fa8;background:#eef3fc}
@@ -165,6 +165,10 @@ TK-018,"Still waiting. Email sam@example.test.","Your spare charger ships tomorr
 <button type="button" data-step="3"><span class="num mono">04</span> <span data-label="3">Export</span></button>
 </nav>
 <style>
+#workbench .rl-upload{border:2px dashed #aabfdf;border-radius:16px;padding:clamp(18px,4vw,46px) 12px;text-align:center;background:#f6f9ff;margin:24px 0}
+#workbench .rl-upload .rail{justify-content:center;flex-wrap:wrap}
+#workbench .rl-upload p{margin:12px 0 0}
+#workbench #rl-delivery{max-width:870px;margin-inline:auto}
 #rl-delivery{padding:16px 20px;border:1px solid #b7cbea;border-radius:12px;background:#f5f9ff;margin:14px 0;overflow-wrap:anywhere}
 #rl-delivery p{margin:6px 0 12px;line-height:1.5}
 #rl-delivery summary{cursor:pointer;color:#0b3fa8;font-weight:600}
@@ -1164,6 +1168,7 @@ T-008,Address,"Is my updated delivery email verified?","Open the confirmation li
 </script>
 <script>
 
+/* RL_TRAINING_KIT */
 /* Offline flat-field mapping: CSV, TSV and simple JSONL. No DOM, storage or network dependencies. */
 (function(root){
   'use strict';
@@ -1330,7 +1335,7 @@ const restore=$('rl-restore');
 let comparison=null;
 let projectDirty=false, unloadGuardActive=false;
 const names=['Import','Organize','Review','Export'];
-const onJourney=()=>location.protocol!=='file:' && ['#guided','#guided-example','#guided-files'].includes(location.hash) && guided();
+const onJourney=()=>guided()&&['#app','#example','#guided','#guided-example','#guided-files'].includes(location.hash||'#app');
 let evaluation=null, evaluationError='', evaluationRead=0, trainView=false, lessonMode='sample';
 let reportResult=null, reportError='', reportRead=0;
 function resetReport(){reportRead++;reportResult=null;reportError='';}
@@ -1399,11 +1404,13 @@ function reviewEvaluationRows(parsed,written=false){
   return rows;
 }
 function journeyStart(){
- if(location.hash==='#guided-files'){
-  return '<p class="mono overline">01 / START</p><h2>Add your records.</h2><p class="muted support">Import files or paste rough notes. Check what Recordline turns into questions and answers.</p><div class="drop rl-own-drop" id="rl-drop"><h3>Drop files here</h3><div class="rail">'+btn('Choose files','choose','primary')+btn('Paste text','collect-raw')+'</div><p class="mono muted">CSV · TSV · JSON · JSONL · TXT · MD · EML · MBOX</p><p class="mono muted">10 MB per file · processed on this device</p></div><p class="muted support">Use fictional records for this pilot. Your files stay on this device.</p><div class="rail rl-journey-options">'+btn('Open saved project','open-project','subtle')+'<a class="button subtle" href="#guided">Other ways to start</a><a class="button subtle" href="/training/resume/">Resume a training run</a></div>';
- }
-
- return '<p class="mono overline">01 / START</p><h2>Start with examples.</h2><p class="muted support">Choose a starting point. Your files stay on this device.</p><div class="rl-journey-starts"><article><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M3 19V5h7l2 3h9v11zM12 17v-6m-3 3 3-3 3 3"/></svg><h3>I have data</h3><p>Bring a file or paste a rough FAQ, email or notes. No reformatting needed.</p><div class="rail">'+btn('Choose files','choose','primary')+btn('Paste text','collect-raw')+'</div></article><article><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg><h3>I need data</h3><p>Find a public source, or write your own examples and review them here.</p><div class="rail"><a class="button" href="/tools/find-data/" target="_blank" rel="noopener">Find datasets</a>'+btn('Write examples','collect')+'</div></article></div><div class="rl-first-run"><div><strong>Try the sample first</strong><span>Start with fictional tickets. No files needed.</span></div>'+btn('Load sample','demo')+'</div><div class="rail rl-journey-options">'+btn('Open saved project','open-project','subtle')+'<a class="button subtle" href="/training/resume/">Resume a training run</a></div>';
+ return '<h2>Choose a file to prepare</h2><p class="support muted">Review the question and answer pairs, then download JSONL or a training kit.</p>'
+ +'<div id="rl-drop" class="rl-upload"><div class="rail">'+btn('Choose files','choose','primary')+btn('Try a sample','demo')+'</div>'
+ +'<p>Or drop files here · up to 10 MB per file</p><p class="muted">CSV · TSV · JSON · JSONL · TXT · MD · EML · MBOX</p></div>'
+ +'<p class="support muted">Processed on this device. Use fictional records for practice.</p>'
+ +'<details class="rl-fold"><summary>Other ways to start</summary><div class="rail">'
+ +btn('Open saved project','open-project')+btn('Paste text','collect-raw')+btn('Write examples','collect')
+ +(location.protocol==='file:'&&location.pathname.indexOf('/prepare.html')===-1?'':'<a class="button" href="/tools/find-data/" target="_blank" rel="noopener">Find public datasets online</a>')+'</div></details>';
 }
 function notebookInputs(){
  const rows=trainable();
@@ -1418,12 +1425,13 @@ function notebookInputs(){
  return {train,test,problem,ready:Boolean(prepReady()&&test&&!problem)};
 }
 const colabModels=Object.freeze({"smol":{"name":"SmolLM2 135M Instruct","id":"HuggingFaceTB/SmolLM2-135M-Instruct","revision":"12fd25f77366fa6b3b4b768ec3050bf629380bac","hashes":{"config.json":"8eb740e8bbe4cff95ea7b4588d17a2432deb16e8075bc5828ff7ba9be94d982a","generation_config.json":"87b916edaaab66b3899b9d0dd0752727dff6666686da0504d89ae0a6e055a013","model.safetensors":"5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c","special_tokens_map.json":"2b7379f3ae813529281a5c602bc5a11c1d4e0a99107aaa597fe936c1e813ca52","tokenizer.json":"9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c","tokenizer_config.json":"4ec77d44f62efeb38d7e044a1db318f6a939438425312dfa333b8382dbad98df"},"license":"Apache-2.0"},"qwen":{"name":"Qwen2.5 0.5B Instruct","id":"Qwen/Qwen2.5-0.5B-Instruct","revision":"7ae557604adf67be50417f59c2c2f167def9a775","hashes":{"config.json":"18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45","generation_config.json":"e558847a8b4402616f1273797b015104dc266fe4b520056fca88823ba8f8ebe6","model.safetensors":"fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe","tokenizer.json":"c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539","tokenizer_config.json":"5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583"},"license":"Apache-2.0"}});
-function colabInputs(){
+function splitInputs(){
  const rows=trainable(), keys=rows.map(r=>normalizeQuestion(r.user));
  const fail=problem=>({problem});
  if(!prepReady())return fail('Finish reviewing your records first.');
- if(keys.some(k=>!k)||new Set(keys).size!==keys.length)return fail('Choose different questions before making a notebook. Repeated questions can leak into the test set.');
- if(rows.some(r=>[r.user,r.assistant].some(t=>t.includes('<|'))))return fail('Remove reserved model tokens before making a notebook.');
+ if(rows.length<2)return fail('Add at least one more training example in Import to build a kit.');
+ if(keys.some(k=>!k)||new Set(keys).size!==keys.length)return fail('Review repeated or empty questions before splitting your dataset.');
+ if(rows.some(r=>[r.user,r.assistant].some(t=>t.includes('<|'))))return fail('Remove reserved model tokens before training.');
  if(evaluationError)return fail(evaluationError);
  let train=rows, test, source='separate test set';
  if(evaluation){
@@ -1431,7 +1439,7 @@ function colabInputs(){
   if(conflict)return fail(conflict);
   test=evaluation.rows;
  }else{
-  if(rows.length<4)return fail('Add at least 4 distinct examples, or add a separate test set in the guided flow.');
+  if(rows.length<4)return fail('With fewer than four examples, add two separate test questions below to build a kit.');
   const size=Math.min(24,Math.max(2,Math.round(rows.length*0.2)));
   const rank=Array.from(keys,(key,i)=>{
    let hash=2166136261;
@@ -1443,6 +1451,12 @@ function colabInputs(){
   train=rows.filter((_,i)=>!keepOut.has(i));
   source='automatic practice split';
  }
+ return {train,test,source};
+}
+function colabInputs(){
+ const {train,test,source,problem}=splitInputs();
+ const fail=problem=>({problem});
+ if(problem)return fail(problem);
  if(train.length<2||train.length>256||test.length<2||test.length>24)return fail('This notebook supports 2–256 training examples and 2–24 test examples. You can still download the full JSONL.');
  const trainText=train.map(compact).join('\n')+'\n';
  const testText=test.map(r=>JSON.stringify(r)).join('\n')+'\n';
@@ -1533,23 +1547,61 @@ function downloadColabNotebook(){
 
 
 
+function kitInput(){
+ const {train,test,source,problem}=splitInputs();
+ if(problem)return {problem};
+ const api=globalThis.RecordlineTrainingKit;
+ if(!api||!$('rl-notebook'))return {problem:'This edition supports JSONL only. Use the full offline edition to create a ZIP.'};
+ const batch={train:train.map(two),ev:test};
+ return {batch,source,problem:api.kitProblem(batch.train,batch.ev)};
+}
+async function downloadTrainingKit(button){
+ const status=$('rl-kit-status');
+ if(!status||button.disabled||!prepReady())return;
+ const {batch,source,problem}=kitInput();
+ if(problem){status.textContent=problem;return;}
+ button.disabled=true;
+ status.textContent='Checking and packing your files locally…';
+ try{
+  if(!globalThis.crypto?.subtle)throw Error('Open Recordline over HTTPS or in a compatible offline browser.');
+  const {kitFiles,zipStore,digest}=globalThis.RecordlineTrainingKit;
+  const split=source+'; normalized questions checked for overlap. Verify related conversations separately.';
+  const sources=state.files.map(file=>({kind:file.demo?'synthetic':'own'}));
+  const {kitId,files}=await kitFiles(batch,sources,$('rl-notebook').textContent,digest,split);
+  const zip=zipStore(files);
+  const hash=await digest(await zip.arrayBuffer());
+  if(!button.isConnected)return;
+  saveFile('recordline-training-'+kitId.slice(0,12)+'.zip',zip,'application/zip');
+  status.textContent='Download started. Unzip the kit, then follow the README to validate it and train locally.';
+  $('rl-kit-hash').textContent='ZIP SHA-256 · '+hash;
+ }catch(error){status.textContent=error.message;}
+ finally{button.disabled=false;}
+}
 function journeyExport(){
  if(!prepReady())return exportView();
  if(trainView)return lessonView();
- const good=trainable();
- const bundle=notebookInputs();
- const practice='<div class="rl-first-run"><div><strong>Try the built-in training sample</strong><span>Uses different fictional data already in the notebook.</span></div>'+btn('Start training practice','journey-demo')+'</div>';
- return '<p class="mono overline">03 / PREPARE</p><h2>Get your files ready.</h2><p class="muted support">'+number(good.length)+(good.length===1?' example':' examples')+' ready to download. No test set needed for this file.</p>'
- +exportReviewStatus(exportReviewSummary(good))
- +'<div class="rail">'+btn('Download train.jsonl','train','primary')+'</div>'+colabHandoff()
- +projectSourcesNext(exportReviewSummary(good))
- +'<details class="rl-fold"><summary>Other downloads and decision log</summary>'+(evaluation&&!bundle.problem?btn('Download evaluation.jsonl','journey-download-eval'):'')+btn('Download decision log','audit-csv')+btn('Audit JSON','audit-json')+'<p class="muted">Use fictional data for this pilot. Masking can miss identifying details.</p></details>'
- +'<section class="rl-export-plan" aria-label="Optional model training"><div class="rl-plan-row"><span class="mono rl-plan-index" aria-hidden="true">01</span><div><h3>Train a model (optional)</h3><p>Use a separate test set to compare it with the original model.</p></div></div>'
- +(practiceBatch()?'<p class="rl-first-run"><strong>Practice batch</strong> <span>The notebook uses the exportable examples and separate sample questions.</span></p>':'')
- +'<div class="rl-plan-row"><span class="mono rl-plan-index" aria-hidden="true">02</span><div><h3>Add questions to test the model</h3><p>'+(evaluation?x(evaluation.name)+' · '+number(evaluation.rows.length)+' examples':'Write two new questions, or add a separate evaluation file.')+'</p></div><div class="rail">'+btn(evaluation?.written?'Edit test examples':'Write test examples','journey-write-eval','',good.length<2||good.length>48)+btn(evaluation?'Replace evaluation file':'Choose evaluation file','journey-eval','',good.length<2||good.length>48)+'</div></div>'
- +(bundle.problem?'<p class="notice flagged" role="alert">'+x(bundle.problem)+'</p>':'')
- +'<div class="rl-plan-row"><span class="mono rl-plan-index" aria-hidden="true">03</span><div><h3>Train and compare</h3><p>'+(bundle.ready?'Both sets are ready. Download one notebook with everything inside.':'Add a separate test set to unlock this step.')+'</p></div>'+btn('Continue with these files','journey-custom','',!bundle.ready)+'</div></section>'
- +(!practiceBatch()?practice:'');
+ const good=trainable(),{batch,problem}=kitInput();
+ const summary=problem?'<p class="notice" role="status">'+x(problem)+'</p>':
+  '<p>'+number(batch.train.length)+' training examples · '+number(batch.ev.length)+' '+(evaluation?'from a separate test set':'automatically held out for evaluation')+'. Check that related conversations stay together.</p>';
+ const options=location.protocol==='file:'?'training-options.html':'/tools/sources/training-options.html';
+ const notebook=notebookInputs();
+ return '<h2>Download your training data</h2>'+exportReviewStatus(exportReviewSummary(good))
+  +'<p class="muted">Check for sensitive details before sharing. The kit includes both datasets, code and instructions.</p>'
+  +summary+'<div class="rail">'+(problem?'':btn('Download training kit (ZIP)','download-kit','primary'))
+  +btn('Download all '+number(good.length)+' examples (JSONL)','train',problem?'primary':'')+'</div>'
+  +'<p role="status" id="rl-kit-status"></p>'
+  +'<details class="rl-fold" '+(problem&&good.length>=2?'open':'')+'><summary>Use a separate evaluation set</summary>'
+  +'<p>Use questions missing from training. Write two here or choose a JSONL file with 2–24 examples.</p><div class="rail">'
+  +btn(evaluation?.written?'Edit test questions':'Write test questions','journey-write-eval')
+  +btn('Choose evaluation file','journey-eval')+(evaluation?btn('Download evaluation JSONL','journey-download-eval'):'')+'</div></details>'
+  +'<details class="rl-fold"><summary>Decision log and project files</summary><div class="rail">'
+  +btn('Decision log (CSV)','audit-csv')+btn('Audit JSON','audit-json')+btn('Save local project','save-project')+'</div>'
+  +'<p id="rl-kit-hash" class="mono" style="overflow-wrap:anywhere"></p>'+projectSourcesNext(exportReviewSummary(good))+'</details>'
+  +'<details class="rl-fold"><summary>Where and how to train</summary>'
+  +'<p>For local training, unpack the ZIP and run <code>python run.py validate</code> in its folder. Follow the included README. Opening a packed notebook in Colab sends its data to Google.</p>'
+  +(location.protocol==='file:'&&!location.pathname.endsWith('/prepare.html')?'':'<a href="'+options+'" target="_blank" rel="noopener">Compare training options</a>')
+  +($('rl-notebook')?colabHandoff()+'<div class="rail">'+(notebook.ready?btn('Use separate test set in notebook','journey-custom'):'')+btn('Practice with fictional data','journey-demo')+'</div>':'')+'</details>'
+  +(sampleBatch()?newProjectFromSample():'');
 }
 function downloadPackedNotebook(){
  const bundle=notebookInputs();
@@ -1601,16 +1653,16 @@ $('rl-eval-form').addEventListener('submit',e=>{
  $('rl-eval-dialog').close();
  speak('Separate test examples saved in this tab.');
  render(true);
- const next=panel.querySelector('[data-action="journey-custom"]:not(:disabled)')||panel.querySelector('[data-action="journey-write-eval"]');
+ const next=panel.querySelector('[data-action="download-kit"]:not(:disabled)')||panel.querySelector('[data-action="journey-write-eval"]');
  next?.focus();
 });
 function lessonView(){
  const sample=lessonMode==='sample';
- return '<p class="mono overline">04 / TRAIN &amp; TEST</p><h2>Train and try your model.</h2><p class="muted support">'+(sample?'The practice data is already in the notebook.':'Your training and test examples are packed into one notebook. Nothing is sent from Recordline.')+'</p><ol class="rl-journey-lesson"><li><div><h3>Open the training notebook</h3><p>Download it, open Colab, then select File → Upload notebook.</p>'+(sample?'':'<p><strong>This file contains your prepared examples.</strong> Use fictional data only in Colab. Uploading the notebook sends those examples to Google. For local-only training, open it in Jupyter instead.</p>')+'</div><div class="rail">'+(sample?'<a class="button primary" href="/training/recordline-first-training.ipynb">Download notebook</a>':btn('Download notebook','journey-pack','primary'))+'<a class="button" href="https://colab.research.google.com/" target="_blank" rel="noopener noreferrer">Open Colab ↗</a></div><details class="rl-fold"><summary>Run on this computer instead</summary><p>Open the downloaded notebook in a local Jupyter session. Run the six cells in order. Only the base model and dependencies need downloading. Your examples stay on this computer.</p></details></li><li><div><h3>Run the six numbered steps</h3><p>'+(sample?'Leave USE_SAMPLE on. There is nothing to upload.':'The two datasets are included. Step 2 checks them; no second upload is needed.')+' Wait for the base and adapted scores.</p></div></li><li><div><h3>Download and try the model</h3><p>Run step 5 for a reply. Step 6 saves the checkpoint and a CPU script. If the adapted model scores no better, keep the base.</p></div></li></ol>'+resultPanel()+'<details class="rl-fold"><summary>Run locally or choose another provider</summary><p>Use a local Jupyter session to avoid uploading data. The notebook needs PyTorch and Transformers. <a href="/tools/model-planner/" target="_blank" rel="noopener">See device and provider options ↗</a></p></details>'+btn('Back to files','journey-back');
+ return '<p class="mono overline">04 / TRAIN &amp; TEST</p><h2>Train and try your model.</h2><p class="muted support">'+(sample?'The practice data is already in the notebook.':'Your training and test examples are packed into one notebook. Nothing is sent from Recordline.')+'</p><ol class="rl-journey-lesson"><li><div><h3>Open the training notebook</h3><p>Download it, open Colab, then select File → Upload notebook.</p>'+(sample?'':'<p><strong>This file contains your prepared examples.</strong> Use fictional data only in Colab. Uploading the notebook sends those examples to Google. For local-only training, open it in Jupyter instead.</p>')+'</div><div class="rail">'+(sample?btn('Download notebook','sample-notebook','primary'):btn('Download notebook','journey-pack','primary'))+'<a class="button" href="https://colab.research.google.com/" target="_blank" rel="noopener noreferrer">Open Colab ↗</a></div><details class="rl-fold"><summary>Run on this computer instead</summary><p>Open the downloaded notebook in a local Jupyter session. Run the six cells in order. Only the base model and dependencies need downloading. Your examples stay on this computer.</p></details></li><li><div><h3>Run the six numbered steps</h3><p>'+(sample?'Leave USE_SAMPLE on. There is nothing to upload.':'The two datasets are included. Step 2 checks them; no second upload is needed.')+' Wait for the base and adapted scores.</p></div></li><li><div><h3>Download and try the model</h3><p>Run step 5 for a reply. Step 6 saves the checkpoint and a CPU script. If the adapted model scores no better, keep the base.</p></div></li></ol>'+resultPanel()+'<details class="rl-fold"><summary>Run locally or choose another provider</summary><p>Use a local Jupyter session to avoid uploading data. The notebook needs PyTorch and Transformers. <a href="/tools/model-planner/" target="_blank" rel="noopener">See device and provider options ↗</a></p></details>'+btn('Back to files','journey-back');
 }
 function journeyNav(){
- const steps=[['Start','to-0',false],['Review','to-2',!state.records.length],['Prepare files','journey-back',!state.records.length],['Train &amp; test','journey-lesson',!trainView]];
- const at=trainView&&state.step===3?3:state.step===3?2:state.step===0?0:1;
+ const steps=[['Import','to-0',false],['Review',counts().pending?'to-2':'to-1',!state.records.length],['Download',trainView?'journey-back':'to-3',!prepReady()]];
+ const at=state.step===3?2:state.step===0?0:1;
  return steps.map(([label,action,off],i)=>btn('<span class="mono">0'+(i+1)+'</span>'+label,action,'',off,(at===i?'aria-current="step"':''))).join('');
 }
 
@@ -1637,7 +1689,8 @@ function pagerHtml(i,count,kind){return '<div class="pager">'+btn('← Previous'
 const guided=()=>state.view==='guided';
 function starts(hasNext=false){
  if(!guided())return '';
- return '<div class="r-start" aria-label="Ways to start">'+[
+ if(onJourney())return '<div class="rail">'+btn('Add files','choose','subtle',state.busy)+btn('Paste text','collect-raw','subtle',state.busy)+'</div>';
+ return '<div class="r-start"  aria-label="Ways to start">'+[
  ['Choose files','choose',hasNext?'':'primary'],['Paste raw text','collect-raw',''],['Add examples','collect',''],['Try an example','demo','']
  ].filter(([,action])=>action!=='demo'||!onJourney()||!state.files.length).map(([label,action,style])=>btn(label,action,style,state.busy)).join('')+'</div>';
 }
@@ -1684,19 +1737,19 @@ const firstMapping=mappingQueue[0], pending=counts();
 const showNext=Boolean(guided()&&!firstMapping&&!state.busy&&!pending.invalidFiles&&state.records.length);
 const allExcluded=showNext&&pending.excluded===state.records.length;
 const found=number(state.records.length)+(state.records.length===1?' example found':' examples found');
-const nextReview=showNext?'<section class="rl-import-next" aria-label="Next step for imported files"><div><p class="mono overline">NEXT STEP</p><h3>'+(allExcluded?'No examples to download yet':pending.pending?'Review '+number(pending.pending)+' flagged '+(pending.pending===1?'example':'examples'):'Your examples are ready to check')+'</h3><p class="muted">'+(allExcluded?'Reopen an excluded example or add more data.':found)+'</p></div><div class="rail">'+(allExcluded?btn('Review excluded examples','review-excluded','primary'):btn('Check results','to-1')+btn(pending.pending?'Review flagged':onJourney()?'Prepare files':'Go to download',pending.pending?'to-2':'to-3','primary'))+'</div></section>':'';
+const nextReview=showNext?'<section class="rl-import-next" aria-label="Next step for imported files"><div><p class="mono overline">NEXT STEP</p><h3>'+(allExcluded?'No examples to download yet':pending.pending?'Review '+number(pending.pending)+' flagged '+(pending.pending===1?'example':'examples'):'Your examples are ready to check')+'</h3><p class="muted">'+(allExcluded?'Reopen an excluded example or add more data.':found)+'</p></div><div class="rail">'+(allExcluded?btn('Review excluded examples','review-excluded','primary'):btn(pending.pending?'Review flagged examples':'Review examples',pending.pending?'to-2':'to-1','primary'))+'</div></section>':'';
 const seenNames=new Set(), sharedNames=new Set();
 for(const f of state.files){if(seenNames.has(f.name))sharedNames.add(f.name);else seenNames.add(f.name);}
 const nextMapping=firstMapping?'<section class="rl-import-next" aria-label="Next step for imported files"><div><p class="mono overline">NEXT STEP</p><h3>Match questions and answers</h3><p class="muted"><strong>'+x(fileDisplayName(firstMapping,sharedNames))+'</strong>'+(mappingQueue.length>1?' · '+number(mappingQueue.length)+' files to match':'')+'</p></div>'+btn('Choose columns','mapping','primary',state.busy,'data-file="'+firstMapping.id+'"')+'</section>':'';
 const rows=state.files.map(f=>'<tr><td><strong class="mono">'+x(fileDisplayName(f,sharedNames))+'</strong>'+btn('Remove','remove','subtle',state.busy,'data-file="'+f.id+'" aria-label="Remove '+x(fileDisplayName(f,sharedNames))+'"')+(f.mapping?btn('Map columns','mapping','subtle',state.busy,'data-file="'+f.id+'" aria-label="Map columns for '+x(fileDisplayName(f,sharedNames))+'"'):'')+(missingMappingSource(f)?'<div class="flag"><strong>Original needed</strong><br>Remove this entry, then import the original file and map its columns.</div>':f.error?'<div class="flag">'+x(f.error)+'</div>':'')+'</td><td class="mono">'+x(f.format)+'</td><td class="mono">'+x(f.encoding)+'</td><td class="mono">'+number(f.records.length)+'</td></tr>').join('');
 return (guided()?header('01 / Add data','Import files',''):header('01 / Input','Import files','Choose source files. Recordline detects the format and encoding on this device.'))+nextMapping+recovery+nextReview+starts(Boolean(firstMapping)||showNext||Boolean(recovery))
- +'<div class="drop" id="rl-drop"><h3>'+ (guided()?'Or drop files here':'Drop your files here') +'</h3>'+(!guided()?btn(state.busy?'Reading files…':'Choose files','choose','primary',state.busy):'')+'<p class="mono muted">CSV · TSV · JSON · JSONL · TXT · MD · EML · MBOX</p><p class="mono muted">10 MB per file · processed on this device</p></div>'
+  +(!onJourney()?'<div class="drop" id="rl-drop"><h3>'+ (guided()?'Or drop files here':'Drop your files here') +'</h3>'+(!guided()?btn(state.busy?'Reading files…':'Choose files','choose','primary',state.busy):'')+'<p class="mono muted">CSV · TSV · JSON · JSONL · TXT · MD · EML · MBOX</p><p class="mono muted">10 MB per file · processed on this device</p></div>'
  +'<div class="rail rl-project-entry">'+btn('Open project','open-project','',state.busy)+'<span class="muted">Resume from a saved project file.</span></div>'
- +'<aside class="rl-data-note" id="rl-import-privacy" aria-label="File privacy"><strong>Processed in your browser</strong><span>Nothing is uploaded. For this pilot, use sample or other fictional records.</span></aside>'
+ +'<aside class="rl-data-note" id="rl-import-privacy" aria-label="File privacy"><strong>Processed in your browser</strong><span>Nothing is uploaded. For this pilot, use sample or other fictional records.</span></aside>':'')
  +(!guided()?'<div class="r-collect-callout"><div><strong>No file yet?</strong><p class="muted">Find a source, write examples or paste question-and-answer pairs.</p></div>'+btn('Paste raw text','collect-raw')+btn('Build a dataset','collect')+'</div>':'')
  +'<div class="meta"><span class="mono">DETECTED FILES / '+number(state.files.length)+'</span>'+(!guided()?(state.files.length?'<a class="button subtle" href="#example" target="_blank" rel="noopener">Open example in a new tab ↗</a>':btn('Load example','demo','subtle',state.busy)):'')+'</div>'
  +'<table class="files-table"><thead><tr><th>File</th><th>Format</th><th>Encoding</th><th>Rows</th></tr></thead><tbody>'+(rows||'<tr><td colspan="4" style="text-align:left" class="muted">No files imported yet.</td></tr>')+'</tbody></table>'
- +'<div class="rail end"><span class="mono muted">'+number(state.records.length)+' records found</span>'+(!showNext?btn(guided()?'Continue to check results':'Organize records →','to-1','primary',!state.records.length||state.busy):'')+'</div>'
+ +'<div class="rail end"><span class="mono muted">'+number(state.records.length)+' records found</span>'+(!showNext&&!onJourney()?btn(guided()?'Continue to check results':'Organize records →','to-1','primary',!state.records.length||state.busy):'')+'</div>'
  +'<details class="rl-fold"><summary>Import guide</summary><p class="muted support">For CSV/TSV, use a header and one row per pair, or use ticket_id, author_role, body and public for a conversation by turns. Only explicitly public turns are considered. If automatic detection picks the wrong fields, use Map columns. For TXT, use User: and Assistant: labels, or review pairs suggested from short plain-text notes. Markdown supports question headings and notes for review. EML and MBOX may need manual review to pair messages.</p></details>';
 }
 function diff(r){
@@ -1721,7 +1774,7 @@ if(!r)return header('02 / Normalize','Organize records','Import records before o
 return (guided()?header('02 / Check results','Check the prepared examples','Read one example at a time and compare it with the original. Check that the question and answer still mean what you intended.'):header('02 / Normalize','Organize records','Inspect what was extracted and redacted. Step through each record to compare it against the original.'))
  +'<div class="rail">'+btn('Browse records','browse-records')+btn(r.category?'Category: '+x(r.category):'Add category','record-category')+'</div>'
  +'<div class="meta"><span class="mono">'+x(r.source)+(r.provenance?.ref?' · '+x(r.provenance.ref):'')+' · RECORD '+(state.index+1)+'/'+number(state.records.length)+'</span>'+(r.flag&&!r.decision?'<span class="mono flag">NEEDS REVIEW</span>':'<span class="mono muted">'+(r.decision==='exclude'?'EXCLUDED':r.decision?x(r.decision.toUpperCase()):(guided()?'NO ALERT':'NO FLAG'))+'</span>')+'</div>'
- +(r.flag?'':'<p class="support muted">No automatic alert is not approval. Check that the answer is current and safe to use.</p>')+diff(r)+manualReview(r)+pagerHtml(state.index,state.records.length,'row')+'<div class="rail end"><span class="mono muted">'+number(counts().pending)+' decisions pending</span>'+btn(guided()?'Review items that need you':'Review flags →','to-2','primary')+'</div>';
+ +(r.flag?'':'<p class="support muted">No automatic alert is not approval. Check that the answer is current and safe to use.</p>')+diff(r)+manualReview(r)+pagerHtml(state.index,state.records.length,'row')+'<div class="rail end"><span class="mono muted">'+number(counts().pending)+' decisions pending</span>'+(onJourney()&&!counts().pending?btn('Continue to download','to-3','primary'):btn(guided()?'Review flagged examples':'Review flags →','to-2','primary'))+'</div>';
 }
 const pendingList=()=>state.records.filter(r=>r.flag&&!r.decision);
 let reviewOffset=0;
@@ -1738,7 +1791,7 @@ const remaining=n=>number(n)+(n===1?' decision remaining':' decisions remaining'
 function reviewView(){
 const list=pendingList();
  if(!list.length)return header('03 / Decisions','No pending alerts','No flagged records are waiting for a decision. This does not mean every example was reviewed by a person.')
- +'<div class="notice" role="status">No decisions pending.</div><div class="rail end">'+btn('Check any example','to-1')+btn(onJourney()?'Prepare files →':'Open export →','to-3','primary')+'</div>'+ledger();
+ +'<div class="notice" role="status">No decisions pending.</div><div class="rail end">'+btn('Check any example','to-1')+btn(onJourney()?'Continue to download →':'Open export →','to-3','primary')+'</div>'+ledger();
 reviewOffset=Math.max(0,Math.min(reviewOffset,list.length-1));
 const r=list[reviewOffset];
 return (guided()?header('03 / Make choices','Review flagged examples',''):header('03 / Decisions','Review flagged records','Review one record at a time. Nothing flagged is exported until you make a decision.'))
@@ -2313,17 +2366,13 @@ function renderDelivery(){
  const box=$('rl-delivery');
  const file=state.files[0];
  const canCompare=state.files.length===1&&state.records.length&&!file.error&&!file.demo;
- box.hidden=state.busy||sampleBatch()||(!comparison&&!canCompare&&!(onJourney()&&!file))||state.step===3;
+ box.hidden=state.busy||sampleBatch()||(!comparison&&!canCompare)||state.step===3;
  if(box.hidden){box.replaceChildren();return;}
- if(!file){
-  box.innerHTML='<div class="rail">'+btn('Restore a saved version','open-project')+'<span>Open a local project or import a new delivery below to compare it.</span></div>';
-  return;
- }
  if(!comparison){
   const key=file.delivery?.column;
   const hint=key?'Matching on '+x(key)+'.':'Without a stable ID, comparison is by question only. Decisions stay separate.';
-  box.innerHTML='<strong>Continue from a previous delivery</strong><p>'+hint+' Compare with a saved project on this device.</p>'+
-   '<div class="rail">'+btn('Compare deliveries','compare-project')+btn('Restore a saved version','open-project')+'</div>';
+  box.innerHTML='<details style="margin:0;padding:0;border:0"><summary>Compare with a previous delivery</summary><p>'+hint+' Compare with a saved project on this device.</p>'+
+   '<div class="rail">'+btn('Compare deliveries','compare-project')+btn('Restore a saved version','open-project')+'</div></details>';
   return;
  }
  const {totals,kinds,reused,stable,sameRules,date}=comparison;
@@ -2434,7 +2483,7 @@ return;
 if(action==='train'){
 const eligible=trainable();if(!eligible.length)return;
 const output=eligible.map(compact).join('\n')+'\n';
-saveFile('train.jsonl',output,'application/x-ndjson');
+saveFile(onJourney()?'all-examples.jsonl':'train.jsonl',output,'application/x-ndjson');
 const next=$('rl-handoff-continue');
 if(next){
  $('rl-training-export-status').textContent='Download started. Continue to training when you’re ready.';
@@ -2702,9 +2751,11 @@ if(!a)return;
 if(a==='choose'&&!sampleBatch())picker.click();
 else if(a==='new-project-from-sample'&&sampleBatch())$('rl-reset').click();
 else if(a==='demo'){if(onJourney()){if(!state.files.length)loadGuidedSample();else speak('Your current project is unchanged. Open the sample in a new tab to practice separately.');}else loadDemo();}
+else if(a==='download-kit')downloadTrainingKit(button);
 else if(a==='journey-eval')$('rl-eval-file').click();
 else if(a==='journey-write-eval')openEvaluationEditor();
 else if(a==='journey-download-eval')exportWrittenEvaluation();
+else if(a==='sample-notebook')saveFile('Recordline-First-Training.ipynb',$('rl-notebook').textContent,'application/x-ipynb+json');
 else if(a==='journey-pack')downloadPackedNotebook();
 else if(a==='colab-pack')downloadColabNotebook();
 else if(a==='journey-report'&&onJourney()&&trainView)reportFile.click();
@@ -2765,7 +2816,7 @@ $('rl-eval-file').addEventListener('change',async()=>{
  const read=++evaluationRead,recordsAtSelection=state.records;
  const current=()=>read===evaluationRead&&state.records===recordsAtSelection&&onJourney()&&prepReady();
  try{
-  if(file.name!=='evaluation.jsonl')throw Error('Name the separately exported file evaluation.jsonl.');
+  if(!/\.jsonl$/i.test(file.name))throw Error('Choose an evaluation file in JSONL format.');
   if(!file.size||file.size>1000000)throw Error('Choose a non-empty evaluation JSONL file of at most 1 MB.');
   const raw=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
   if(!current())return;
@@ -2774,7 +2825,7 @@ $('rl-eval-file').addEventListener('change',async()=>{
   evaluation={name:file.name,rows};evaluationError='';projectDirty=true;speak(number(rows.length)+' evaluation examples accepted.');
  }catch(e){if(!current())return;evaluationError=e instanceof SyntaxError?'The evaluation file is not valid JSONL.':e.message;if(evaluation)projectDirty=true;evaluation=null;}
  render(true);
- if(!evaluationError)panel.querySelector('[data-action="journey-custom"]:not(:disabled)')?.focus();
+ if(!evaluationError)panel.querySelector('[data-action="download-kit"]:not(:disabled)')?.focus();
 });
 picker.addEventListener('change',()=>{const files=Array.from(picker.files);picker.value='';ingest(files);});
 app.addEventListener('dragover',e=>{const drop=e.target.closest('#rl-drop');if(!drop)return;e.preventDefault();drop.dataset.over='true';});
@@ -2782,9 +2833,9 @@ app.addEventListener('dragleave',e=>{const drop=e.target.closest('#rl-drop');if(
 app.addEventListener('drop',e=>{const drop=e.target.closest('#rl-drop');if(!drop)return;e.preventDefault();delete drop.dataset.over;ingest(Array.from(e.dataTransfer?.files??[]));});
 panel.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='rl-jump'){e.preventDefault();panel.querySelector('[data-action=jump]')?.click();}});
 function route(){
-const hash=location.hash;
-const practiceLink=hash==='#guided-example'&&location.protocol!=='file:';
-const ownFilesLink=hash==='#guided-files'&&location.protocol!=='file:';
+const hash=location.hash||'#app';
+const practiceLink=hash==='#guided-example';
+const ownFilesLink=hash==='#guided-files';
 const active=hash==='#app'||hash==='#example'||hash==='#guided'||practiceLink||ownFilesLink;
 const landing=$('landing-view');
 if(!landing)return;

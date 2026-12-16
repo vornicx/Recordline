@@ -152,12 +152,15 @@ const context = {
   prepReady: () => true,
   trainView: false,
   trainable: () => context.records,
+  kitInput: () => ({batch: {train: context.records, ev: []}}),
+  sampleBatch: () => false,
   notebookInputs: () => ({}),
   btn: () => '',
   colabHandoff: () => '',
   evaluation: null,
   practiceBatch: () => false,
   $: id => {
+    if (id === 'rl-notebook') return null;
     assert.equal(id, 'rl-project-sources');
     return {cloneNode(deep) {
       assert.equal(deep, true);

@@ -749,7 +749,7 @@ $('open-draft').addEventListener('change',async e=>{
 });
 const jsonl=rows=>rows.map(({messages})=>JSON.stringify({messages})).join('\n')+'\n';
 const encoder=new TextEncoder();
-const digest=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+
 for(const id of ['verify-train','verify-eval'])$(id).addEventListener('change',()=>{$('verify-status').textContent='';});
 $('verify-form').addEventListener('submit',async event=>{
  event.preventDefault();
@@ -779,17 +779,13 @@ $('verify-form').addEventListener('submit',async event=>{
   state.verifying=false;const now=build();$('verify-files').disabled=!!now.conflicts.length||!now.train.length||!now.ev.length;
  }
 });
-const crcTable=Uint32Array.from({length:256},(_,i)=>{let n=i;for(let j=0;j<8;j++)n=(n>>>1)^((n&1)?0xedb88320:0);return n>>>0;});
+
+const {digest,crc32,zipStore}=globalThis.RecordlineTrainingKit;
 const snapshotSchema='recordline.dataset-snapshot.v1';
 const snapshotNames=['train.jsonl','eval.jsonl','manifest.json'];
 const maxSnapshotBytes=40*1024*1024;
 const hashPattern=/^[a-f0-9]{64}$/u;
 const snapshotId=(train,evaluation)=>digest(encoder.encode(snapshotSchema+'\ntrain.jsonl:'+train+'\neval.jsonl:'+evaluation+'\n'));
-function crc32(data){
- let crc=0xffffffff;
- for(const b of data)crc=(crc>>>8)^crcTable[(crc^b)&255];
- return (crc^0xffffffff)>>>0;
-}
 function readSnapshotZip(buf){
  const bad=()=>{throw Error('Choose an intact ZIP exported by Recordline. Extracted or repacked files are not supported here.');};
  const bytes=new Uint8Array(buf),d=new DataView(buf),end=bytes.length-22;
@@ -852,19 +848,6 @@ $('verify-zip-form').addEventListener('submit',async e=>{
    (expected?'ZIP matches the expected snapshot.':'ZIP matches its manifest.')+' '+result.counts[0]+' training · '+result.counts[1]+' evaluation.';
  }catch(error){if(current())zipStatus.textContent=error.message;}finally{button.disabled=false;}
 });
-function zipStore(files){
- const local=[],central=[];let offset=0,centralSize=0;
- const bytes=(length,fields)=>{const a=new Uint8Array(length),d=new DataView(a.buffer);for(const [size,i,n] of fields)size===2?d.setUint16(i,n,true):d.setUint32(i,n,true);return a;};
- for(const [name,data] of files){
-  const filename=encoder.encode(name),crc=crc32(data);
-  const n=filename.length, len=data.length;
-  local.push(bytes(30,[[4,0,0x04034b50],[2,4,20],[2,12,33],[4,14,crc],[4,18,len],[4,22,len],[2,26,n]]),filename,data);
-  central.push(bytes(46,[[4,0,0x02014b50],[2,4,20],[2,6,20],[2,14,33],[4,16,crc],[4,20,len],[4,24,len],[2,28,n],[4,42,offset]]),filename);
-  offset+=30+n+len;centralSize+=46+n;
- }
- return new Blob([...local,...central,bytes(22,[[4,0,0x06054b50],[2,8,files.length],[2,10,files.length],[4,12,centralSize],[4,16,offset]])],{type:'application/zip'});
-}
-
 let buildingKit=false;
 $('download-kit').onclick=async()=>{
  const batch=build(),button=$('download-kit'),status=$('kit-status'),revision=state.revision;
