@@ -2126,6 +2126,18 @@ if(f.selected?.[0]===u&&f.selected?.[1]===a&&f.mapping.headers[id]===f.delivery?
 try{
 const result=mappingApi.map(f.name,f.bytes,u,a,id);
 if(!result.records.length)throw new Error('No records could be mapped.');
+// Changing only the identity key leaves the original pairing and its review intact.
+if(result.records.length===f.records.length&&result.records.every((r,i)=>{
+ const existing=f.records[i];
+ return r.raw===existing.raw&&r.user===existing.user&&r.assistant===existing.assistant&&r.issue===existing.issue;
+})){
+ f.delivery=result.delivery;
+ f.selected=[u,a];
+ comparison=null;
+ projectDirty=true;
+ $('rl-mapper').close();render(true);focusImportNext();speak('Mapping updated. Existing reviews and categories kept.');
+ return;
+}
 const mappedMeta=engine.parse(f.name,f.bytes).records;
 if(mappedMeta.length===result.records.length)result.records=result.records.map((r,i)=>({...r,provenance:mappedMeta[i]?.raw===r.raw?mappedMeta[i]?.provenance:undefined}));
 const affected=state.records.filter(r=>String(r._key).startsWith(f.id+':'));
