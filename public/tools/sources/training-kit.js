@@ -283,7 +283,7 @@ if __name__ == "__main__":
     return '';
   }
 
-  async function kitFiles({train, ev}, items, template, digest) {
+  async function kitFiles({train, ev}, items, template, digest, splitDescription) {
     const problem = kitProblem(train, ev);
     if (problem) throw Error(problem);
     const data = [train, ev].map(rows => encoder.encode(rows.map(({messages}) =>
@@ -317,10 +317,31 @@ if __name__ == "__main__":
     const checksums = Object.keys(metadata).sort().map(name => name + ':' + metadata[name].sha256);
     const kitId = await digest(encoder.encode([schema, ...checksums, ''].join('\n')));
     const manifest = {schema, kit_id: kitId, algorithm: 'sha256',
-      split: 'user-assigned; group and normalized question overlap checked', files: metadata};
+      split: splitDescription || 'user-assigned; group and normalized question overlap checked', files: metadata};
     files.push(['manifest.json', encoder.encode(json(manifest))]);
     return {kitId, files};
   }
 
-  root.RecordlineTrainingKit = {kitFiles, kitProblem};
+  const digest=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+  const crcTable=Uint32Array.from({length:256},(_,i)=>{let n=i;for(let j=0;j<8;j++)n=(n>>>1)^((n&1)?0xedb88320:0);return n>>>0;});
+  function crc32(data){
+   let crc=0xffffffff;
+   for(const b of data)crc=(crc>>>8)^crcTable[(crc^b)&255];
+   return (crc^0xffffffff)>>>0;
+  }
+
+  function zipStore(files){
+   const local=[],central=[];let offset=0,centralSize=0;
+   const bytes=(length,fields)=>{const a=new Uint8Array(length),d=new DataView(a.buffer);for(const [size,i,n] of fields)size===2?d.setUint16(i,n,true):d.setUint32(i,n,true);return a;};
+   for(const [name,data] of files){
+    const filename=encoder.encode(name),crc=crc32(data);
+    const n=filename.length, len=data.length;
+    local.push(bytes(30,[[4,0,0x04034b50],[2,4,20],[2,12,33],[4,14,crc],[4,18,len],[4,22,len],[2,26,n]]),filename,data);
+    central.push(bytes(46,[[4,0,0x02014b50],[2,4,20],[2,6,20],[2,14,33],[4,16,crc],[4,20,len],[4,24,len],[2,28,n],[4,42,offset]]),filename);
+    offset+=30+n+len;centralSize+=46+n;
+   }
+   return new Blob([...local,...central,bytes(22,[[4,0,0x06054b50],[2,8,files.length],[2,10,files.length],[4,12,centralSize],[4,16,offset]])],{type:'application/zip'});
+  }
+
+  root.RecordlineTrainingKit = {kitFiles, kitProblem, digest, crc32, zipStore};
 })(globalThis);

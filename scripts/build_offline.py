@@ -20,17 +20,18 @@ START='''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewpo
 *{box-sizing:border-box}body{margin:0;color:#101d35;background:#edf2f9;font:1rem/1.5 system-ui,sans-serif}
 main{width:min(54rem,100%);margin:auto;padding:clamp(1.25rem,6vw,4rem)}h1{font-size:clamp(2.4rem,8vw,5rem);line-height:1;margin:.3rem 0 1rem;letter-spacing:-.06em}kbd,small{font-family:monospace}
 .kicker{color:#0B3FA8;letter-spacing:.13em;text-transform:uppercase}ul{list-style:none;padding:0;border-top:1px solid #9faec7}li{border-bottom:1px solid #9faec7;padding:.75rem 0}li p{margin:0}a{color:#0B3FA8;text-underline-offset:.18em}a:focus-visible{outline:2px solid #0B3FA8;outline-offset:3px}
-/* RL_TOOL_THEME */</style><body class="rl-studio page-start"><main><div class="studio-hero"><small class="studio-label">Recordline / Offline edition</small><h1>Try it on <em>your device.</em></h1></div>
-<p>Open one of these tools in a desktop browser. There’s no server, account, or installation. Use fictional data for practice.</p>
-<ul>
-<li><a href="guided.html">Start with the guided project</a><p>Try a small Spanish support-ticket classifier. This is not a language model.</p></li>
-<li><a href="prepare.html#app">Prepare a dataset</a><p>Review and export training examples from messy files.</p></li>
+/* RL_TOOL_THEME */</style><body class="rl-studio page-start"><main><div class="studio-hero"><small class="studio-label">Recordline / Offline edition</small><h1>Prepare data <em>for training.</em></h1></div>
+<p>Start with your own files or try a fictional example. Your browser processes the data on this device.</p>
+<p><a href="prepare.html#app" style="display:inline-block;background:#0B3FA8;color:white;padding:.8rem 1.3rem;border-radius:8px;text-decoration:none">Prepare a dataset →</a></p>
+<p>Import files, review question and answer pairs, then download JSONL or a training kit.</p>
+<details><summary style="cursor:pointer">Other tools and examples</summary><ul>
+<li><a href="sources.html">Combine multiple JSONL datasets</a><p>Assign entire sources to training or evaluation.</p></li>
 <li><a href="images.html">Prepare an image dataset</a><p>Label fictional images and export separate class folders.</p></li>
 <li><a href="create-data.html">Create a text dataset</a><p>Write examples or start with six editable fictional routing cases.</p></li>
-<li><a href="sources.html">Collect project sources</a><p>Keep material for training and evaluation separate.</p></li>
-<li><a href="lab.html">Open the Local Lab</a><p>Test or reload a classifier from the guided project.</p></li>
+<li><a href="guided.html">Try the ticket classification example</a><p>Practice assigning categories to fictional Spanish support tickets.</p></li>
+<li><a href="lab.html">Open the Local Lab</a><p>Test or reload the classifier from the ticket example.</p></li>
 <li><a href="planner.html">Check device requirements</a><p>Explore what your target device might run; no training jobs are started.</p></li>
-</ul><p>Reference links may need internet. The tools do not send your data. Save a draft before closing the original tab.</p></main></html>'''
+</ul></details><p>Reference links may need internet. The tools do not send your data. Save a draft before closing the original tab.</p></main></html>'''
 
 def build(target):
     with zipfile.ZipFile(target,'x',compression=zipfile.ZIP_DEFLATED) as z:
@@ -42,7 +43,7 @@ def build(target):
         z.writestr('START.html',START.replace('/* RL_TOOL_THEME */',css))
         for src,filename in PAGES.values():
             html=(ROOT/'public'/src).read_text(encoding='utf-8')
-            if filename=='sources.html':
+            if filename in {'sources.html','prepare.html'}:
                 html=html.replace('id="kit-notebook">null','id="kit-notebook">'+notebook).replace('/* RL_TRAINING_KIT */',kit)
             def replace(match):
                 route=match[2]
