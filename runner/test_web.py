@@ -50,6 +50,8 @@ function delivery(id, rows) {
 const a = 'A,Where is my order?,In transit';
 const b = 'B,How do I return it?,At reception';
 const c = 'C,Can I cancel?,Yes';
+const multiline = delivery(1,['X,"First line\r\nSecond line",Yes',a]);
+assert.deepEqual(multiline.file.delivery.ids,['X','A']);
 const first = delivery(7, [a,b,c,'D,Delivery time?,Tomorrow']);
 api.state.files = [first.file];
 api.state.records = first.records;

@@ -1237,7 +1237,9 @@ T-008,Address,"Is my updated delivery email verified?","Open the confirmation li
     const suffix=String(name).toLowerCase().split('.').pop();
     if(suffix==='jsonl')return flatJSONL(bytes);
     if(suffix!=='csv'&&suffix!=='tsv')return null;
-    const {value:text,encoding}=root.RecordlineEngine.decodeText(bytes);
+    const {value,encoding}=root.RecordlineEngine.decodeText(bytes);
+    // Match the importer even inside quoted multiline fields.
+    const text=value.replace(/\r\n?/g,'\n');
     const candidates=suffix==='tsv'?['\t']:[',',';','\t'];
     let choice=null;
     for(const d of candidates){
